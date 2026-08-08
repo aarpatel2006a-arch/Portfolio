@@ -86,6 +86,11 @@ export default defineConfig({
       '@convex-dev/auth/react',
       'framer-motion',
     ],
+    // Serve @radix-ui/react-accordion from source instead of pre-bundling it.
+    // On-demand pre-bundling of this package has repeatedly failed to commit
+    // (EXDEV on the deps cache rename), which 504s the module and breaks the
+    // preview. Excluding it routes around the dep optimizer entirely.
+    exclude: ['@radix-ui/react-accordion'],
   },
   // Performance hints
   server: {

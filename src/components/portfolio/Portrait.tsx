@@ -5,6 +5,8 @@ import { cn } from "@/lib/utils";
 /**
  * Brand portrait: renders the real photo (public/portrait.png) the moment the
  * file exists in the project, and falls back to the monogram until then.
+ * The photo is served as a static asset from the public root, so it works in
+ * dev and in the production build without any bundler involvement.
  * Used in every place the brand mark appears — nav, footer, preloader, auth,
  * 404 and the hero card — so dropping the photo into public/ updates the
  * whole site at once.
