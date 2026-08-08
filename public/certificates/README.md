@@ -15,4 +15,14 @@ Expected filenames (must match exactly):
 - sap-s4hana.pdf           (SAP S/4HANA Cloud)
 - sap-business-ai.pdf      (SAP Business AI)
 
+"C:\Users\Aksaar Patel\Downloads\Aaryan Documents\Certificates\Siemens Project Manager.pdf"
+"C:\Users\Aksaar Patel\Downloads\Aaryan Documents\Certificates\Introduction to Strategy Consulting By BCG.pdf"
+"C:\Users\Aksaar Patel\Downloads\Aaryan Documents\Certificates\Mastercard Advisors & Consulting Services.pdf"
+"C:\Users\Aksaar Patel\Downloads\Aaryan Documents\Certificates\Tata ESG Job Simulation.pdf"
+"C:\Users\Aksaar Patel\Downloads\Aaryan Documents\Certificates\Deloitte Data Analytics Job Simulation.pdf"
+"C:\Users\Aksaar Patel\Downloads\Aaryan Documents\Certificates\Quantitative Research.pdf"
+"C:\Users\Aksaar Patel\Downloads\Aaryan Documents\Certificates\Goldman Sachs Operation.pdf"
+"C:\Users\Aksaar Patel\Downloads\Aaryan Documents\Certificates\Implementing SAP S4HANA Cloud.pdf"
+"C:\Users\Aksaar Patel\Downloads\Aaryan Documents\Certificates\Infusing SAP Business AI into Finance Processes.pdf"
+
 This README file is a placeholder — you can delete it after adding the PDFs.
