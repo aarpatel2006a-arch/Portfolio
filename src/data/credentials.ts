@@ -121,6 +121,7 @@ export const credentials: Credential[] = [
     type: "Simulation",
     description:
       "A quantitative research job simulation covering data-driven research, statistical reasoning and investment insight generation.",
+    date: "July 9, 2026",
     certificateFile: "/certificates/quantitative-research.pdf",
     certificateImage: "/certificates/quantitative-research.png",
     featured: false,
@@ -132,6 +133,7 @@ export const credentials: Credential[] = [
     type: "Credential",
     description:
       "Learning path covering SAP S/4HANA Cloud implementation concepts for contract accounting — from configuration fundamentals to process integration.",
+    date: "July 6, 2026",
     certificateFile: "/certificates/sap-s4hana.pdf",
     certificateImage: "/certificates/sap-s4hana.png",
     featured: false,
