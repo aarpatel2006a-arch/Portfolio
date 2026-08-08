@@ -4,8 +4,9 @@
  * accurately — simulations are not presented as formal certifications.
  *
  * `certificateFile` points to a PDF served from `public/certificates/`
- * (viewed individually in the credential dialog). `badgeImage` /
- * `verificationUrl` support publicly verifiable badges (e.g. Credly).
+ * (viewed individually in the credential dialog). `certificateImage` points to
+ * a PNG/JPG of the certificate in the same folder. `badgeImage` /
+ * `verificationUrl` support publicly verifiable badges (e.g. Credly, SAP).
  */
 
 export type Credential = {
@@ -47,8 +48,10 @@ export const credentials: Credential[] = [
     provider: "Goldman Sachs",
     type: "Simulation",
     description:
-      "A hands-on job simulation in operations — working through realistic operational scenarios, prioritization and process-oriented decisions.",
+      "A hands-on job simulation in operations — foundations of operations and facilitating ultra-high net worth transactions with realistic, process-oriented decisions.",
+    date: "July 9, 2026",
     certificateFile: "/certificates/goldman-ops.pdf",
+    certificateImage: "/certificates/goldman-ops.png",
     featured: true,
   },
   {
@@ -57,8 +60,10 @@ export const credentials: Credential[] = [
     provider: "Siemens Mobility",
     type: "Simulation",
     description:
-      "A project-management simulation focused on planning, stakeholder coordination and structured execution within a mobility context.",
+      "A project-management simulation focused on developing key performance indicators (KPIs) and managing project dashboards within a mobility context.",
+    date: "July 18, 2026",
     certificateFile: "/certificates/siemens-pm.pdf",
+    certificateImage: "/certificates/siemens-pm.png",
     featured: true,
   },
   {
@@ -67,8 +72,10 @@ export const credentials: Credential[] = [
     provider: "Boston Consulting Group (BCG)",
     type: "Simulation",
     description:
-      "A strategy-consulting simulation covering the fundamentals of consulting — problem framing, structured analysis and client-ready communication.",
+      "A strategy-consulting simulation covering the fundamentals of consulting — challenging mental models, building new frameworks and client-ready communication.",
+    date: "July 17, 2026",
     certificateFile: "/certificates/bcg-strategy-consulting.pdf",
+    certificateImage: "/certificates/bcg-strategy-consulting.png",
     featured: false,
   },
   {
@@ -77,8 +84,10 @@ export const credentials: Credential[] = [
     provider: "Mastercard",
     type: "Simulation",
     description:
-      "A consulting-services job simulation focused on market analysis, client advisory work and structured recommendations.",
+      "A consulting-services job simulation focused on promotion optimization and data-driven storytelling for client advisory work.",
+    date: "July 16, 2026",
     certificateFile: "/certificates/mastercard-advisors.pdf",
+    certificateImage: "/certificates/mastercard-advisors.png",
     featured: false,
   },
   {
@@ -87,8 +96,10 @@ export const credentials: Credential[] = [
     provider: "Tata Group",
     type: "Simulation",
     description:
-      "An ESG-focused job simulation exploring sustainability reporting, materiality and responsible business practice.",
+      "An ESG-focused job simulation — understanding and analysing client needs, assessing sustainability solutions through comparative analysis, and presenting a fitment matrix.",
+    date: "July 16, 2026",
     certificateFile: "/certificates/tata-esg.pdf",
+    certificateImage: "/certificates/tata-esg.png",
     featured: false,
   },
   {
@@ -97,8 +108,10 @@ export const credentials: Credential[] = [
     provider: "Deloitte",
     type: "Simulation",
     description:
-      "A data analytics job simulation covering data exploration, visualization and insight communication for real business questions.",
+      "A data analytics job simulation covering data analysis and forensic technology for real business questions.",
+    date: "July 10, 2026",
     certificateFile: "/certificates/deloitte-data-analytics.pdf",
+    certificateImage: "/certificates/deloitte-data-analytics.png",
     featured: false,
   },
   {
@@ -109,6 +122,7 @@ export const credentials: Credential[] = [
     description:
       "A quantitative research job simulation covering data-driven research, statistical reasoning and investment insight generation.",
     certificateFile: "/certificates/quantitative-research.pdf",
+    certificateImage: "/certificates/quantitative-research.png",
     featured: false,
   },
   {
@@ -119,6 +133,7 @@ export const credentials: Credential[] = [
     description:
       "Learning path covering SAP S/4HANA Cloud implementation concepts for contract accounting — from configuration fundamentals to process integration.",
     certificateFile: "/certificates/sap-s4hana.pdf",
+    certificateImage: "/certificates/sap-s4hana.png",
     featured: false,
   },
   {
@@ -127,8 +142,12 @@ export const credentials: Credential[] = [
     provider: "SAP",
     type: "Credential",
     description:
-      "Explores how SAP Business AI can be applied across finance processes — automation, insight generation and AI-assisted workflows.",
+      "Beginner-level SAP Learning course: SAP's AI strategy and its implications for financial operations — the AI offerings within SAP for finance and how they address key finance challenges.",
+    date: "July 1, 2026",
+    verificationUrl:
+      "https://badger.learning.sap.com/verify/xapav-kigot-delys-rilir-rical",
     certificateFile: "/certificates/sap-business-ai.pdf",
+    certificateImage: "/certificates/sap-business-ai.png",
     featured: false,
   },
 ];

@@ -18,12 +18,52 @@ const typeTone: Record<Credential["type"], string> = {
   Credential: "bg-sky-500/10 text-sky-600",
 };
 
-/** Inline image viewer for certificate scans/photos. */
-function CertificateImage({ src }: { src: string }) {
+/** Inline image viewer for certificate scans/photos (degrades gracefully while the file isn't uploaded). */
+function CertificateImage({ file }: { file: string }) {
+  const [status, setStatus] = useState<"checking" | "ready" | "missing">("checking");
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(file, { method: "HEAD" })
+      .then((res) => {
+        if (!cancelled) setStatus(res.ok ? "ready" : "missing");
+      })
+      .catch(() => {
+        if (!cancelled) setStatus("missing");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [file]);
+
+  if (status === "checking") {
+    return (
+      <div className="flex h-48 items-center justify-center rounded-xl border border-ink/8 bg-white/50">
+        <span className="flex items-center gap-2 text-[13px] text-ink-muted">
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          Checking certificate…
+        </span>
+      </div>
+    );
+  }
+
+  if (status === "missing") {
+    return (
+      <div className="rounded-xl border border-amber-200/70 bg-amber-50/70 px-4 py-5 text-[13px] leading-relaxed text-amber-800">
+        The certificate image hasn&apos;t been added to the project yet. Drop it
+        into{" "}
+        <code className="rounded bg-white/70 px-1.5 py-0.5 text-[12px] font-semibold">
+          public/certificates/{file.split("/").pop()}
+        </code>{" "}
+        and it will appear here automatically.
+      </div>
+    );
+  }
+
   return (
     <div className="overflow-hidden rounded-xl border border-ink/8 bg-white/60">
       <img
-        src={src}
+        src={file}
         alt="Certificate"
         loading="lazy"
         className="max-h-[52vh] w-full object-contain"
@@ -33,7 +73,7 @@ function CertificateImage({ src }: { src: string }) {
           Certificate
         </span>
         <a
-          href={src}
+          href={file}
           target="_blank"
           rel="noopener noreferrer"
           data-cursor
@@ -250,6 +290,17 @@ export function Credentials() {
                   </span>
                   <span className="text-xs font-medium text-ink-muted">
                     {selected.provider}
+                    {selected.date ? (
+                      <>
+                        <span
+                          className="mx-2 text-ink/25"
+                          aria-hidden="true"
+                        >
+                          ·
+                        </span>
+                        {selected.date}
+                      </>
+                    ) : null}
                   </span>
                 </div>
                 <DialogTitle className="text-xl tracking-tight">
@@ -268,7 +319,7 @@ export function Credentials() {
               ) : selected.certificateImage ? (
                 <CertificateImage
                   key={selected.certificateImage}
-                  src={selected.certificateImage}
+                  file={selected.certificateImage}
                 />
               ) : selected.badgeImage && selected.verificationUrl ? (
                 <div className="flex flex-col items-center gap-5 rounded-xl border border-ink/8 bg-white/50 p-6 text-center sm:flex-row sm:text-left">
@@ -309,6 +360,27 @@ export function Credentials() {
                       />
                     </a>
                   </div>
+                </div>
+              ) : selected.verificationUrl ? (
+                <div className="rounded-xl border border-ink/8 bg-white/50 px-5 py-4">
+                  <p className="eyebrow mb-2">Verifiable credential</p>
+                  <p className="text-[13px] leading-relaxed text-ink-muted">
+                    Issued by {selected.provider} and verifiable online via the
+                    issuer&apos;s badge service.
+                  </p>
+                  <a
+                    href={selected.verificationUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-cursor
+                    className="group mt-3 inline-flex items-center gap-1.5 text-[13px] font-semibold text-primary hover:underline"
+                  >
+                    Verify certificate
+                    <ExternalLink
+                      className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
+                  </a>
                 </div>
               ) : (
                 <p className="rounded-xl border border-ink/8 bg-white/50 px-4 py-3 text-[12.5px] leading-relaxed text-ink-muted">
