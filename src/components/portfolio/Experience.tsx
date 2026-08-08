@@ -46,13 +46,6 @@ function RoleCard({ role, index }: { role: Role; index: number }) {
   return (
     <Reveal delay={index * 0.06}>
       <article className="glass glass-hover relative overflow-hidden rounded-3xl p-7 sm:p-9">
-        <span
-          aria-hidden="true"
-          className="absolute -right-6 -top-8 select-none font-display text-[7rem] italic leading-none text-ink/[0.045]"
-        >
-          {String(index + 1).padStart(2, "0")}
-        </span>
-
         <div className="relative">
           <div className="flex flex-wrap items-center gap-3">
             <span className="eyebrow">{role.type}</span>
