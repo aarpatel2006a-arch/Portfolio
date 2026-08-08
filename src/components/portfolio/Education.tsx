@@ -7,7 +7,7 @@ export function Education() {
   return (
     <Section
       id="education"
-      eyebrow="Foundation · Act 03"
+      eyebrow="Foundation"
       title={
         <>
           The academic{" "}

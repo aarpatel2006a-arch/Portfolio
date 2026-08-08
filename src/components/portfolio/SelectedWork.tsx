@@ -6,7 +6,7 @@ export function SelectedWork() {
   return (
     <Section
       id="work"
-      eyebrow="Selected work · Act 05"
+      eyebrow="Selected work"
       title={
         <>
           Selected{" "}

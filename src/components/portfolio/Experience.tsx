@@ -185,7 +185,7 @@ export function Experience() {
   return (
     <Section
       id="experience"
-      eyebrow="Experience · Act 04"
+      eyebrow="Experience"
       title={
         <>
           Where the skills were{" "}

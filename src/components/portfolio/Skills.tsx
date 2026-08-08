@@ -12,7 +12,7 @@ export function Skills() {
   return (
     <Section
       id="skills"
-      eyebrow="Capability · Act 05"
+      eyebrow="Capability"
       title={
         <>
           A capability{" "}

@@ -147,7 +147,7 @@ export function Contact() {
   return (
     <Section
       id="contact"
-      eyebrow="Contact · Act 07"
+      eyebrow="Contact"
       title={
         <>
           Let's talk about better{" "}

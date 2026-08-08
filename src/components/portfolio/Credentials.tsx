@@ -24,7 +24,7 @@ export function Credentials() {
   return (
     <Section
       id="credentials"
-      eyebrow="Credentials · Act 06"
+      eyebrow="Credentials"
       title={
         <>
           Credentials that extend the{" "}
