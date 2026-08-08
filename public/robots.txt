@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Replace with the production domain before launch (see README → Deployment).
+Sitemap: https://aaryanpatel.vercel.app/sitemap.xml

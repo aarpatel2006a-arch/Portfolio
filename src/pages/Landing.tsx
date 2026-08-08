@@ -1,0 +1,78 @@
+import { useState } from "react";
+import { site } from "@/data/personal";
+import { usePageMeta } from "@/hooks/use-page-meta";
+import { AmbientBackground } from "@/components/portfolio/AmbientBackground";
+import { SmoothScroll } from "@/components/portfolio/SmoothScroll";
+import { CustomCursor } from "@/components/portfolio/CustomCursor";
+import { Preloader } from "@/components/portfolio/Preloader";
+import { Navigation } from "@/components/portfolio/Navigation";
+import { Hero } from "@/components/portfolio/Hero";
+import { About } from "@/components/portfolio/About";
+import { HowIThink } from "@/components/portfolio/HowIThink";
+import { Education } from "@/components/portfolio/Education";
+import { Experience } from "@/components/portfolio/Experience";
+import { Skills } from "@/components/portfolio/Skills";
+import { Credentials } from "@/components/portfolio/Credentials";
+import { SelectedWork } from "@/components/portfolio/SelectedWork";
+import { Statistics } from "@/components/portfolio/Statistics";
+import { ResumeSection } from "@/components/portfolio/ResumeSection";
+import { Contact } from "@/components/portfolio/Contact";
+import { Footer } from "@/components/portfolio/Footer";
+
+/**
+ * Aaryan Patel — premium consulting digital experience.
+ * Seven-act narrative: Introduction → Perspective → Foundation →
+ * Experience → Capability → Credentials → Connection.
+ */
+export default function Landing() {
+  const [preloaderDone, setPreloaderDone] = useState(false);
+  usePageMeta(site.title, site.description);
+
+  return (
+    <div className="relative min-h-screen overflow-x-clip">
+      {/* skip link for keyboard users */}
+      <a
+        href="#main"
+        className="sr-only z-[80] rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+      >
+        Skip to content
+      </a>
+
+      {!preloaderDone && <Preloader onDone={() => setPreloaderDone(true)} />}
+
+      <AmbientBackground />
+      <SmoothScroll />
+      <CustomCursor />
+      <Navigation />
+
+      <main id="main">
+        {/* ACT 01 — Introduction */}
+        <Hero ready={preloaderDone} />
+
+        {/* ACT 02 — Perspective */}
+        <About />
+        <HowIThink />
+
+        {/* ACT 03 — Foundation */}
+        <Education />
+
+        {/* ACT 04 — Experience */}
+        <Experience />
+
+        {/* ACT 05 — Capability */}
+        <Skills />
+        <SelectedWork />
+
+        {/* ACT 06 — Credentials */}
+        <Credentials />
+        <Statistics />
+
+        {/* ACT 07 — Connection */}
+        <ResumeSection />
+        <Contact />
+      </main>
+
+      <Footer />
+    </div>
+  );
+}
