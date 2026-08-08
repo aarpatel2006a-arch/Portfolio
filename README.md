@@ -113,13 +113,14 @@ gallery, URLs, `featured`/`published`.
 
 1. Push the repo to GitHub/GitLab and import into Vercel (framework: **Vite**, build `bun run build`, output `dist`).
 2. Add env vars: `VITE_CONVEX_URL`, `CONVEX_SITE_URL`, `RESEND_API_KEY`, `CONTACT_EMAIL`.
-3. Update `src/data/personal.ts → site.siteUrl` and `public/robots.txt` + `public/sitemap.xml` to the production domain.
+3. Update `src/data/personal.ts → site.siteUrl` and `public/robots.txt` + `public/sitemap.xml` to the production domain (canonical, `og:image`, and JSON-LD URLs all derive from these).
 4. Deploy — no database migrations are needed (Convex schema is versioned with the deployment).
 
 ### Replacing the portrait & resume asset
 
 - **Portrait:** the hero uses a designed monogram card. To add a real portrait, drop the image in `public/images/` and swap the card contents in `src/components/portfolio/Hero.tsx` (keep the glass frame + restrained tilt).
 - **PDF resume:** `/resume` renders from verified data with print-to-PDF. To ship a static file instead, add `public/resume/Aaryan-Patel-Resume.pdf` and point the resume links at it.
+- **Share image:** `public/og-image.svg` is the social card. LinkedIn/X/Facebook don't rasterize SVG reliably — export it as a 1200×630 PNG (`public/og-image.png`) at launch and point `og:image` / `twitter:image` in `index.html` at the PNG.
 
 ## QA checklist
 

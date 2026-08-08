@@ -1,17 +1,17 @@
 {
-  "name": "freebuff.com application",
-  "short_name": "freebuff.com",
-  "description": "freebuff.com application",
+  "name": "Aaryan Patel — Business Analyst | Finance | Strategy",
+  "short_name": "Aaryan Patel",
+  "description": "Aaryan Patel — Business Administration professional specializing in Banking and Finance, with experience across business analysis, market research, research operations, reporting and leadership.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#000000",
+  "background_color": "#f5f7fc",
+  "theme_color": "#f5f7fc",
   "icons": [
     {
-      "src": "/logo.png",
+      "src": "/logo.svg",
       "sizes": "any",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
   ]
 }
