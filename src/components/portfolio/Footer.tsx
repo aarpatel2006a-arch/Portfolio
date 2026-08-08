@@ -2,6 +2,7 @@ import { ArrowUp, Linkedin, Lock, Mail } from "lucide-react";
 import { contact, site } from "@/data/personal";
 import { footerNav } from "@/data/navigation";
 import { scrollToSection } from "@/lib/scroll";
+import { Portrait } from "./Portrait";
 
 export function Footer() {
   return (
@@ -19,8 +20,8 @@ export function Footer() {
               }}
               className="inline-flex items-center gap-3"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/70 bg-white/70 font-display text-base italic text-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]">
-                {site.monogram}
+              <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl border border-white/70 bg-white/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]">
+                <Portrait className="text-base" />
               </span>
               <span>
                 <span className="block text-sm font-semibold tracking-tight text-foreground">

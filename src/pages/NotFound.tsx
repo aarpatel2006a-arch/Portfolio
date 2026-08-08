@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, FileText } from "lucide-react";
 import { site } from "@/data/personal";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import { Magnetic } from "@/components/portfolio/Magnetic";
+import { Portrait } from "@/components/portfolio/Portrait";
 
 /**
  * 404 — editorial dead end.
@@ -39,8 +40,8 @@ export default function NotFound() {
             className="group flex items-center gap-3"
             aria-label={`${site.name} — home`}
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/70 bg-white/70 font-display text-base italic text-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] transition-transform duration-300 group-hover:scale-105">
-              {site.monogram}
+            <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl border border-white/70 bg-white/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] transition-transform duration-300 group-hover:scale-105">
+              <Portrait className="text-base" />
             </span>
             <span className="hidden text-sm font-semibold tracking-tight text-foreground sm:block">
               {site.name}

@@ -5,27 +5,7 @@ import { gsap } from "@/lib/gsap";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { scrollToSection } from "@/lib/scroll";
 import { Magnetic } from "./Magnetic";
-
-/** Portrait tile: shows /portrait.png when present, falls back to the monogram. */
-function Portrait({ monogram }: { monogram: string }) {
-  const [failed, setFailed] = useState(false);
-  if (!failed) {
-    return (
-      <img
-        src="/portrait.png"
-        alt={`Portrait of ${site.name}`}
-        onError={() => setFailed(true)}
-        className="h-full w-full rounded-3xl object-cover"
-        loading="eager"
-      />
-    );
-  }
-  return (
-    <span className="font-display text-6xl italic text-primary sm:text-7xl">
-      {monogram}
-    </span>
-  );
-}
+import { Portrait } from "./Portrait";
 
 /** Rotating role titles with a masked cross-fade (no typewriter effect). */
 function RotatingTitle() {
@@ -315,7 +295,7 @@ export function Hero({ ready }: { ready: boolean }) {
               </div>
 
               <div className="mt-6 flex h-28 w-28 items-center justify-center overflow-hidden rounded-3xl border border-white/80 bg-gradient-to-br from-white/90 to-blue-50/80 shadow-[inset_0_1px_0_rgba(255,255,255,1),0_20px_50px_-20px_rgba(37,99,235,0.35)] sm:h-32 sm:w-32">
-                <Portrait monogram={site.monogram} />
+                <Portrait className="text-6xl sm:text-7xl" />
               </div>
 
               <h2 className="mt-6 text-2xl font-semibold tracking-tight text-foreground">

@@ -16,7 +16,7 @@ import {
 
 import { useAuth } from "@/hooks/use-auth";
 import { usePageMeta } from "@/hooks/use-page-meta";
-import { site } from "@/data/personal";
+import { Portrait } from "@/components/portfolio/Portrait";
 import { ArrowLeft, ArrowRight, Loader2, Mail, UserX } from "lucide-react";
 import { Suspense, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
@@ -147,8 +147,8 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
           {step === "signIn" ? (
             <>
               <CardHeader className="text-center">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-white/80 bg-white/70 font-display text-2xl italic text-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]">
-                  {site.monogram}
+                <div className="mx-auto flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl border border-white/80 bg-white/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]">
+                  <Portrait className="text-2xl" />
                 </div>
                 <CardTitle className="mt-4 text-xl tracking-tight">
                   The inbox is private.

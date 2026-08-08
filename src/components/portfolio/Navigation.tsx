@@ -5,6 +5,7 @@ import { site } from "@/data/personal";
 import { primaryNav } from "@/data/navigation";
 import { cn } from "@/lib/utils";
 import { scrollToSection } from "@/lib/scroll";
+import { Portrait } from "./Portrait";
 
 const sectionIds = primaryNav.map((n) => n.href.slice(1));
 
@@ -71,8 +72,8 @@ export function Navigation() {
           className="group flex items-center gap-3 rounded-lg"
           aria-label={`${site.name} — home`}
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/70 bg-white/70 font-display text-sm italic text-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] transition-transform duration-300 group-hover:scale-105">
-            {site.monogram}
+          <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg border border-white/70 bg-white/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] transition-transform duration-300 group-hover:scale-105">
+            <Portrait className="text-sm" />
           </span>
           <span className="hidden text-sm font-semibold tracking-tight text-foreground sm:block">
             {site.name}

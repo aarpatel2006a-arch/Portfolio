@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
 import { site } from "@/data/personal";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
+import { Portrait } from "./Portrait";
 
 /**
  * Brief cinematic preloader (≤ ~1.4s):
@@ -83,10 +84,8 @@ export function Preloader({ onDone }: { onDone: () => void }) {
       className="fixed inset-0 z-[90] flex flex-col items-center justify-center bg-background"
     >
       <div className="flex flex-col items-center text-center">
-        <div className="glass-chip flex h-14 w-14 items-center justify-center rounded-2xl">
-          <span className="font-display text-2xl italic text-primary">
-            {site.monogram}
-          </span>
+        <div className="glass-chip flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl">
+          <Portrait className="text-2xl" />
         </div>
         <div className="mt-7 overflow-hidden">
           <div
