@@ -15,7 +15,7 @@ export function SmoothScroll() {
     if (prefersReduced) return;
 
     const lenis = new Lenis({
-      duration: 1.15,
+      duration: 0.9,
       easing: (t: number) => 1 - Math.pow(1 - t, 4),
       smoothWheel: true,
     });

@@ -39,8 +39,9 @@ export function CustomCursor() {
     };
 
     const loop = () => {
-      ringX += (mouseX - ringX) * 0.16;
-      ringY += (mouseY - ringY) * 0.16;
+      // Faster catch-up (~3x) keeps the trail visible but snappy.
+      ringX += (mouseX - ringX) * 0.32;
+      ringY += (mouseY - ringY) * 0.32;
       if (ringRef.current) {
         ringRef.current.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
       }
@@ -60,7 +61,13 @@ export function CustomCursor() {
     };
 
     const down = () => {
-      if (ringRef.current) ringRef.current.dataset.press = "true";
+      // Snap the ring to the exact click point so pressing never feels late.
+      ringX = mouseX;
+      ringY = mouseY;
+      if (ringRef.current) {
+        ringRef.current.dataset.press = "true";
+        ringRef.current.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
+      }
     };
     const up = () => {
       if (ringRef.current) ringRef.current.dataset.press = "false";
@@ -95,7 +102,7 @@ export function CustomCursor() {
         data-hover="false"
         data-press="false"
         className={cn(
-          "absolute left-0 top-0 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full border transition-[width,height,background-color,opacity] duration-300 ease-out",
+          "absolute left-0 top-0 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full border transition-[width,height,background-color,opacity] duration-150 ease-out",
           "border-ink/25",
           "data-[hover=true]:h-12 data-[hover=true]:w-12 data-[hover=true]:border-primary/40 data-[hover=true]:bg-primary/10",
           "data-[press=true]:scale-90",

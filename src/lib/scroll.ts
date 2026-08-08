@@ -19,7 +19,7 @@ export function scrollToSection(hash: string) {
   if (lenis) {
     lenis.scrollTo(el, {
       offset: -92,
-      duration: reduce ? 0 : 1.4,
+      duration: reduce ? 0 : 0.9,
       easing: (t: number) => 1 - Math.pow(1 - t, 4),
     });
   } else {
