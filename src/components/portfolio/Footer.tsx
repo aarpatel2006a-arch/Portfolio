@@ -1,4 +1,4 @@
-import { ArrowUp, Linkedin, Mail } from "lucide-react";
+import { ArrowUp, Linkedin, Lock, Mail } from "lucide-react";
 import { contact, site } from "@/data/personal";
 import { footerNav } from "@/data/navigation";
 import { scrollToSection } from "@/lib/scroll";
@@ -90,15 +90,25 @@ export function Footer() {
           <p className="text-[12px] text-ink-muted">
             Research → Analysis → Strategy → Execution
           </p>
-          <button
-            type="button"
-            data-cursor
-            onClick={() => scrollToSection("#home")}
-            className="group inline-flex items-center gap-2 text-[12px] font-semibold text-ink-soft transition-colors hover:text-primary"
-          >
-            Back to top
-            <ArrowUp className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5" />
-          </button>
+          <div className="flex items-center gap-5">
+            <a
+              href="/dashboard"
+              data-cursor
+              className="inline-flex items-center gap-1.5 text-[12px] font-medium text-ink-muted transition-colors hover:text-primary"
+            >
+              <Lock className="h-3 w-3" aria-hidden="true" />
+              Inbox
+            </a>
+            <button
+              type="button"
+              data-cursor
+              onClick={() => scrollToSection("#home")}
+              className="group inline-flex items-center gap-2 text-[12px] font-semibold text-ink-soft transition-colors hover:text-primary"
+            >
+              Back to top
+              <ArrowUp className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5" />
+            </button>
+          </div>
         </div>
       </div>
     </footer>

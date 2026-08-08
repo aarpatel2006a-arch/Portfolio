@@ -15,8 +15,9 @@ import {
 } from "@/components/ui/input-otp";
 
 import { useAuth } from "@/hooks/use-auth";
-import logo from "@/assets/logo.svg";
-import { ArrowRight, Loader2, Mail, UserX } from "lucide-react";
+import { usePageMeta } from "@/hooks/use-page-meta";
+import { site } from "@/data/personal";
+import { ArrowLeft, ArrowRight, Loader2, Mail, UserX } from "lucide-react";
 import { Suspense, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 
@@ -47,11 +48,17 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  usePageMeta(
+    "Sign in — Aaryan Patel",
+    "Private access to Aaryan Patel's contact inbox.",
+  );
+
   useEffect(() => {
     if (!authLoading && isAuthenticated) {
       navigate(redirect);
     }
   }, [authLoading, isAuthenticated, navigate, redirect]);
+
   const handleEmailSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setIsLoading(true);
@@ -62,7 +69,6 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
       setStep({ email: formData.get("email") as string });
       setIsLoading(false);
     } catch (error) {
-      console.error("Email sign-in error:", error);
       setError(
         error instanceof Error
           ? error.message
@@ -79,16 +85,10 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
     try {
       const formData = new FormData(event.currentTarget);
       await signIn("email-otp", formData);
-
-      console.log("signed in");
-
       navigate(redirect);
-    } catch (error) {
-      console.error("OTP verification error:", error);
-
+    } catch {
       setError("The verification code you entered is incorrect.");
       setIsLoading(false);
-
       setOtp("");
     }
   };
@@ -97,47 +97,69 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
     setIsLoading(true);
     setError(null);
     try {
-      console.log("Attempting anonymous sign in...");
       await signIn("anonymous");
-      console.log("Anonymous sign in successful");
       navigate(redirect);
     } catch (error) {
-      console.error("Guest login error:", error);
-      console.error("Error details:", JSON.stringify(error, null, 2));
-      setError(`Failed to sign in as guest: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      setError(
+        `Failed to sign in as guest: ${
+          error instanceof Error ? error.message : "Unknown error"
+        }`,
+      );
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <main className="relative flex min-h-screen flex-col overflow-x-clip">
+      {/* ambient environment — echoes the landing page */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(52% 42% at 78% 12%, rgba(56,189,248,0.10), transparent 70%)," +
+              "radial-gradient(46% 38% at 14% 30%, rgba(99,102,241,0.08), transparent 70%)," +
+              "radial-gradient(40% 34% at 55% 88%, rgba(37,99,235,0.07), transparent 70%)",
+          }}
+        />
+        <div className="orb animate-drift-a left-[-8%] top-[8%] h-[22rem] w-[22rem] bg-sky-200/40" />
+        <div className="orb animate-drift-b right-[-6%] top-[40%] h-[20rem] w-[20rem] bg-indigo-200/35" />
+        <div className="grid-lines absolute inset-0" />
+        <div className="noise absolute inset-0" />
+      </div>
 
-      
-      {/* Auth Content */}
-      <div className="flex-1 flex items-center justify-center">
-        <div className="flex items-center justify-center h-full flex-col">
-        <Card className="min-w-[350px] pb-0 border shadow-md">
+      {/* top bar */}
+      <header className="mx-auto flex w-full max-w-[1180px] items-center justify-between px-5 pt-6 sm:px-8 sm:pt-8">
+        <a
+          href="/"
+          data-cursor
+          className="group inline-flex items-center gap-2 text-sm font-semibold text-ink-soft transition-colors hover:text-primary"
+        >
+          <ArrowLeft className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-0.5" />
+          Back to site
+        </a>
+        <span className="eyebrow hidden sm:block">Private access</span>
+      </header>
+
+      {/* auth card */}
+      <div className="flex flex-1 items-center justify-center px-5 py-12">
+        <Card className="glass w-full max-w-[400px] border-white/70 pb-0 shadow-[var(--shadow-lift)]">
           {step === "signIn" ? (
             <>
               <CardHeader className="text-center">
-              <div className="flex justify-center">
-                    <img
-                      src={logo}
-                      alt="Lock Icon"
-                      width={64}
-                      height={64}
-                      className="rounded-lg mb-4 mt-4 cursor-pointer"
-                      onClick={() => navigate("/")}
-                    />
-                  </div>
-                <CardTitle className="text-xl">Get Started</CardTitle>
-                <CardDescription>
-                  Enter your email to log in or sign up
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-white/80 bg-white/70 font-display text-2xl italic text-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]">
+                  {site.monogram}
+                </div>
+                <CardTitle className="mt-4 text-xl tracking-tight">
+                  The inbox is private.
+                </CardTitle>
+                <CardDescription className="text-[13.5px] leading-relaxed text-ink-muted">
+                  Enter your email to sign in or create an account. A
+                  one-time code will be sent to you.
                 </CardDescription>
               </CardHeader>
               <form onSubmit={handleEmailSubmit}>
                 <CardContent>
-                  
                   <div className="relative flex items-center gap-2">
                     <div className="relative flex-1">
                       <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
@@ -145,7 +167,7 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                         name="email"
                         placeholder="name@example.com"
                         type="email"
-                        className="pl-9"
+                        className="h-11 rounded-xl border-ink/12 bg-white/70 pl-9 backdrop-blur-md"
                         disabled={isLoading}
                         required
                       />
@@ -154,7 +176,9 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                       type="submit"
                       variant="outline"
                       size="icon"
+                      className="h-11 w-11 rounded-xl border-ink/12 bg-white/70 backdrop-blur-md"
                       disabled={isLoading}
+                      aria-label="Send verification code"
                     >
                       {isLoading ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
@@ -164,25 +188,25 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                     </Button>
                   </div>
                   {error && (
-                    <p className="mt-2 text-sm text-red-500">{error}</p>
+                    <p role="alert" className="mt-2.5 text-[13px] font-medium text-red-600">
+                      {error}
+                    </p>
                   )}
-                  
-                  <div className="mt-4">
+
+                  <div className="mt-5">
                     <div className="relative">
                       <div className="absolute inset-0 flex items-center">
-                        <span className="w-full border-t" />
+                        <span className="w-full border-t border-ink/10" />
                       </div>
-                      <div className="relative flex justify-center text-xs uppercase">
-                        <span className="bg-background px-2 text-muted-foreground">
-                          Or
-                        </span>
+                      <div className="relative flex justify-center text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
+                        <span className="bg-white/60 px-3">Or</span>
                       </div>
                     </div>
-                    
+
                     <Button
                       type="button"
                       variant="outline"
-                      className="w-full mt-4"
+                      className="mt-5 h-11 w-full rounded-xl border-ink/12 bg-white/70 font-medium text-ink-soft backdrop-blur-md transition-all duration-300 hover:bg-white hover:text-foreground"
                       onClick={handleGuestLogin}
                       disabled={isLoading}
                     >
@@ -195,10 +219,13 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
             </>
           ) : (
             <>
-              <CardHeader className="text-center mt-4">
-                <CardTitle>Check your email</CardTitle>
-                <CardDescription>
-                  We've sent a code to {step.email}
+              <CardHeader className="mt-4 text-center">
+                <CardTitle className="text-xl tracking-tight">
+                  Check your email
+                </CardTitle>
+                <CardDescription className="text-[13.5px] leading-relaxed text-ink-muted">
+                  We've sent a code to{" "}
+                  <span className="font-medium text-foreground">{step.email}</span>
                 </CardDescription>
               </CardHeader>
               <form onSubmit={handleOtpSubmit}>
@@ -214,7 +241,6 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                       disabled={isLoading}
                       onKeyDown={(e) => {
                         if (e.key === "Enter" && otp.length === 6 && !isLoading) {
-                          // Find the closest form and submit it
                           const form = (e.target as HTMLElement).closest("form");
                           if (form) {
                             form.requestSubmit();
@@ -230,15 +256,15 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                     </InputOTP>
                   </div>
                   {error && (
-                    <p className="mt-2 text-sm text-red-500 text-center">
+                    <p role="alert" className="mt-2.5 text-center text-[13px] font-medium text-red-600">
                       {error}
                     </p>
                   )}
-                  <p className="text-sm text-muted-foreground text-center mt-4">
+                  <p className="mt-4 text-center text-sm text-muted-foreground">
                     Didn't receive a code?{" "}
                     <Button
                       variant="link"
-                      className="p-0 h-auto"
+                      className="h-auto p-0 font-semibold text-primary"
                       onClick={() => setStep("signIn")}
                     >
                       Try again
@@ -248,7 +274,7 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                 <CardFooter className="flex-col gap-2">
                   <Button
                     type="submit"
-                    className="w-full"
+                    className="h-11 w-full rounded-full font-semibold"
                     disabled={isLoading || otp.length !== 6}
                   >
                     {isLoading ? (
@@ -268,7 +294,7 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                     variant="ghost"
                     onClick={() => setStep("signIn")}
                     disabled={isLoading}
-                    className="w-full"
+                    className="h-10 w-full text-ink-muted hover:text-foreground"
                   >
                     Use different email
                   </Button>
@@ -277,7 +303,7 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
             </>
           )}
 
-          <div className="py-4 px-6 text-xs text-center text-muted-foreground bg-muted border-t rounded-b-lg">
+          <div className="rounded-b-lg border-t border-ink/8 bg-white/50 px-6 py-4 text-center text-xs text-muted-foreground">
             Secured by{" "}
             <a
               href="https://freebuff.com"
@@ -289,9 +315,8 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
             </a>
           </div>
         </Card>
-        </div>
       </div>
-    </div>
+    </main>
   );
 }
 

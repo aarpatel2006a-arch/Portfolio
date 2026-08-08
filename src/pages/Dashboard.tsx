@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "convex/react";
-import { CheckCheck, Inbox, LogOut, MailOpen } from "lucide-react";
+import { ArrowLeft, CheckCheck, Inbox, LogOut, MailOpen } from "lucide-react";
 import { useNavigate } from "react-router";
 import { api } from "@/convex/_generated/api";
 import { Button } from "@/components/ui/button";
@@ -55,15 +55,26 @@ export default function Dashboard() {
               )}
             </h1>
           </div>
-          <Button
-            type="button"
-            variant="outline"
-            className="cursor-pointer gap-2 self-start"
-            onClick={handleSignOut}
-          >
-            <LogOut className="size-4" />
-            Sign out
-          </Button>
+          <div className="flex items-center gap-3 self-start">
+            <Button
+              type="button"
+              variant="outline"
+              className="cursor-pointer gap-2"
+              onClick={() => navigate("/")}
+            >
+              <ArrowLeft className="size-4" />
+              View site
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="cursor-pointer gap-2"
+              onClick={handleSignOut}
+            >
+              <LogOut className="size-4" />
+              Sign out
+            </Button>
+          </div>
         </header>
 
         <div className="mt-8">
