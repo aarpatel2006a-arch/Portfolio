@@ -132,6 +132,10 @@ export function Credentials() {
                         src={credential.badgeImage}
                         alt="Verified badge"
                         title="Publicly verifiable badge"
+                        loading="lazy"
+                        onError={(e) => {
+                          e.currentTarget.style.display = "none";
+                        }}
                         className="h-4 w-4 shrink-0 rounded-full object-cover ring-1 ring-ink/10"
                       />
                     ) : null}
@@ -192,8 +196,8 @@ export function Credentials() {
       <Dialog open={selected !== null} onOpenChange={(open) => !open && setSelected(null)}>
         <DialogContent
           className={cn(
-            "glass border-white/70",
-            selected?.certificateFile ? "sm:max-w-3xl" : "sm:max-w-md",
+            "glass max-h-[min(85svh,720px)] overflow-y-auto border-white/70",
+            selected?.certificateFile ? "sm:max-w-3xl" : "sm:max-w-lg",
           )}
         >
           {selected && (
@@ -227,11 +231,23 @@ export function Credentials() {
                 />
               ) : selected.badgeImage && selected.verificationUrl ? (
                 <div className="flex flex-col items-center gap-5 rounded-xl border border-ink/8 bg-white/50 p-6 text-center sm:flex-row sm:text-left">
-                  <img
-                    src={selected.badgeImage}
-                    alt={`${selected.title} badge`}
-                    className="h-24 w-24 shrink-0 rounded-full border border-white/80 object-cover shadow-[0_18px_40px_-18px_rgba(37,99,235,0.45)]"
-                  />
+                  <div className="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/80 bg-gradient-to-br from-primary/15 to-sky-400/15 shadow-[0_18px_40px_-18px_rgba(37,99,235,0.45)]">
+                    <span
+                      aria-hidden="true"
+                      className="font-display text-3xl italic text-primary/70"
+                    >
+                      {selected.provider.charAt(0)}
+                    </span>
+                    <img
+                      src={selected.badgeImage}
+                      alt={`${selected.title} badge`}
+                      loading="lazy"
+                      onError={(e) => {
+                        e.currentTarget.style.display = "none";
+                      }}
+                      className="absolute inset-0 h-full w-full rounded-full object-cover"
+                    />
+                  </div>
                   <div>
                     <p className="eyebrow mb-1">Verified badge</p>
                     <p className="text-[13px] leading-relaxed text-ink-muted">
