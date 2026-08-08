@@ -20,6 +20,8 @@ export type Credential = {
   verificationUrl?: string;
   /** PDF certificate served from /certificates/<file>. */
   certificateFile?: string;
+  /** Image of the certificate (PNG/JPG) served from /certificates/<file>. */
+  certificateImage?: string;
   /** External badge image (e.g. Credly). */
   badgeImage?: string;
   featured: boolean;

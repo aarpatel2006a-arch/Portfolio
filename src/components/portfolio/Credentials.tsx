@@ -18,6 +18,38 @@ const typeTone: Record<Credential["type"], string> = {
   Credential: "bg-sky-500/10 text-sky-600",
 };
 
+/** Inline image viewer for certificate scans/photos. */
+function CertificateImage({ src }: { src: string }) {
+  return (
+    <div className="overflow-hidden rounded-xl border border-ink/8 bg-white/60">
+      <img
+        src={src}
+        alt="Certificate"
+        loading="lazy"
+        className="max-h-[52vh] w-full object-contain"
+      />
+      <div className="flex items-center justify-between border-t border-ink/8 bg-white/70 px-4 py-3">
+        <span className="text-[12px] font-medium uppercase tracking-wider text-ink-muted">
+          Certificate
+        </span>
+        <a
+          href={src}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-cursor
+          className="group inline-flex items-center gap-1.5 text-[13px] font-semibold text-primary hover:underline"
+        >
+          Open full page
+          <ExternalLink
+            className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+            aria-hidden="true"
+          />
+        </a>
+      </div>
+    </div>
+  );
+}
+
 /** Inline PDF viewer that degrades gracefully while the file isn't uploaded. */
 function CertificatePreview({ file }: { file: string }) {
   const [status, setStatus] = useState<"checking" | "ready" | "missing">("checking");
@@ -55,7 +87,8 @@ function CertificatePreview({ file }: { file: string }) {
         <code className="rounded bg-white/70 px-1.5 py-0.5 text-[12px] font-semibold">
           public/certificates/{file.split("/").pop()}
         </code>{" "}
-        and it will appear here automatically.
+        or attach a scan/photo of it in chat — it will appear here
+        automatically.
       </div>
     );
   }
@@ -165,9 +198,11 @@ export function Credentials() {
                   </span>
                   <span className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                     <BadgeCheck className="h-3.5 w-3.5 text-primary/70" aria-hidden="true" />
-                    {credential.certificateFile || credential.badgeImage
-                      ? "View"
-                      : "Details"}
+                  {credential.certificateFile ||
+                  credential.certificateImage ||
+                  credential.badgeImage
+                    ? "View"
+                    : "Details"}
                   </span>
                 </div>
               </button>
@@ -194,11 +229,12 @@ export function Credentials() {
 
       {/* Detail dialog */}
       <Dialog open={selected !== null} onOpenChange={(open) => !open && setSelected(null)}>
-        <DialogContent
-          className={cn(
-            "glass max-h-[min(85svh,720px)] overflow-y-auto border-white/70",
-            selected?.certificateFile ? "sm:max-w-3xl" : "sm:max-w-lg",
-          )}
+        <DialogContent            className={cn(
+              "glass max-h-[min(85svh,720px)] overflow-y-auto border-white/70",
+              selected?.certificateFile || selected?.certificateImage
+                ? "sm:max-w-3xl"
+                : "sm:max-w-lg",
+            )}
         >
           {selected && (
             <>
@@ -228,6 +264,11 @@ export function Credentials() {
                 <CertificatePreview
                   key={selected.certificateFile}
                   file={selected.certificateFile}
+                />
+              ) : selected.certificateImage ? (
+                <CertificateImage
+                  key={selected.certificateImage}
+                  src={selected.certificateImage}
                 />
               ) : selected.badgeImage && selected.verificationUrl ? (
                 <div className="flex flex-col items-center gap-5 rounded-xl border border-ink/8 bg-white/50 p-6 text-center sm:flex-row sm:text-left">
