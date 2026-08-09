@@ -33,19 +33,13 @@ export function ResumeSection() {
                 <FileText className="h-5 w-5" aria-hidden="true" />
               </div>
               <h3 className="mt-6 text-xl font-semibold tracking-tight text-foreground">
-                Aaryan-Patel-Resume
+                Aaryan Patel Resume
               </h3>
               <p className="mt-2 text-[13.5px] leading-relaxed text-ink-muted">
-                {resume.available
-                  ? "Your ATS-friendly resume — a single-page PDF ready for recruiters and applicant-tracking systems."
-                  : "A single-page, print-ready record of education, experience, skills and credentials — generated from the same verified data this site runs on."}
+                A single-page, print-ready record of education, experience,
+                skills and credentials — generated from the same verified data
+                this site runs on.
               </p>
-              {resume.available && (
-                <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-[11px] font-semibold text-primary">
-                  <FileDown className="h-3 w-3" aria-hidden="true" />
-                  ATS-friendly PDF attached
-                </span>
-              )}
               <div className="mt-7 flex flex-col gap-3 sm:flex-row">
                 <a
                   href="/resume"

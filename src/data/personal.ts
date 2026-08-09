@@ -33,7 +33,7 @@ export const site = {
  */
 export const resume = {
   file: "/Aaryan-Patel-Resume.pdf",
-  fileName: "Aaryan-Patel-Resume.pdf",
+  fileName: "Aaryan Patel Resume.pdf",
 } as const;
 
 export const contact = {

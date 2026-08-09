@@ -76,7 +76,7 @@ export default function Resume() {
           <div className="glass print-page overflow-hidden rounded-3xl">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/8 px-5 py-4 sm:px-7">
               <p className="text-[12.5px] font-medium text-ink-muted">
-                Your uploaded ATS-friendly resume
+                Aaryan Patel — Resume
               </p>
               <a
                 href={downloadHref}
@@ -91,7 +91,7 @@ export default function Resume() {
             <iframe
               src={resumeFile.file}
               title="Resume — Aaryan Patel"
-              className="h-[76vh] w-full sm:h-[86vh]"
+              className="aspect-[210/297] w-full"
             />
           </div>
         ) : (
