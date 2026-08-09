@@ -26,6 +26,7 @@ export function CustomCursor() {
     let ringY = -100;
     let frame = 0;
     let hovering = false;
+    let editable = false;
 
     const move = (e: PointerEvent) => {
       mouseX = e.clientX;
@@ -39,14 +40,23 @@ export function CustomCursor() {
     };
 
     const loop = () => {
-      // Faster catch-up (~3x) keeps the trail visible but snappy.
-      ringX += (mouseX - ringX) * 0.32;
-      ringY += (mouseY - ringY) * 0.32;
+      // Over text fields the ring catches up much faster so caret placement
+      // and text selection never feel laggy. Elsewhere a slower catch-up
+      // keeps the trail visible but snappy.
+      const catchUp = editable ? 0.55 : 0.32;
+      ringX += (mouseX - ringX) * catchUp;
+      ringY += (mouseY - ringY) * catchUp;
       if (ringRef.current) {
         ringRef.current.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
       }
       frame = 0;
     };
+
+    const isEditable = (target: EventTarget | null) =>
+      target instanceof Element &&
+      target.closest(
+        "input, textarea, [contenteditable='true'], [contenteditable='']",
+      ) !== null;
 
     const isInteractive = (target: EventTarget | null) =>
       target instanceof Element &&
@@ -54,9 +64,13 @@ export function CustomCursor() {
         null);
 
     const over = (e: PointerEvent) => {
-      hovering = isInteractive(e.target);
+      // Editable fields get their own compact state — no big filled ring
+      // drifting over the text while you type or select.
+      editable = isEditable(e.target);
+      hovering = !editable && isInteractive(e.target);
       if (ringRef.current) {
         ringRef.current.dataset.hover = hovering ? "true" : "false";
+        ringRef.current.dataset.editable = editable ? "true" : "false";
       }
     };
 
@@ -100,11 +114,13 @@ export function CustomCursor() {
       <div
         ref={ringRef}
         data-hover="false"
+        data-editable="false"
         data-press="false"
         className={cn(
           "absolute left-0 top-0 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full border transition-[width,height,background-color,opacity] duration-150 ease-out",
           "border-ink/25",
           "data-[hover=true]:h-12 data-[hover=true]:w-12 data-[hover=true]:border-primary/40 data-[hover=true]:bg-primary/10",
+          "data-[editable=true]:h-3.5 data-[editable=true]:w-3.5 data-[editable=true]:border-primary/45 data-[editable=true]:bg-transparent",
           "data-[press=true]:scale-90",
         )}
         style={{ transform: "translate3d(-100px, -100px, 0)" }}
