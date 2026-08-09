@@ -3,10 +3,13 @@ import { contact, site } from "@/data/personal";
 import { education } from "@/data/education";
 import { roles } from "@/data/experience";
 import { skillClusters } from "@/data/skills";
+import { useResumeFile } from "@/hooks/use-resume-file";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
 
 export function ResumeSection() {
+  const resume = useResumeFile();
+  const downloadHref = resume.available ? resume.file : "/resume?print=1";
   return (
     <Section
       id="resume"
@@ -47,12 +50,13 @@ export function ResumeSection() {
                   <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
                 </a>
                 <a
-                  href="/resume?print=1"
+                  href={downloadHref}
+                  download={resume.available ? resume.fileName : undefined}
                   data-cursor
                   className="inline-flex items-center justify-center gap-2 rounded-full border border-ink/12 bg-white/60 px-6 py-3 text-sm font-semibold text-foreground backdrop-blur-md transition-all duration-300 hover:bg-white"
                 >
                   <FileDown className="h-4 w-4" aria-hidden="true" />
-                  Download PDF
+                  {resume.available ? "Download Resume" : "Download PDF"}
                 </a>
               </div>
               <p className="mt-6 text-[12px] leading-relaxed text-ink-muted/80">

@@ -25,6 +25,17 @@ export const site = {
     "Aaryan Patel is a Business Administration professional specializing in Banking and Finance, with experience across business analysis, market research, research operations, reporting, and leadership.",
 } as const;
 
+/**
+ * Your preferred ATS-friendly resume PDF, served from public/.
+ * Drop the file at `public/Aaryan-Patel-Resume.pdf` and every
+ * "Download PDF" action across the site will serve this exact file
+ * instead of the browser print of the generated /resume page.
+ */
+export const resume = {
+  file: "/Aaryan-Patel-Resume.pdf",
+  fileName: "Aaryan-Patel-Resume.pdf",
+} as const;
+
 export const contact = {
   location: "Goharganj Tehsil, Madhya Pradesh, India",
   email: "aarpatel2006a@gmail.com",

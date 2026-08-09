@@ -7,6 +7,7 @@ import { roles } from "@/data/experience";
 import { skillClusters } from "@/data/skills";
 import { credentials } from "@/data/credentials";
 import { usePageMeta } from "@/hooks/use-page-meta";
+import { useResumeFile } from "@/hooks/use-resume-file";
 
 /**
  * /resume — a single-page, print-ready record generated from the same
@@ -15,6 +16,10 @@ import { usePageMeta } from "@/hooks/use-page-meta";
  */
 export default function Resume() {
   const [params] = useSearchParams();
+  const resumeFile = useResumeFile();
+  const downloadHref = resumeFile.available
+    ? resumeFile.file
+    : "/resume?print=1";
   usePageMeta(
     "Resume — Aaryan Patel",
     "Aaryan Patel's resume — Business Analyst, Banking & Finance, with experience in business analysis, research operations and event management.",
@@ -41,15 +46,15 @@ export default function Resume() {
             Back to site
           </a>
           <div className="flex items-center gap-2.5">
-            <button
-              type="button"
+            <a
+              href={downloadHref}
+              download={resumeFile.available ? resumeFile.fileName : undefined}
               data-cursor
-              onClick={() => window.print()}
               className="inline-flex items-center gap-2 rounded-full border border-ink/12 bg-white/70 px-5 py-2.5 text-sm font-semibold text-foreground backdrop-blur-md transition-all duration-300 hover:bg-white"
             >
               <FileDown className="h-4 w-4" aria-hidden="true" />
-              Download PDF
-            </button>
+              {resumeFile.available ? "Download Resume" : "Download PDF"}
+            </a>
             <button
               type="button"
               data-cursor
