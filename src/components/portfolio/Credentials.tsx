@@ -122,13 +122,15 @@ function CertificatePreview({ file }: { file: string }) {
   if (status === "missing") {
     return (
       <div className="rounded-xl border border-amber-200/70 bg-amber-50/70 px-4 py-5 text-[13px] leading-relaxed text-amber-800">
-        The certificate PDF hasn&apos;t been added to the project yet. Drop it
-        into{" "}
+        The certificate PDF isn&apos;t reachable at{" "}
+        <code className="rounded bg-white/70 px-1.5 py-0.5 text-[12px] font-semibold">
+          {file}
+        </code>
+        . The site expects it at{" "}
         <code className="rounded bg-white/70 px-1.5 py-0.5 text-[12px] font-semibold">
           public/certificates/{file.split("/").pop()}
-        </code>{" "}
-        or attach a scan/photo of it in chat — it will appear here
-        automatically.
+        </code>
+        {" "}— drop it there and refresh.
       </div>
     );
   }
