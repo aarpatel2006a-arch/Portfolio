@@ -35,12 +35,6 @@ export function Statistics() {
           </Reveal>
         ))}
       </dl>
-      <Reveal delay={0.2}>
-        <p className="mt-6 text-[12px] text-ink-muted/80">
-          Every figure above is directly verifiable from the record. No
-          invented metrics — no inflated percentages.
-        </p>
-      </Reveal>
     </Section>
   );
 }

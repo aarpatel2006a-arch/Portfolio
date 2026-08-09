@@ -50,8 +50,11 @@ function CertificateImage({ file }: { file: string }) {
   if (status === "missing") {
     return (
       <div className="rounded-xl border border-amber-200/70 bg-amber-50/70 px-4 py-5 text-[13px] leading-relaxed text-amber-800">
-        The certificate image hasn&apos;t been added to the project yet. Drop it
-        into{" "}
+        The certificate image isn&apos;t reachable at{" "}
+        <code className="rounded bg-white/70 px-1.5 py-0.5 text-[12px] font-semibold">
+          {file}
+        </code>
+        . Drop it into{" "}
         <code className="rounded bg-white/70 px-1.5 py-0.5 text-[12px] font-semibold">
           public/certificates/{file.split("/").pop()}
         </code>{" "}
@@ -252,21 +255,6 @@ export function Credentials() {
           </Reveal>
         ))}
 
-        {/* editorial note tile */}
-        <Reveal delay={0.12}>
-          <li className="h-full">
-            <div className="glass-soft flex h-full min-h-[220px] flex-col justify-between rounded-3xl border-dashed p-6 sm:p-7">
-              <p className="font-display text-2xl italic leading-snug text-ink-soft">
-                &quot;Credentials are proof of curiosity — not a substitute for
-                the work.&quot;
-              </p>
-              <p className="mt-6 text-[12.5px] leading-relaxed text-ink-muted">
-                Every certificate and badge on this page is real and
-                individually verifiable. Nothing here is invented.
-              </p>
-            </div>
-          </li>
-        </Reveal>
       </ul>
 
       {/* Detail dialog */}
