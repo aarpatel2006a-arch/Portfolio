@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { site } from "@/data/personal";
 import { primaryNav } from "@/data/navigation";
@@ -109,18 +109,6 @@ export function Navigation() {
 
         {/* Actions */}
         <div className="flex items-center gap-2">
-          <a
-            href="#contact"
-            data-cursor
-            onClick={(e) => {
-              e.preventDefault();
-              go("#contact");
-            }}
-            className="group hidden items-center gap-1.5 rounded-full bg-foreground px-4 py-2 text-[13px] font-semibold text-background transition-all duration-300 hover:bg-primary hover:shadow-[0_10px_30px_-10px_rgba(37,99,235,0.55)] sm:inline-flex"
-          >
-            Let's Talk
-            <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </a>
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
