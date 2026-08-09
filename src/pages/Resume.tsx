@@ -20,6 +20,8 @@ export default function Resume() {
   const downloadHref = resumeFile.available
     ? resumeFile.file
     : "/resume?print=1";
+  // When the ATS-friendly PDF is present, show it directly on the page.
+  const showPdf = resumeFile.checked && resumeFile.available;
   usePageMeta(
     "Resume — Aaryan Patel",
     "Aaryan Patel's resume — Business Analyst, Banking & Finance, with experience in business analysis, research operations and event management.",
@@ -70,7 +72,30 @@ export default function Resume() {
 
       {/* paper */}
       <div className="mx-auto mt-8 max-w-[880px] px-4 sm:px-8">
-        <div className="glass print-page rounded-3xl p-8 sm:p-12">
+        {showPdf ? (
+          <div className="glass print-page overflow-hidden rounded-3xl">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/8 px-5 py-4 sm:px-7">
+              <p className="text-[12.5px] font-medium text-ink-muted">
+                Your uploaded ATS-friendly resume
+              </p>
+              <a
+                href={downloadHref}
+                download={resumeFile.fileName}
+                data-cursor
+                className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-[13px] font-semibold text-white transition-all duration-300 hover:bg-[#1d4ed8]"
+              >
+                <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+                Download Resume
+              </a>
+            </div>
+            <iframe
+              src={resumeFile.file}
+              title="Resume — Aaryan Patel"
+              className="h-[76vh] w-full sm:h-[86vh]"
+            />
+          </div>
+        ) : (
+          <div className="glass print-page rounded-3xl p-8 sm:p-12">
           {/* header */}
           <header className="border-b-2 border-ink/80 pb-6">
             <h1 className="text-4xl font-semibold tracking-[-0.03em] text-foreground sm:text-5xl">
@@ -209,7 +234,8 @@ export default function Resume() {
           <p className="mt-10 border-t border-ink/8 pt-4 text-[11px] text-ink-muted">
             Generated from verified data · {site.name} · {contact.email}
           </p>
-        </div>
+          </div>
+        )}
       </div>
     </main>
   );
