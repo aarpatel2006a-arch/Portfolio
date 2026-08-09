@@ -8,6 +8,7 @@ import { skillClusters } from "@/data/skills";
 import { credentials } from "@/data/credentials";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import { useResumeFile } from "@/hooks/use-resume-file";
+import { ResumePdf } from "@/components/portfolio/ResumePdf";
 
 /**
  * /resume — a single-page, print-ready record generated from the same
@@ -88,11 +89,7 @@ export default function Resume() {
                 Download Resume
               </a>
             </div>
-            <iframe
-              src={resumeFile.file}
-              title="Resume — Aaryan Patel"
-              className="aspect-[210/297] w-full"
-            />
+            <ResumePdf file={resumeFile.file} />
           </div>
         ) : (
           <div className="glass print-page rounded-3xl p-8 sm:p-12">
