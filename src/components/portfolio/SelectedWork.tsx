@@ -170,13 +170,6 @@ export function SelectedWork() {
         </div>
       ) : null}
 
-      <Reveal>
-        <p className="mt-10 text-center text-[12px] leading-relaxed text-ink-muted/80">
-          Nothing on this page is invented — every case study maps to a
-          verified simulation or credentialed learning path, viewable in
-          Credentials.
-        </p>
-      </Reveal>
     </Section>
   );
 }
