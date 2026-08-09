@@ -1,6 +1,12 @@
 import { ArrowUpRight, BadgeCheck, ExternalLink, Loader2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { credentials, type Credential } from "@/data/credentials";
+
+// pdf.js is heavy (~500 KB) — load it only when a certificate is actually
+// opened, so the landing page's first load stays fast.
+const ResumePdf = lazy(() =>
+  import("./ResumePdf").then((m) => ({ default: m.ResumePdf })),
+);
 import {
   Dialog,
   DialogContent,
@@ -140,11 +146,18 @@ function CertificatePreview({ file }: { file: string }) {
 
   return (
     <div className="overflow-hidden rounded-xl border border-ink/8 bg-white/60">
-      <iframe
-        src={file}
-        title="Certificate preview"
-        className="h-[52vh] w-full"
-      />
+      <Suspense
+        fallback={
+          <div className="flex h-48 items-center justify-center">
+            <span className="flex items-center gap-2 text-[13px] text-ink-muted">
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              Loading certificate…
+            </span>
+          </div>
+        }
+      >
+        <ResumePdf file={file} />
+      </Suspense>
       <div className="flex items-center justify-between border-t border-ink/8 bg-white/70 px-4 py-3">
         <span className="text-[12px] font-medium uppercase tracking-wider text-ink-muted">
           Certificate
