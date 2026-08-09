@@ -47,9 +47,9 @@ function CaseStudyCard({ project, featured }: { project: Project; featured?: boo
           aria-hidden="true"
           className="absolute inset-x-7 top-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100"
         />
-        <div className={cn(featured && "lg:grid lg:grid-cols-12 lg:gap-10")}>
+        <div className={cn(featured && "lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10")}>
           {/* header / at-a-glance */}
-          <div className={cn("min-w-0", featured && "lg:col-span-5")}>
+          <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <span
                 className={cn(
@@ -109,7 +109,7 @@ function CaseStudyCard({ project, featured }: { project: Project; featured?: boo
           </div>
 
           {/* narrative */}
-          <div className={cn("mt-6 min-w-0 lg:mt-0", featured && "lg:col-span-7")}>
+          <div className="mt-6 min-w-0 lg:mt-0">
             <Accordion type="multiple" className="border-t border-ink/8">
               {items.map((item) => (
                 <AccordionItem
