@@ -27,6 +27,7 @@ export function CustomCursor() {
     let frame = 0;
     let hovering = false;
     let editable = false;
+    let pressing = false;
 
     const move = (e: PointerEvent) => {
       mouseX = e.clientX;
@@ -40,16 +41,20 @@ export function CustomCursor() {
     };
 
     const loop = () => {
-      // Over text fields the ring catches up much faster so caret placement
-      // and text selection never feel laggy. Elsewhere a slower catch-up
-      // keeps the trail visible but snappy.
-      const catchUp = editable ? 0.55 : 0.32;
+      // While clicking or dragging a selection the ring accelerates to the
+      // pointer so it never teleports on press or lags mid-drag. Over text
+      // fields it also catches up faster for caret placement. Elsewhere a
+      // slower catch-up keeps the trail visible but snappy.
+      const catchUp = pressing ? 0.9 : editable ? 0.55 : 0.32;
       ringX += (mouseX - ringX) * catchUp;
       ringY += (mouseY - ringY) * catchUp;
       if (ringRef.current) {
         ringRef.current.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
       }
-      frame = 0;
+      // Keep animating until the ring settles so release never leaves it
+      // visibly off the pointer.
+      const settled = Math.hypot(mouseX - ringX, mouseY - ringY) < 0.5;
+      frame = settled ? 0 : requestAnimationFrame(loop);
     };
 
     const isEditable = (target: EventTarget | null) =>
@@ -75,15 +80,14 @@ export function CustomCursor() {
     };
 
     const down = () => {
-      // Snap the ring to the exact click point so pressing never feels late.
-      ringX = mouseX;
-      ringY = mouseY;
-      if (ringRef.current) {
-        ringRef.current.dataset.press = "true";
-        ringRef.current.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
-      }
+      // Smooth press: accelerate the ring to the pointer instead of
+      // teleporting it, and keep it hugging while clicking or selecting.
+      pressing = true;
+      if (ringRef.current) ringRef.current.dataset.press = "true";
+      if (!frame) frame = requestAnimationFrame(loop);
     };
     const up = () => {
+      pressing = false;
       if (ringRef.current) ringRef.current.dataset.press = "false";
     };
 
@@ -117,11 +121,11 @@ export function CustomCursor() {
         data-editable="false"
         data-press="false"
         className={cn(
-          "absolute left-0 top-0 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full border transition-[width,height,background-color,opacity] duration-150 ease-out",
+          "absolute left-0 top-0 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full border transition-[width,height,transform,background-color,opacity] duration-150 ease-out",
           "border-ink/25",
           "data-[hover=true]:h-12 data-[hover=true]:w-12 data-[hover=true]:border-primary/40 data-[hover=true]:bg-primary/10",
           "data-[editable=true]:h-3.5 data-[editable=true]:w-3.5 data-[editable=true]:border-primary/45 data-[editable=true]:bg-transparent",
-          "data-[press=true]:scale-90",
+          "data-[press=true]:scale-[0.85]",
         )}
         style={{ transform: "translate3d(-100px, -100px, 0)" }}
       />

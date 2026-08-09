@@ -41,8 +41,8 @@ export const contact = {
   email: "aarpatel2006a@gmail.com",
   phone: "+91-9755480181",
   phoneHref: "tel:+919755480181",
-  linkedinLabel: "linkedin.com/in/aaryanpatel-709317332",
-  linkedinUrl: "https://www.linkedin.com/in/aaryanpatel-709317332",
+  linkedinLabel: "linkedin.com/in/aaryan-patel-709317332",
+  linkedinUrl: "https://www.linkedin.com/in/aaryan-patel-709317332/",
 } as const;
 
 /** Rotating hero titles (order matters — loops top to bottom). */
