@@ -23,6 +23,11 @@ export function AmbientBackground() {
     let height = 0;
     let raf = 0;
     let running = true;
+    // Throttle to ~30fps: the particles drift slowly, and halving the frame
+    // rate halves the canvas work — keeps the tab light so the preview never
+    // feels like it's stalling or being reloaded by the browser.
+    const frameMs = 1000 / 30;
+    let lastFrame = 0;
 
     type Particle = {
       x: number;
@@ -73,19 +78,22 @@ export function AmbientBackground() {
       ctx.globalAlpha = 1;
     };
 
-    const tick = () => {
+    const tick = (time: number) => {
       if (!running) return;
-      for (const p of particles) {
-        p.x += p.vx;
-        p.y += p.vy;
-        if (p.y < -4) {
-          p.y = height + 4;
-          p.x = Math.random() * width;
+      if (time - lastFrame >= frameMs) {
+        lastFrame = time;
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y < -4) {
+            p.y = height + 4;
+            p.x = Math.random() * width;
+          }
+          if (p.x < -4) p.x = width + 4;
+          if (p.x > width + 4) p.x = -4;
         }
-        if (p.x < -4) p.x = width + 4;
-        if (p.x > width + 4) p.x = -4;
+        draw();
       }
-      draw();
       raf = requestAnimationFrame(tick);
     };
 

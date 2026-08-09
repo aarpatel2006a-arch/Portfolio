@@ -23,7 +23,7 @@ export function Portrait({
   if (!failed) {
     return (
       <img
-        src="/portrait.png"
+        src="/portrait-256.png"
         alt={alt}
         loading="eager"
         onError={() => setFailed(true)}

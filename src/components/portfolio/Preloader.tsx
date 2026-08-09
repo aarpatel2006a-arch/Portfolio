@@ -29,10 +29,10 @@ export function Preloader({ onDone }: { onDone: () => void }) {
     };
 
     // hard safety net — never block the experience
-    const safety = window.setTimeout(finish, 2200);
+    const safety = window.setTimeout(finish, 1600);
 
     if (prefersReduced) {
-      window.setTimeout(finish, 250);
+      window.setTimeout(finish, 150);
       return () => {
         window.clearTimeout(safety);
         gsap.killTweensOf(root);
@@ -49,25 +49,25 @@ export function Preloader({ onDone }: { onDone: () => void }) {
     tl.fromTo(
       nameRef.current,
       { yPercent: 120, opacity: 0 },
-      { yPercent: 0, opacity: 1, duration: 0.7, ease: "power4.out" },
+      { yPercent: 0, opacity: 1, duration: 0.4, ease: "power4.out" },
     )
       .fromTo(
         tagRef.current,
         { opacity: 0, letterSpacing: "0.6em" },
-        { opacity: 1, letterSpacing: "0.22em", duration: 0.6, ease: "power2.out" },
-        "-=0.35",
+        { opacity: 1, letterSpacing: "0.22em", duration: 0.35, ease: "power2.out" },
+        "-=0.2",
       )
       .fromTo(
         barRef.current,
         { scaleX: 0 },
-        { scaleX: 1, duration: 0.9, ease: "power2.inOut" },
-        "-=0.25",
+        { scaleX: 1, duration: 0.5, ease: "power2.inOut" },
+        "-=0.15",
       )
       .to(root, {
         yPercent: -100,
-        duration: 0.8,
+        duration: 0.55,
         ease: "power4.inOut",
-        delay: 0.15,
+        delay: 0.1,
       });
 
     return () => {
