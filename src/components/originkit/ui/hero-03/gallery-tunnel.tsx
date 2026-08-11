@@ -50,6 +50,7 @@ interface ImageBoxProps {
     lineColor: string;
     lineOpacity: number;
     grid: number;
+    tunnelSize?: number;
     speed: number;
     boost: number;
     fade: number;
@@ -61,7 +62,7 @@ interface ImageBoxProps {
     style?: CSSProperties;
 }
 
-const srcOf = (image: any): string =>
+const srcOf = (image: ImageBoxImage | string): string =>
     typeof image === "string" ? image : (image?.src ?? "");
 
 export default function ImageBox(props: Partial<ImageBoxProps>) {
@@ -98,10 +99,12 @@ export default function ImageBox(props: Partial<ImageBoxProps>) {
     }, [colors]);
 
     const cfgRef = useRef<{ speed: number; boost: number }>({ speed: 1, boost: 1 });
-    cfgRef.current = {
-        speed: Math.max(0, speed) / 100,
-        boost: Math.max(0, boost) / 10,
-    };
+    useEffect(() => {
+        cfgRef.current = {
+            speed: Math.max(0, speed) / 100,
+            boost: Math.max(0, boost) / 10,
+        };
+    }, [speed, boost]);
 
     useEffect(() => {
         const frame = frameRef.current;
