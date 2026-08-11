@@ -9,8 +9,8 @@ import { Section } from "./Section";
 
 const categoryTone: Record<Role["id"], string> = {
   investvia: "bg-primary/10 text-primary",
-  icssr: "bg-indigo-500/10 text-indigo-600",
-  "sage-university": "bg-sky-500/10 text-sky-600",
+  icssr: "bg-[#e7d9a8]/60 text-[#7a5c1e]",
+  "sage-university": "bg-[#e6d9c4]/60 text-[#6b5536]",
 };
 
 function RoleCard({ role, index }: { role: Role; index: number }) {
@@ -206,7 +206,7 @@ export function Experience() {
           >
             <div
               ref={lineRef}
-              className="h-full w-full origin-top bg-gradient-to-b from-primary via-sky-500 to-primary/40"
+              className="h-full w-full origin-top bg-gradient-to-b from-primary via-[#b0892f] to-primary/40"
               style={{ transform: "scaleY(0)" }}
             />
           </div>

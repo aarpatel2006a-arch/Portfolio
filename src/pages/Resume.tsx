@@ -83,7 +83,7 @@ export default function Resume() {
                 href={downloadHref}
                 download={resumeFile.fileName}
                 data-cursor
-                className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-[13px] font-semibold text-white transition-all duration-300 hover:bg-[#1d4ed8]"
+                className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-[13px] font-semibold text-white transition-all duration-300 hover:bg-[#2a2a2a]"
               >
                 <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
                 Download Resume

@@ -58,7 +58,7 @@ export function Navigation() {
       <div
         className={cn(
           "glass mx-auto flex h-14 max-w-[1120px] items-center justify-between rounded-2xl px-3 pl-4 transition-shadow duration-300 sm:px-4",
-          scrolled && "shadow-[0_18px_50px_-18px_rgba(23,37,84,0.28)]",
+          scrolled && "shadow-[0_18px_50px_-18px_rgba(122,94,30,0.22)]",
         )}
       >
         {/* Brand */}

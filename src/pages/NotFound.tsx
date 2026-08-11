@@ -23,8 +23,8 @@ export default function NotFound() {
           className="absolute inset-0"
           style={{
             background:
-              "radial-gradient(50% 40% at 82% 8%, rgba(56,189,248,0.10), transparent 70%)," +
-              "radial-gradient(44% 36% at 12% 34%, rgba(99,102,241,0.08), transparent 70%)",
+              "radial-gradient(50% 40% at 82% 8%, rgba(217,190,110,0.12), transparent 70%)," +
+              "radial-gradient(44% 36% at 12% 34%, rgba(190,90,51,0.06), transparent 70%)",
           }}
         />
         <div className="grid-lines absolute inset-0" />
@@ -72,7 +72,7 @@ export default function NotFound() {
               <a
                 href="/"
                 data-cursor
-                className="group inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm font-semibold text-white shadow-[0_14px_40px_-14px_rgba(37,99,235,0.7)] transition-all duration-300 hover:bg-[#1d4ed8]"
+                className="group inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm font-semibold text-white shadow-[0_14px_40px_-14px_rgba(122,94,30,0.35)] transition-all duration-300 hover:bg-[#2a2a2a]"
               >
                 <ArrowLeft className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-0.5" />
                 Back to home
