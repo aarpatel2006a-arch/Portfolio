@@ -31,7 +31,7 @@ export function Skills() {
               <div
                 className={cn(
                   "glass rounded-3xl transition-all duration-300",
-                  open && "glass-hover shadow-[0_28px_70px_-28px_rgba(122,94,30,0.2)]",
+                  open && "glass-hover shadow-[0_28px_70px_-28px_rgba(23,37,84,0.25)]",
                 )}
               >
                 <h3 className="sr-only">{cluster.label}</h3>

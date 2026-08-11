@@ -40,7 +40,7 @@ export function AmbientBackground() {
     };
     let particles: Particle[] = [];
 
-    const colors = ["#b0892f", "#c9b97e", "#9a8450", "#be5a33"];
+    const colors = ["#2563eb", "#38bdf8", "#94a3b8", "#2563eb"];
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -129,15 +129,15 @@ export function AmbientBackground() {
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(52% 42% at 78% 12%, rgba(217,190,110,0.12), transparent 70%)," +
-            "radial-gradient(46% 38% at 14% 30%, rgba(190,90,51,0.06), transparent 70%)," +
-            "radial-gradient(40% 34% at 55% 88%, rgba(176,137,47,0.09), transparent 70%)",
+            "radial-gradient(52% 42% at 78% 12%, rgba(56,189,248,0.10), transparent 70%)," +
+            "radial-gradient(46% 38% at 14% 30%, rgba(99,102,241,0.08), transparent 70%)," +
+            "radial-gradient(40% 34% at 55% 88%, rgba(37,99,235,0.07), transparent 70%)",
         }}
       />
       {/* drifting orbs (restrained) */}
-      <div className="orb animate-drift-a left-[-8%] top-[6%] h-[26rem] w-[26rem] bg-[#ead9a0]/45" />
-      <div className="orb animate-drift-b right-[-6%] top-[38%] h-[22rem] w-[22rem] bg-[#e3c9a8]/40" />
-      <div className="orb animate-drift-a left-[32%] bottom-[-10%] h-[24rem] w-[24rem] bg-[#efe6c8]/55" style={{ animationDelay: "-12s" }} />
+      <div className="orb animate-drift-a left-[-8%] top-[6%] h-[26rem] w-[26rem] bg-sky-200/40" />
+      <div className="orb animate-drift-b right-[-6%] top-[38%] h-[22rem] w-[22rem] bg-indigo-200/35" />
+      <div className="orb animate-drift-a left-[32%] bottom-[-10%] h-[24rem] w-[24rem] bg-blue-100/50" style={{ animationDelay: "-12s" }} />
       {/* fine grid */}
       <div className="grid-lines absolute inset-0" />
       {/* film grain */}

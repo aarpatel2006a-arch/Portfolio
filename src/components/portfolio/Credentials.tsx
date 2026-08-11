@@ -20,8 +20,8 @@ import { Section } from "./Section";
 
 const typeTone: Record<Credential["type"], string> = {
   Program: "bg-primary/10 text-primary",
-  Simulation: "bg-[#e7d9a8]/60 text-[#7a5c1e]",
-  Credential: "bg-[#e6d9c4]/60 text-[#6b5536]",
+  Simulation: "bg-indigo-500/10 text-indigo-600",
+  Credential: "bg-sky-500/10 text-sky-600",
 };
 
 /** Inline image viewer for certificate scans/photos (degrades gracefully while the file isn't uploaded). */
@@ -326,7 +326,7 @@ export function Credentials() {
                 />
               ) : selected.badgeImage && selected.verificationUrl ? (
                 <div className="flex flex-col items-center gap-5 rounded-xl border border-ink/8 bg-white/50 p-6 text-center sm:flex-row sm:text-left">
-                  <div className="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/80 bg-gradient-to-br from-primary/12 to-[#d9c07a]/25 shadow-[0_18px_40px_-18px_rgba(176,137,47,0.35)]">
+                  <div className="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/80 bg-gradient-to-br from-primary/15 to-sky-400/15 shadow-[0_18px_40px_-18px_rgba(37,99,235,0.45)]">
                     <span
                       aria-hidden="true"
                       className="font-display text-3xl italic text-primary/70"

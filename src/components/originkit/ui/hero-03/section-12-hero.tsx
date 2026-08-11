@@ -31,7 +31,7 @@ export const Section12Hero = () => {
       {/* Soft fade into the page background so the hero eases into About */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-24 bg-gradient-to-b from-transparent to-[#fbf6e9] sm:h-28"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-24 bg-gradient-to-b from-transparent to-[#f5f7fc] sm:h-28"
       />
     </section>
   );

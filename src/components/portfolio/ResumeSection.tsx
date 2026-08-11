@@ -44,7 +44,7 @@ export function ResumeSection() {
                 <a
                   href="/resume"
                   data-cursor
-                  className="group inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white shadow-[0_14px_40px_-14px_rgba(122,94,30,0.35)] transition-all duration-300 hover:bg-[#2a2a2a]"
+                  className="group inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white shadow-[0_14px_40px_-14px_rgba(37,99,235,0.7)] transition-all duration-300 hover:bg-[#1d4ed8]"
                 >
                   View Resume
                   <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />

@@ -15,8 +15,8 @@ const STATUS_LABEL = {
 
 const STATUS_TONE = {
   new: "bg-primary/10 text-primary",
-  read: "bg-muted text-ink-soft",
-  archived: "bg-muted text-ink-muted",
+  read: "bg-slate-100 text-ink-soft",
+  archived: "bg-slate-100 text-ink-muted",
 } as const;
 
 export default function Dashboard() {

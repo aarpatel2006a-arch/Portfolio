@@ -6,7 +6,7 @@ import { SmoothScroll } from "@/components/portfolio/SmoothScroll";
 import { CustomCursor } from "@/components/portfolio/CustomCursor";
 import { Preloader } from "@/components/portfolio/Preloader";
 import { Navigation } from "@/components/portfolio/Navigation";
-import Hero03 from "@/components/originkit/hero-03";
+import { Hero } from "@/components/portfolio/Hero";
 import { About } from "@/components/portfolio/About";
 import { HowIThink } from "@/components/portfolio/HowIThink";
 import { Education } from "@/components/portfolio/Education";
@@ -47,7 +47,7 @@ export default function Landing() {
 
       <main id="main">
         {/* ACT 01 — Introduction */}
-        {preloaderDone && <Hero03 />}
+        <Hero ready={preloaderDone} />
 
         {/* ACT 02 — Perspective */}
         <About />

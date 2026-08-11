@@ -117,13 +117,13 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
           className="absolute inset-0"
           style={{
             background:
-              "radial-gradient(52% 42% at 78% 12%, rgba(217,190,110,0.12), transparent 70%)," +
-              "radial-gradient(46% 38% at 14% 30%, rgba(190,90,51,0.06), transparent 70%)," +
-              "radial-gradient(40% 34% at 55% 88%, rgba(176,137,47,0.09), transparent 70%)",
+              "radial-gradient(52% 42% at 78% 12%, rgba(56,189,248,0.10), transparent 70%)," +
+              "radial-gradient(46% 38% at 14% 30%, rgba(99,102,241,0.08), transparent 70%)," +
+              "radial-gradient(40% 34% at 55% 88%, rgba(37,99,235,0.07), transparent 70%)",
           }}
         />
-        <div className="orb animate-drift-a left-[-8%] top-[8%] h-[22rem] w-[22rem] bg-[#ead9a0]/45" />
-        <div className="orb animate-drift-b right-[-6%] top-[40%] h-[20rem] w-[20rem] bg-[#e3c9a8]/40" />
+        <div className="orb animate-drift-a left-[-8%] top-[8%] h-[22rem] w-[22rem] bg-sky-200/40" />
+        <div className="orb animate-drift-b right-[-6%] top-[40%] h-[20rem] w-[20rem] bg-indigo-200/35" />
         <div className="grid-lines absolute inset-0" />
         <div className="noise absolute inset-0" />
       </div>

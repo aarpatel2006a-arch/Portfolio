@@ -12,8 +12,8 @@ import { Reveal } from "./Reveal";
 import { Section } from "./Section";
 
 const kindTone: Record<Project["kind"], string> = {
-  "Job simulation": "bg-[#e7d9a8]/60 text-[#7a5c1e]",
-  "Learning path": "bg-[#e6d9c4]/60 text-[#6b5536]",
+  "Job simulation": "bg-indigo-500/10 text-indigo-600",
+  "Learning path": "bg-sky-500/10 text-sky-600",
   "Case study": "bg-primary/10 text-primary",
 };
 
