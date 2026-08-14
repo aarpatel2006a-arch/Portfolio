@@ -8,7 +8,7 @@ export const education = {
   degree: "Bachelor of Business Administration",
   specialization: "Banking & Financial Support Services",
   period: "August 2023 – August 2026",
-  gpa: "7.15 / 10.0",
+  gpa: "7.52 / 10.0",
   coursework: [
     "Business Analytics",
     "Financial Management",
