@@ -47,7 +47,7 @@ function CaseStudyCard({ project, featured }: { project: Project; featured?: boo
           aria-hidden="true"
           className="absolute inset-x-7 top-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100"
         />
-        <div className={cn(featured && "lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10")}>
+        <div className={cn(featured && "lg:grid lg:grid-cols-2 lg:gap-10")}>
           {/* header / at-a-glance */}
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
@@ -109,13 +109,16 @@ function CaseStudyCard({ project, featured }: { project: Project; featured?: boo
           </div>
 
           {/* narrative */}
-          <div className="mt-6 min-w-0 lg:mt-0">
-            <Accordion type="multiple" className="border-t border-ink/8">
+          <div className="mt-6 min-w-0 lg:mt-0 lg:flex lg:flex-col">
+            <Accordion
+              type="multiple"
+              className="border-t border-ink/8 lg:flex lg:flex-1 lg:flex-col"
+            >
               {items.map((item) => (
                 <AccordionItem
                   key={item.label}
                   value={item.label}
-                  className="border-ink/8"
+                  className="border-ink/8 lg:flex lg:flex-1 lg:flex-col"
                 >
                   <AccordionTrigger className="py-3.5 text-[12.5px] font-semibold uppercase tracking-[0.14em] text-ink-muted hover:text-foreground hover:no-underline">
                     {item.label}
