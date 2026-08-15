@@ -50,12 +50,15 @@ function DocumentCover({ credential }: { credential: Credential }) {
       {imgOk ? (
         /* Show the certificate in full — like a document lying on the tile,
            never a cropped close-up. Works for both landscape certificates
-           (Forage) and portrait badges (SAP). */
+           (Forage) and portrait badges (SAP). If the image turns out to be
+           missing or unreadable after all, fall back to the typographic
+           cover instead of showing a broken-image icon. */
         <div className="flex h-full w-full items-center justify-center">
           <img
             src={credential.certificateImage}
             alt={`${credential.title} certificate`}
             loading="lazy"
+            onError={() => setImgOk(false)}
             className="max-h-full max-w-full object-contain shadow-[0_16px_32px_-16px_rgba(36,54,77,0.42)]"
           />
         </div>
