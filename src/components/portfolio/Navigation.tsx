@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { site } from "@/data/personal";
+import { contact, site } from "@/data/personal";
 import { primaryNav } from "@/data/navigation";
 import { cn } from "@/lib/utils";
 import { scrollToSection } from "@/lib/scroll";
@@ -47,18 +47,30 @@ export function Navigation() {
     return () => observer.disconnect();
   }, []);
 
+  // Close the overlay on Escape
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   const go = (href: string) => {
     setOpen(false);
-    // wait for the menu to close before scrolling on mobile
-    window.setTimeout(() => scrollTo(href), open ? 250 : 0);
+    window.setTimeout(() => scrollTo(href), open ? 350 : 0);
   };
 
   return (
-    <header className="no-print fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-5 sm:pt-4">
+    <header className="no-print fixed inset-x-0 top-0 z-40 px-4 pt-3 sm:px-6">
+      {/* Compact floating pill */}
       <div
         className={cn(
-          "glass mx-auto flex h-14 max-w-[1120px] items-center justify-between rounded-2xl px-3 pl-4 transition-shadow duration-300 sm:px-4",
-          scrolled && "shadow-[0_18px_50px_-18px_rgba(23,37,84,0.28)]",
+          "relative z-40 mx-auto flex h-12 max-w-[1240px] items-center justify-between rounded-full border px-3 pl-4 transition-all duration-300",
+          scrolled
+            ? "border-ink/10 bg-background/85 shadow-[0_12px_40px_-20px_rgba(36,54,77,0.25)] backdrop-blur-xl"
+            : "border-transparent bg-transparent",
         )}
       >
         {/* Brand */}
@@ -69,20 +81,20 @@ export function Navigation() {
             e.preventDefault();
             go("#home");
           }}
-          className="group flex items-center gap-3 rounded-lg"
+          className="group flex items-center gap-2.5 rounded-md"
           aria-label={`${site.name} — home`}
         >
-          <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg border border-white/70 bg-white/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] transition-transform duration-300 group-hover:scale-105">
-            <Portrait className="text-sm" />
+          <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full border border-ink/15 bg-card transition-transform duration-300 group-hover:scale-105">
+            <Portrait className="text-xs" />
           </span>
-          <span className="hidden text-sm font-semibold tracking-tight text-foreground sm:block">
+          <span className="hidden text-[13px] font-bold tracking-tight text-foreground sm:block">
             {site.name}
           </span>
         </a>
 
         {/* Desktop links */}
         <nav aria-label="Primary" className="hidden lg:block">
-          <ul className="flex items-center gap-0.5">
+          <ul className="flex items-center gap-1">
             {primaryNav.map((item) => (
               <li key={item.id}>
                 <a
@@ -94,10 +106,10 @@ export function Navigation() {
                   }}
                   aria-current={active === item.id ? "true" : undefined}
                   className={cn(
-                    "link-underline rounded-md px-3 py-2 text-[13px] font-medium transition-colors duration-200",
+                    "link-underline rounded-md px-3 py-1.5 text-[12.5px] font-semibold transition-colors duration-200",
                     active === item.id
-                      ? "text-primary"
-                      : "text-ink-soft hover:text-foreground",
+                      ? "text-foreground"
+                      : "text-ink-muted hover:text-foreground",
                   )}
                 >
                   {item.label}
@@ -109,57 +121,107 @@ export function Navigation() {
 
         {/* Actions */}
         <div className="flex items-center gap-2">
+          <a
+            href="/resume"
+            data-cursor
+            className="hidden items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-[12.5px] font-semibold text-primary-foreground transition-colors duration-300 hover:bg-[#1c2c40] sm:inline-flex"
+          >
+            Resume
+            <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+          </a>
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
             aria-label={open ? "Close menu" : "Open menu"}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/70 bg-white/60 text-foreground transition-colors hover:bg-white/90 lg:hidden"
+            className={cn(
+              "flex h-9 w-9 items-center justify-center rounded-full border transition-colors duration-300 lg:hidden",
+              open
+                ? "border-transparent bg-transparent text-foreground"
+                : "border-ink/15 bg-card/70 text-foreground hover:bg-card",
+            )}
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile menu */}
+      {/* Full-screen editorial mobile menu */}
       <AnimatePresence>
         {open && (
-          <motion.nav
-            initial={{ opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            aria-label="Mobile"
-            className="glass mx-auto mt-2 max-w-[1120px] rounded-2xl p-3 lg:hidden"
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
+            className="fixed inset-0 z-30 flex flex-col bg-background px-6 pb-8 pt-24 sm:px-10 lg:hidden"
           >
-            <ul className="flex flex-col">
-              {primaryNav.map((item, i) => (
-                <motion.li
-                  key={item.id}
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.05 * i, duration: 0.3 }}
-                >
-                  <a
-                    href={item.href}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      go(item.href);
-                    }}
-                    className={cn(
-                      "flex items-center justify-between rounded-xl px-4 py-3 text-base font-medium transition-colors",
-                      active === item.id
-                        ? "bg-white/70 text-primary"
-                        : "text-ink-soft hover:bg-white/60 hover:text-foreground",
-                    )}
+            <nav aria-label="Mobile">
+              <ul className="border-t border-ink/10">
+                {primaryNav.map((item, i) => (
+                  <motion.li
+                    key={item.id}
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.05 * i, duration: 0.35 }}
+                    className="border-b border-ink/10"
                   >
-                    {item.label}
-                    <span className="text-xs text-ink-muted">0{i + 1}</span>
-                  </a>
-                </motion.li>
-              ))}
-            </ul>
-          </motion.nav>
+                    <a
+                      href={item.href}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        go(item.href);
+                      }}
+                      className={cn(
+                        "group flex items-baseline justify-between gap-4 py-5",
+                        active === item.id
+                          ? "text-foreground"
+                          : "text-ink-soft",
+                      )}
+                    >
+                      <span className="text-3xl font-bold tracking-tight transition-colors group-hover:text-foreground">
+                        {item.label}
+                      </span>
+                      <span className="font-display text-xl italic text-bronze">
+                        0{i + 1}
+                      </span>
+                    </a>
+                  </motion.li>
+                ))}
+              </ul>
+            </nav>
+
+            <div className="mt-auto flex items-end justify-between gap-6 pt-10">
+              <div className="space-y-1.5">
+                <p className="eyebrow">Direct line</p>
+                <a
+                  href={`mailto:${contact.email}`}
+                  className="link-underline block text-sm font-medium text-foreground"
+                >
+                  {contact.email}
+                </a>
+                <a
+                  href={contact.linkedinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="link-underline block text-sm font-medium text-foreground"
+                >
+                  LinkedIn ↗
+                </a>
+              </div>
+              <a
+                href="/resume"
+                data-cursor
+                className="inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-[13px] font-semibold text-primary-foreground"
+              >
+                Resume
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
+          </motion.div>
         )}
       </AnimatePresence>
     </header>

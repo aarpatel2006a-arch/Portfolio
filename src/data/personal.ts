@@ -67,7 +67,7 @@ export const verifiedStats = [
     detail: "McKinsey.org · Goldman Sachs · Siemens Mobility · SAP",
   },
   {
-    value: "7.15",
+    value: "7.52",
     label: "GPA / 10.0",
     detail: "BBA – Banking & Financial Support Services, SAGE University",
   },

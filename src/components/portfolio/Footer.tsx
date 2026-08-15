@@ -6,11 +6,11 @@ import { Portrait } from "./Portrait";
 
 export function Footer() {
   return (
-    <footer className="relative border-t border-ink/8 pb-10 pt-16">
-      <div className="mx-auto max-w-[1180px] px-5 sm:px-8">
-        <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
+    <footer className="relative border-t border-ink/10 pb-10 pt-20">
+      <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
+        <div className="grid gap-12 md:grid-cols-12 md:gap-8">
           {/* Identity */}
-          <div>
+          <div className="md:col-span-6">
             <a
               href="#home"
               data-cursor
@@ -20,11 +20,11 @@ export function Footer() {
               }}
               className="inline-flex items-center gap-3"
             >
-              <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl border border-white/70 bg-white/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]">
+              <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-ink/15 bg-card">
                 <Portrait className="text-base" />
               </span>
               <span>
-                <span className="block text-sm font-semibold tracking-tight text-foreground">
+                <span className="block text-[15px] font-bold tracking-tight text-foreground">
                   {site.name}
                 </span>
                 <span className="block text-[12px] text-ink-muted">
@@ -32,11 +32,16 @@ export function Footer() {
                 </span>
               </span>
             </a>
+            <p className="mt-6 max-w-sm text-[13.5px] leading-relaxed text-ink-muted">
+              Business Analysis · Banking &amp; Finance · Strategy · Operations
+              — structure, evidence and clarity in everything that ships.
+            </p>
           </div>
 
           {/* Navigation mirror */}
-          <nav aria-label="Footer">
-            <ul className="grid grid-cols-2 gap-x-10 gap-y-2.5 sm:grid-cols-3 md:grid-cols-2">
+          <nav aria-label="Footer" className="md:col-span-3">
+            <p className="eyebrow mb-5">Index</p>
+            <ul className="space-y-2.5">
               {footerNav.map((item) => (
                 <li key={item.id}>
                   <a
@@ -48,7 +53,7 @@ export function Footer() {
                         scrollToSection(item.href);
                       }
                     }}
-                    className="link-underline text-[13px] font-medium text-ink-soft transition-colors hover:text-primary"
+                    className="link-underline text-[13px] font-medium text-ink-soft transition-colors hover:text-foreground"
                   >
                     {item.label}
                   </a>
@@ -58,44 +63,51 @@ export function Footer() {
           </nav>
 
           {/* Contact */}
-          <div className="space-y-2.5">
-            <a
-              href={contact.linkedinUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-cursor
-              className="flex items-center gap-2 text-[13px] font-medium text-ink-soft transition-colors hover:text-primary"
-            >
-              <Linkedin className="h-3.5 w-3.5" aria-hidden="true" />
-              LinkedIn
-            </a>
-            <a
-              href={`mailto:${contact.email}`}
-              data-cursor
-              className="flex items-center gap-2 text-[13px] font-medium text-ink-soft transition-colors hover:text-primary"
-            >
-              <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-              {contact.email}
-            </a>
-            <p className="flex items-center gap-2 text-[13px] text-ink-muted">
-              <span aria-hidden="true">📍</span>
-              {contact.location}
-            </p>
+          <div className="md:col-span-3">
+            <p className="eyebrow mb-5">Contact</p>
+            <ul className="space-y-2.5">
+              <li>
+                <a
+                  href={contact.linkedinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-cursor
+                  className="link-underline flex items-center gap-2 text-[13px] font-medium text-ink-soft transition-colors hover:text-foreground"
+                >
+                  <Linkedin className="h-3.5 w-3.5" aria-hidden="true" />
+                  LinkedIn
+                </a>
+              </li>
+              <li>
+                <a
+                  href={`mailto:${contact.email}`}
+                  data-cursor
+                  className="link-underline flex items-center gap-2 text-[13px] font-medium text-ink-soft transition-colors hover:text-foreground"
+                >
+                  <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                  {contact.email}
+                </a>
+              </li>
+              <li className="flex items-center gap-2 text-[13px] text-ink-muted">
+                <span aria-hidden="true">📍</span>
+                {contact.location}
+              </li>
+            </ul>
           </div>
         </div>
 
-        <div className="mt-14 flex flex-col gap-4 border-t border-ink/8 pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-16 flex flex-col gap-4 border-t border-ink/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-[12px] text-ink-muted">
             © {new Date().getFullYear()} {site.name}. All rights reserved.
           </p>
-          <p className="text-[12px] text-ink-muted">
+          <p className="font-display text-[15px] italic text-ink-muted">
             Research → Analysis → Strategy → Execution
           </p>
           <div className="flex items-center gap-5">
             <a
               href="/dashboard"
               data-cursor
-              className="inline-flex items-center gap-1.5 text-[12px] font-medium text-ink-muted transition-colors hover:text-primary"
+              className="inline-flex items-center gap-1.5 text-[12px] font-medium text-ink-muted transition-colors hover:text-foreground"
             >
               <Lock className="h-3 w-3" aria-hidden="true" />
               Inbox
@@ -104,7 +116,7 @@ export function Footer() {
               type="button"
               data-cursor
               onClick={() => scrollToSection("#home")}
-              className="group inline-flex items-center gap-2 text-[12px] font-semibold text-ink-soft transition-colors hover:text-primary"
+              className="group inline-flex items-center gap-2 text-[12px] font-semibold text-ink-soft transition-colors hover:text-foreground"
             >
               Back to top
               <ArrowUp className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5" />

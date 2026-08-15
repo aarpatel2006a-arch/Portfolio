@@ -1,4 +1,3 @@
-import { ArrowRight } from "lucide-react";
 import { interests } from "@/data/personal";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
@@ -14,6 +13,7 @@ export function About() {
   return (
     <Section
       id="about"
+      index="01"
       eyebrow="About"
       title={
         <>
@@ -27,10 +27,10 @@ export function About() {
     >
       <div className="grid gap-12 md:grid-cols-12 md:gap-8">
         {/* Narrative */}
-        <div className="md:col-span-7 md:col-start-5">
+        <div className="md:col-span-8 md:col-start-5">
           <Reveal>
-            <div className="space-y-6 text-base leading-relaxed text-ink-soft md:text-[17px]">
-              <p>
+            <div className="space-y-6 text-[15.5px] leading-relaxed text-ink-soft md:text-[17px]">
+              <p className="text-xl font-semibold leading-snug tracking-tight text-foreground md:text-2xl">
                 Aaryan Patel is a Business Administration professional
                 specializing in Banking and Finance — with hands-on experience
                 across business analysis, market research, research operations,
@@ -53,25 +53,19 @@ export function About() {
             </div>
           </Reveal>
 
-          {/* Thesis strip */}
+          {/* Thesis strip — editorial manifesto row */}
           <Reveal delay={0.12}>
-            <div className="glass-soft mt-10 rounded-2xl p-6 sm:p-7">
-              <p className="eyebrow mb-5">The working thesis</p>
-              <ol className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-2">
-                {pillars.map((p, i) => (
-                  <li key={p.n} className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-primary">
+            <div className="mt-14">
+              <p className="eyebrow mb-8">The working thesis</p>
+              <ol className="grid gap-0 border-y border-ink/10 sm:grid-cols-4 sm:divide-x sm:divide-ink/10">
+                {pillars.map((p) => (
+                  <li key={p.n} className="py-6 sm:px-6 sm:first:pl-0">
+                    <span className="font-display text-xl italic leading-none text-bronze">
                       {p.n}
                     </span>
-                    <span className="text-sm font-semibold text-foreground">
+                    <p className="mt-2.5 text-sm font-bold tracking-tight text-foreground">
                       {p.label}
-                    </span>
-                    {i < pillars.length - 1 && (
-                      <ArrowRight
-                        className="ml-1 h-3.5 w-3.5 shrink-0 text-ink/30 sm:ml-2"
-                        aria-hidden="true"
-                      />
-                    )}
+                    </p>
                   </li>
                 ))}
               </ol>
@@ -80,13 +74,13 @@ export function About() {
 
           {/* Interests */}
           <Reveal delay={0.18}>
-            <div className="mt-10">
-              <p className="eyebrow mb-4">Open to opportunities in</p>
-              <ul className="flex flex-wrap gap-2.5">
+            <div className="mt-12">
+              <p className="eyebrow mb-5">Open to opportunities in</p>
+              <ul className="flex flex-wrap gap-x-7 gap-y-3">
                 {interests.map((interest) => (
                   <li
                     key={interest}
-                    className="glass-chip rounded-full px-4 py-2 text-[13px] font-medium text-ink-soft transition-all duration-300 hover:-translate-y-0.5 hover:text-primary"
+                    className="link-underline cursor-default text-[13.5px] font-medium text-ink-soft transition-colors duration-300 hover:text-foreground"
                   >
                     {interest}
                   </li>

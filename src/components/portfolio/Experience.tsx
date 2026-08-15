@@ -1,19 +1,11 @@
-import { Check, MapPin } from "lucide-react";
 import { useLayoutEffect, useRef } from "react";
 import { journey, roles, type Role } from "@/data/experience";
 import { gsap } from "@/lib/gsap";
-import { cn } from "@/lib/utils";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
 
-const categoryTone: Record<Role["id"], string> = {
-  investvia: "bg-primary/10 text-primary",
-  icssr: "bg-indigo-500/10 text-indigo-600",
-  "sage-university": "bg-sky-500/10 text-sky-600",
-};
-
-function RoleCard({ role, index }: { role: Role; index: number }) {
+function RoleRow({ role }: { role: Role }) {
   const listRef = useRef<HTMLUListElement>(null);
   const prefersReduced = usePrefersReducedMotion();
 
@@ -28,7 +20,7 @@ function RoleCard({ role, index }: { role: Role; index: number }) {
         opacity: 1,
         x: 0,
         duration: 0.55,
-        stagger: 0.09,
+        stagger: 0.08,
         ease: "power2.out",
         scrollTrigger: {
           trigger: list,
@@ -44,48 +36,42 @@ function RoleCard({ role, index }: { role: Role; index: number }) {
   }, [prefersReduced]);
 
   return (
-    <Reveal delay={index * 0.06}>
-      <article className="glass glass-hover relative overflow-hidden rounded-3xl p-7 sm:p-9">
-        <div className="relative">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="eyebrow">{role.type}</span>
-            <span
-              className={cn(
-                "rounded-full px-3 py-1 text-[11px] font-semibold",
-                categoryTone[role.id],
-              )}
-            >
-              {role.company}
-            </span>
-          </div>
-
-          <div className="mt-4 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-            <h3 className="text-2xl font-semibold tracking-tight text-foreground sm:text-[1.7rem]">
-              {role.title}
-            </h3>
-            <p className="text-sm font-medium text-ink-muted">{role.period}</p>
-          </div>
-
-          <p className="mt-1.5 flex items-center gap-1.5 text-[13px] text-ink-muted">
-            <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-            {role.location}
+    <Reveal>
+      <article className="group grid gap-6 py-10 md:grid-cols-12 md:gap-8 md:py-12">
+        {/* Meta */}
+        <div className="md:col-span-3">
+          <p className="eyebrow">{role.type}</p>
+          <p className="mt-3 text-lg font-bold tracking-tight text-foreground">
+            {role.company}
           </p>
+          <p className="mt-1.5 text-[12.5px] text-ink-muted">{role.period}</p>
+          <p className="mt-0.5 text-[12.5px] text-ink-muted">{role.location}</p>
+        </div>
 
-          <p className="mt-5 max-w-3xl text-[15px] leading-relaxed text-ink-soft">
+        {/* Body */}
+        <div className="md:col-span-9">
+          <h3 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            {role.title}
+          </h3>
+          <p className="mt-4 max-w-3xl text-[15px] leading-relaxed text-ink-soft">
             {role.summary}
           </p>
 
-          <div className="mt-6 border-t border-ink/8 pt-6">
+          <div className="mt-7">
             <p className="eyebrow mb-4">What I did</p>
-            <ul ref={listRef} className="grid gap-3 sm:grid-cols-2">
+            <ul
+              ref={listRef}
+              className="grid gap-x-10 gap-y-3 sm:grid-cols-2"
+            >
               {role.responsibilities.map((responsibility) => (
                 <li
                   key={responsibility}
                   className="flex items-start gap-3 text-[13.5px] leading-relaxed text-ink-soft"
                 >
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10">
-                    <Check className="h-3 w-3 text-primary" aria-hidden="true" />
-                  </span>
+                  <span
+                    className="mt-[0.55em] h-px w-4 shrink-0 bg-bronze/70"
+                    aria-hidden="true"
+                  />
                   {responsibility}
                 </li>
               ))}
@@ -143,7 +129,7 @@ export function Experience() {
       const label = item.querySelector("[data-journey-label]") as HTMLElement | null;
       const tween = gsap.fromTo(
         item,
-        { opacity: 0.45, x: 22 },
+        { opacity: 0.45, x: 18 },
         {
           opacity: 1,
           x: 0,
@@ -178,6 +164,7 @@ export function Experience() {
   return (
     <Section
       id="experience"
+      index="04"
       eyebrow="Experience"
       title={
         <>
@@ -198,15 +185,15 @@ export function Experience() {
           </p>
         </Reveal>
 
-        <div ref={railRef} className="relative pl-6 sm:pl-8">
+        <div ref={railRef} className="relative pl-7 sm:pl-9">
           {/* rail */}
           <div
             aria-hidden="true"
-            className="absolute bottom-2 left-[5px] top-2 w-px bg-ink/10 sm:left-[9px]"
+            className="absolute bottom-2 left-[3px] top-2 w-px bg-ink/10 sm:left-[5px]"
           >
             <div
               ref={lineRef}
-              className="h-full w-full origin-top bg-gradient-to-b from-primary via-sky-500 to-primary/40"
+              className="h-full w-full origin-top bg-primary"
               style={{ transform: "scaleY(0)" }}
             />
           </div>
@@ -217,20 +204,20 @@ export function Experience() {
                 <span
                   data-node
                   aria-hidden="true"
-                  className="journey-node absolute -left-6 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-primary/40 bg-background transition-all duration-300 sm:-left-8 sm:h-3.5 sm:w-3.5"
+                  className="journey-node absolute -left-7 top-2 h-2 w-2 rounded-full border border-primary/40 bg-background transition-all duration-300 sm:-left-9 sm:h-2.5 sm:w-2.5"
                 />
                 <div className="grid gap-2 md:grid-cols-12 md:gap-6">
                   <p
                     data-journey-label
-                    className="md:col-span-3 text-sm font-semibold uppercase tracking-wide text-ink-muted transition-colors duration-300"
+                    className="font-display text-2xl italic leading-none text-ink-muted transition-colors duration-300 md:col-span-3"
                   >
                     {entry.period}
                   </p>
                   <div className="md:col-span-9">
-                    <h3 className="text-lg font-semibold tracking-tight text-foreground">
+                    <h3 className="text-lg font-bold tracking-tight text-foreground">
                       {entry.label}
                     </h3>
-                    <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-ink-soft">
+                    <p className="mt-2 max-w-2xl text-[14.5px] leading-relaxed text-ink-soft">
                       {entry.description}
                     </p>
                   </div>
@@ -242,9 +229,9 @@ export function Experience() {
       </div>
 
       {/* ── Roles ── */}
-      <div className="space-y-8">
-        {roles.map((role, i) => (
-          <RoleCard key={role.id} role={role} index={i} />
+      <div className="divide-y divide-ink/10 border-y border-ink/10">
+        {roles.map((role) => (
+          <RoleRow key={role.id} role={role} />
         ))}
       </div>
     </Section>

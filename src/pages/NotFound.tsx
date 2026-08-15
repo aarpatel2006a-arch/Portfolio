@@ -23,8 +23,8 @@ export default function NotFound() {
           className="absolute inset-0"
           style={{
             background:
-              "radial-gradient(50% 40% at 82% 8%, rgba(56,189,248,0.10), transparent 70%)," +
-              "radial-gradient(44% 36% at 12% 34%, rgba(99,102,241,0.08), transparent 70%)",
+              "radial-gradient(50% 40% at 82% 8%, rgba(176,141,87,0.12), transparent 70%)," +
+              "radial-gradient(44% 36% at 12% 34%, rgba(36,54,77,0.06), transparent 70%)",
           }}
         />
         <div className="grid-lines absolute inset-0" />
@@ -40,7 +40,7 @@ export default function NotFound() {
             className="group flex items-center gap-3"
             aria-label={`${site.name} — home`}
           >
-            <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl border border-white/70 bg-white/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] transition-transform duration-300 group-hover:scale-105">
+            <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-ink/15 bg-card transition-transform duration-300 group-hover:scale-105">
               <Portrait className="text-base" />
             </span>
             <span className="hidden text-sm font-semibold tracking-tight text-foreground sm:block">
@@ -72,7 +72,7 @@ export default function NotFound() {
               <a
                 href="/"
                 data-cursor
-                className="group inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm font-semibold text-white shadow-[0_14px_40px_-14px_rgba(37,99,235,0.7)] transition-all duration-300 hover:bg-[#1d4ed8]"
+                className="group inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm font-semibold text-primary-foreground shadow-[0_14px_40px_-16px_rgba(36,54,77,0.45)] transition-all duration-300 hover:bg-[#1c2c40]"
               >
                 <ArrowLeft className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-0.5" />
                 Back to home
@@ -82,7 +82,7 @@ export default function NotFound() {
               <a
                 href="/resume"
                 data-cursor
-                className="group inline-flex items-center gap-2 rounded-full border border-ink/12 bg-white/60 px-7 py-3.5 text-sm font-semibold text-foreground backdrop-blur-md transition-all duration-300 hover:border-white hover:bg-white"
+                className="group inline-flex items-center gap-2 rounded-full border border-ink/20 bg-card/70 px-7 py-3.5 text-sm font-semibold text-foreground transition-all duration-300 hover:border-ink/35 hover:bg-card"
               >
                 <FileText className="h-4 w-4 text-ink-muted transition-transform duration-300 group-hover:translate-y-0.5" />
                 View resume

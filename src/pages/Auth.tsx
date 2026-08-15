@@ -117,13 +117,11 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
           className="absolute inset-0"
           style={{
             background:
-              "radial-gradient(52% 42% at 78% 12%, rgba(56,189,248,0.10), transparent 70%)," +
-              "radial-gradient(46% 38% at 14% 30%, rgba(99,102,241,0.08), transparent 70%)," +
-              "radial-gradient(40% 34% at 55% 88%, rgba(37,99,235,0.07), transparent 70%)",
+              "radial-gradient(52% 42% at 78% 12%, rgba(176,141,87,0.12), transparent 70%)," +
+              "radial-gradient(46% 38% at 14% 30%, rgba(36,54,77,0.06), transparent 70%)," +
+              "radial-gradient(40% 34% at 55% 88%, rgba(176,141,87,0.08), transparent 70%)",
           }}
         />
-        <div className="orb animate-drift-a left-[-8%] top-[8%] h-[22rem] w-[22rem] bg-sky-200/40" />
-        <div className="orb animate-drift-b right-[-6%] top-[40%] h-[20rem] w-[20rem] bg-indigo-200/35" />
         <div className="grid-lines absolute inset-0" />
         <div className="noise absolute inset-0" />
       </div>
@@ -143,11 +141,11 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
 
       {/* auth card */}
       <div className="flex flex-1 items-center justify-center px-5 py-12">
-        <Card className="glass w-full max-w-[400px] border-white/70 pb-0 shadow-[var(--shadow-lift)]">
+        <Card className="glass w-full max-w-[400px] border-ink/10 pb-0 shadow-[var(--shadow-lift)]">
           {step === "signIn" ? (
             <>
               <CardHeader className="text-center">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl border border-white/80 bg-white/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center overflow-hidden rounded-full border border-ink/15 bg-card">
                   <Portrait className="text-2xl" />
                 </div>
                 <CardTitle className="mt-4 text-xl tracking-tight">
@@ -167,7 +165,7 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                         name="email"
                         placeholder="name@example.com"
                         type="email"
-                        className="h-11 rounded-xl border-ink/12 bg-white/70 pl-9 backdrop-blur-md"
+                        className="h-11 rounded-md border-ink/15 bg-card/80 pl-9"
                         disabled={isLoading}
                         required
                       />
@@ -176,7 +174,7 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                       type="submit"
                       variant="outline"
                       size="icon"
-                      className="h-11 w-11 rounded-xl border-ink/12 bg-white/70 backdrop-blur-md"
+                      className="h-11 w-11 rounded-md border-ink/15 bg-card/80"
                       disabled={isLoading}
                       aria-label="Send verification code"
                     >
@@ -199,14 +197,14 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                         <span className="w-full border-t border-ink/10" />
                       </div>
                       <div className="relative flex justify-center text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
-                        <span className="bg-white/60 px-3">Or</span>
+                        <span className="bg-card/80 px-3">Or</span>
                       </div>
                     </div>
 
                     <Button
                       type="button"
                       variant="outline"
-                      className="mt-5 h-11 w-full rounded-xl border-ink/12 bg-white/70 font-medium text-ink-soft backdrop-blur-md transition-all duration-300 hover:bg-white hover:text-foreground"
+                      className="mt-5 h-11 w-full rounded-md border-ink/15 bg-card/80 font-medium text-ink-soft transition-all duration-300 hover:bg-card hover:text-foreground"
                       onClick={handleGuestLogin}
                       disabled={isLoading}
                     >
@@ -303,7 +301,7 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
             </>
           )}
 
-          <div className="rounded-b-lg border-t border-ink/8 bg-white/50 px-6 py-4 text-center text-xs text-muted-foreground">
+          <div className="rounded-b-lg border-t border-ink/8 bg-card/60 px-6 py-4 text-center text-xs text-muted-foreground">
             Secured by{" "}
             <a
               href="https://freebuff.com"

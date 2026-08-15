@@ -81,8 +81,7 @@ export function Hero({ ready }: { ready: boolean }) {
   const tagRef = useRef<HTMLDivElement>(null);
   const copyRef = useRef<HTMLDivElement>(null);
   const ctaRef = useRef<HTMLDivElement>(null);
-  const cardRef = useRef<HTMLDivElement>(null);
-  const chipsRef = useRef<HTMLDivElement>(null);
+  const portraitRef = useRef<HTMLDivElement>(null);
   const cueRef = useRef<HTMLDivElement>(null);
   const ranRef = useRef(false);
 
@@ -100,37 +99,31 @@ export function Hero({ ready }: { ready: boolean }) {
       .fromTo(
         lineRefs.current,
         { yPercent: 118, opacity: 0 },
-        { yPercent: 0, opacity: 1, duration: 1.15, stagger: 0.11 },
+        { yPercent: 0, opacity: 1, duration: 1.1, stagger: 0.1 },
       )
       .fromTo(
         tagRef.current,
         { opacity: 0, y: 14 },
         { opacity: 1, y: 0, duration: 0.6 },
-        "-=0.65",
+        "-=0.6",
       )
       .fromTo(
         copyRef.current,
         { opacity: 0, y: 22 },
         { opacity: 1, y: 0, duration: 0.7 },
-        "-=0.45",
+        "-=0.5",
+      )
+      .fromTo(
+        portraitRef.current,
+        { opacity: 0, y: 34, scale: 0.985 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.9 },
+        "-=0.6",
       )
       .fromTo(
         ctaRef.current,
         { opacity: 0, y: 18 },
         { opacity: 1, y: 0, duration: 0.6 },
-        "-=0.4",
-      )
-      .fromTo(
-        cardRef.current,
-        { opacity: 0, y: 36, x: 0, scale: 0.97 },
-        { opacity: 1, y: 0, scale: 1, duration: 0.9 },
-        "-=0.7",
-      )
-      .fromTo(
-        chipsRef.current?.children ?? [],
-        { opacity: 0, scale: 0.85 },
-        { opacity: 1, scale: 1, duration: 0.5, stagger: 0.08 },
-        "-=0.5",
+        "-=0.55",
       )
       .fromTo(
         cueRef.current,
@@ -144,16 +137,15 @@ export function Hero({ ready }: { ready: boolean }) {
     };
   }, [ready, prefersReduced]);
 
-  // parallax fade on scroll + subtle card tilt (desktop only)
+  // parallax fade on scroll
   useLayoutEffect(() => {
     const root = rootRef.current;
-    const card = cardRef.current;
     if (!root) return;
     if (prefersReduced) return;
 
     const parallax = gsap.to(root, {
-      yPercent: 7,
-      opacity: 0.25,
+      yPercent: 6,
+      opacity: 0.22,
       ease: "none",
       scrollTrigger: {
         trigger: root,
@@ -163,32 +155,9 @@ export function Hero({ ready }: { ready: boolean }) {
       },
     });
 
-    let tiltCleanup: (() => void) | undefined;
-    if (
-      card &&
-      window.matchMedia("(pointer: fine)").matches
-    ) {
-      const onMove = (e: PointerEvent) => {
-        const r = card.getBoundingClientRect();
-        const px = (e.clientX - r.left) / r.width - 0.5;
-        const py = (e.clientY - r.top) / r.height - 0.5;
-        card.style.transform = `perspective(900px) rotateY(${(px * 7).toFixed(2)}deg) rotateX(${(-py * 7).toFixed(2)}deg)`;
-      };
-      const onLeave = () => {
-        card.style.transform = "perspective(900px) rotateY(0deg) rotateX(0deg)";
-      };
-      card.addEventListener("pointermove", onMove);
-      card.addEventListener("pointerleave", onLeave);
-      tiltCleanup = () => {
-        card.removeEventListener("pointermove", onMove);
-        card.removeEventListener("pointerleave", onLeave);
-      };
-    }
-
     return () => {
       parallax.scrollTrigger?.kill();
       parallax.kill();
-      tiltCleanup?.();
     };
   }, [prefersReduced]);
 
@@ -196,163 +165,165 @@ export function Hero({ ready }: { ready: boolean }) {
     <section
       ref={rootRef}
       id="home"
-      className="relative flex min-h-[100svh] items-center overflow-hidden pt-28 pb-16"
+      className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden pt-32 pb-14 sm:pb-16"
     >
-      <div className="mx-auto grid w-full max-w-[1180px] items-center gap-14 px-5 sm:px-8 lg:grid-cols-12 lg:gap-8">
-        {/* ── Copy ── */}
-        <div className="lg:col-span-7">
-          <div ref={tagRef} className="eyebrow flex items-center gap-3">
-            <span className="inline-block h-px w-10 bg-ink/25" aria-hidden="true" />
-            {site.eyebrow}
-          </div>
+      <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
+        <div ref={tagRef} className="eyebrow flex items-center gap-3">
+          <span className="inline-block h-px w-10 bg-ink/25" aria-hidden="true" />
+          {site.eyebrow}
+        </div>
 
-          <h1 className="mt-7 text-[clamp(3rem,8.2vw,6.75rem)] font-semibold leading-[0.95] tracking-[-0.045em] text-foreground">
+        <div className="mt-8 grid gap-x-8 gap-y-12 lg:grid-cols-12 lg:items-start">
+          {/* ── Oversized headline ── */}
+          <h1 className="relative z-10 order-1 text-[clamp(3.2rem,9.2vw,7.75rem)] font-bold leading-[0.92] tracking-[-0.05em] text-foreground lg:col-span-8 lg:row-span-2 lg:order-none">
             <span className="block overflow-hidden pb-1">
-              <span ref={(el) => { lineRefs.current[0] = el; }} className="block will-change-transform">
+              <span
+                ref={(el) => { lineRefs.current[0] = el; }}
+                className="block will-change-transform"
+              >
                 BUSINESS.
               </span>
             </span>
             <span className="block overflow-hidden pb-1">
-              <span ref={(el) => { lineRefs.current[1] = el; }} className="block will-change-transform">
+              <span
+                ref={(el) => { lineRefs.current[1] = el; }}
+                className="block will-change-transform"
+              >
                 FINANCE.
               </span>
             </span>
             <span className="block overflow-hidden pb-2">
-              <span ref={(el) => { lineRefs.current[2] = el; }} className="block will-change-transform">
-                <span className="font-display font-normal italic text-cool">strategy.</span>
+              <span
+                ref={(el) => { lineRefs.current[2] = el; }}
+                className="block will-change-transform"
+              >
+                <span className="font-display font-normal italic text-cool">
+                  strategy.
+                </span>
               </span>
             </span>
           </h1>
 
-          <div ref={copyRef} className="mt-8 flex max-w-xl flex-col gap-5">
-            <p className="flex items-center gap-3 text-lg font-medium text-ink-soft">
-              <span className="h-5 w-px bg-primary/60" aria-hidden="true" />
+          {/* ── Supporting copy ── */}
+          <div
+            ref={copyRef}
+            className="order-2 lg:order-none lg:col-span-5"
+          >
+            <p className="flex items-center gap-3 text-[17px] font-semibold text-ink-soft">
+              <span className="h-5 w-px bg-bronze/60" aria-hidden="true" />
               <RotatingTitle />
             </p>
-            <p className="text-base leading-relaxed text-muted-foreground md:text-[17px]">
+            <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-muted">
               {heroSummary}
             </p>
-            <p className="eyebrow">{site.tagline}</p>
+            <p className="eyebrow mt-6">{site.tagline}</p>
           </div>
 
-          <div ref={ctaRef} className="mt-10 flex flex-wrap items-center gap-4">
-            <Magnetic>
-              <a
-                href="#work"
-                data-cursor
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollToSection("#work");
-                }}
-                className="group inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm font-semibold text-white shadow-[0_14px_40px_-14px_rgba(37,99,235,0.7)] transition-all duration-300 hover:bg-[#1d4ed8] hover:shadow-[0_18px_50px_-14px_rgba(37,99,235,0.85)]"
-              >
-                Explore My Work
-                <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </a>
-            </Magnetic>
-            <Magnetic strength={0.18}>
-              <a
-                href="/resume"
-                data-cursor
-                className="group inline-flex items-center gap-2 rounded-full border border-ink/12 bg-white/60 px-7 py-3.5 text-sm font-semibold text-foreground backdrop-blur-md transition-all duration-300 hover:border-white hover:bg-white hover:shadow-[0_14px_40px_-16px_rgba(23,37,84,0.25)]"
-              >
-                <FileDown className="h-4 w-4 text-ink-muted transition-transform duration-300 group-hover:translate-y-0.5" />
-                Download Resume
-              </a>
-            </Magnetic>
-            <a
-              href="#contact"
-              data-cursor
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToSection("#contact");
-              }}
-              className="group link-underline text-sm font-semibold text-foreground"
-            >
-              Let's Connect
-            </a>
-          </div>
-        </div>
-
-        {/* ── Editorial profile card ── */}
-        <div className="relative lg:col-span-5">
+          {/* ── Editorial portrait ── */}
           <div
-            aria-hidden="true"
-            className="absolute left-1/2 top-1/2 -z-10 h-[120%] w-[120%] -translate-x-1/2 -translate-y-1/2 rounded-full"
-            style={{
-              background:
-                "radial-gradient(circle, rgba(37,99,235,0.14) 0%, rgba(56,189,248,0.08) 38%, transparent 68%)",
-            }}
-          />
-          <div ref={cardRef} className="relative mx-auto max-w-sm will-change-transform">
-            <div className="glass rounded-[2rem] p-7 sm:p-8" data-cursor>
-              <div className="flex items-center justify-between">
-                <span className="eyebrow">Portrait</span>
-                <span className="flex items-center gap-1.5 text-xs font-medium text-emerald-600">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse-soft" />
-                  Available
-                </span>
+            ref={portraitRef}
+            className="order-3 lg:order-none lg:col-span-4 lg:col-start-9 lg:-mt-28"
+          >
+            <figure className="relative">
+              <div className="aspect-[4/5] overflow-hidden rounded-sm border border-ink/15 shadow-[0_34px_90px_-34px_rgba(36,54,77,0.4)]">
+                <Portrait
+                  alt={`Portrait of ${site.name}`}
+                  className="h-full w-full object-cover"
+                />
               </div>
+              <figcaption className="mt-5">
+                <div className="flex items-baseline justify-between gap-4">
+                  <p className="text-lg font-bold tracking-tight text-foreground">
+                    {site.name}
+                  </p>
+                  <span className="flex items-center gap-1.5 text-[11px] font-medium text-ink-muted">
+                    <span
+                      className="h-1.5 w-1.5 rounded-full bg-emerald-600 animate-pulse-soft"
+                      aria-hidden="true"
+                    />
+                    Available
+                  </span>
+                </div>
+                <p className="mt-0.5 text-sm font-semibold text-foreground">
+                  {site.role}
+                </p>
+                <p className="text-[12.5px] text-ink-muted">
+                  {site.positioning}
+                </p>
+              </figcaption>
+            </figure>
 
-              <div className="mt-6 flex h-28 w-28 items-center justify-center overflow-hidden rounded-3xl border border-white/80 bg-gradient-to-br from-white/90 to-blue-50/80 shadow-[inset_0_1px_0_rgba(255,255,255,1),0_20px_50px_-20px_rgba(37,99,235,0.35)] sm:h-32 sm:w-32">
-                <Portrait className="text-6xl sm:text-7xl" />
-              </div>
-
-              <h2 className="mt-6 text-2xl font-semibold tracking-tight text-foreground">
-                {site.name}
-              </h2>
-              <p className="mt-1 text-sm font-medium text-primary">{site.role}</p>
-              <p className="mt-0.5 text-[13px] text-ink-muted">{site.positioning}</p>
-
-              <div className="mt-6 space-y-2.5">
+            <ul className="mt-5 space-y-2 border-t border-ink/10 pt-4 text-[12.5px]">
+              <li>
                 <a
                   href={`mailto:${contact.email}`}
                   data-cursor
-                  className="flex items-center gap-2.5 text-[13px] text-ink-soft transition-colors hover:text-primary"
+                  className="group flex items-center gap-2.5 text-ink-soft transition-colors hover:text-foreground"
                 >
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/80 bg-white/70">
-                    <Mail className="h-3.5 w-3.5" />
-                  </span>
-                  {contact.email}
+                  <Mail className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+                  <span className="link-underline">{contact.email}</span>
                 </a>
+              </li>
+              <li>
                 <a
                   href={contact.linkedinUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   data-cursor
-                  className="flex items-center gap-2.5 text-[13px] text-ink-soft transition-colors hover:text-primary"
+                  className="group flex items-center gap-2.5 text-ink-soft transition-colors hover:text-foreground"
                 >
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/80 bg-white/70">
-                    <Linkedin className="h-3.5 w-3.5" />
-                  </span>
-                  {contact.linkedinLabel}
+                  <Linkedin className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+                  <span className="link-underline">{contact.linkedinLabel}</span>
                 </a>
-                <div className="flex items-center gap-2.5 text-[13px] text-ink-soft">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/80 bg-white/70">
-                    <MapPin className="h-3.5 w-3.5" />
-                  </span>
-                  {contact.location}
-                </div>
-              </div>
-            </div>
+              </li>
+              <li className="flex items-center gap-2.5 text-ink-soft">
+                <MapPin className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+                {contact.location}
+              </li>
+            </ul>
+          </div>
 
-            {/* floating capability chips */}
-            <div ref={chipsRef} className="hidden sm:block">
-              <span className="glass-chip animate-float absolute -left-8 top-10 rounded-full px-4 py-2 text-xs font-medium text-ink-soft">
-                Business Analysis
-              </span>
-              <span
-                className="glass-chip animate-float absolute -right-10 top-1/3 rounded-full px-4 py-2 text-xs font-medium text-ink-soft"
-                style={{ animationDelay: "-3s" }}
+          {/* ── CTAs ── */}
+          <div
+            ref={ctaRef}
+            className="order-4 lg:order-none lg:col-span-4 lg:col-start-9"
+          >
+            <div className="flex flex-wrap items-center gap-3.5">
+              <Magnetic>
+                <a
+                  href="#work"
+                  data-cursor
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollToSection("#work");
+                  }}
+                  className="group inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-[13.5px] font-semibold text-primary-foreground transition-all duration-300 hover:bg-[#1c2c40]"
+                >
+                  Explore My Work
+                  <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                </a>
+              </Magnetic>
+              <Magnetic strength={0.18}>
+                <a
+                  href="/resume"
+                  data-cursor
+                  className="group inline-flex items-center gap-2 rounded-full border border-ink/20 bg-transparent px-6 py-3 text-[13.5px] font-semibold text-foreground transition-all duration-300 hover:border-ink/40 hover:bg-card"
+                >
+                  <FileDown className="h-4 w-4 text-ink-muted transition-transform duration-300 group-hover:translate-y-0.5" />
+                  Download Resume
+                </a>
+              </Magnetic>
+              <a
+                href="#contact"
+                data-cursor
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToSection("#contact");
+                }}
+                className="group link-underline text-[13.5px] font-semibold text-foreground"
               >
-                Research
-              </span>
-              <span
-                className="glass-chip animate-float absolute -left-6 bottom-16 rounded-full px-4 py-2 text-xs font-medium text-ink-soft"
-                style={{ animationDelay: "-6s" }}
-              >
-                Strategy &amp; Consulting
-              </span>
+                Let's Connect
+              </a>
             </div>
           </div>
         </div>
@@ -361,18 +332,15 @@ export function Hero({ ready }: { ready: boolean }) {
       {/* scroll cue */}
       <div
         ref={cueRef}
-        className="absolute bottom-7 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2.5 md:flex"
+        className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2.5 md:flex"
       >
-        <span className="text-[10px] font-medium uppercase tracking-[0.3em] text-ink-muted">
+        <span className="text-[10px] font-semibold uppercase tracking-[0.3em] text-ink-muted">
           Scroll
         </span>
         <span className="relative h-10 w-px overflow-hidden bg-ink/15">
           <span
             className="absolute left-0 top-0 h-4 w-px bg-primary animate-[scrolldot_1.8s_ease-in-out_infinite]"
-            style={{
-              animation:
-                "scrolldot 1.8s ease-in-out infinite",
-            }}
+            aria-hidden="true"
           />
         </span>
         <ArrowDown className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />

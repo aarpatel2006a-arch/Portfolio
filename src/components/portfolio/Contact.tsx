@@ -49,6 +49,7 @@ export function Contact() {
   return (
     <Section
       id="contact"
+      index="10"
       eyebrow="Contact"
       title={
         <>
@@ -72,11 +73,11 @@ export function Contact() {
           </Reveal>
 
           <Reveal delay={0.1}>
-            <ul className="mt-7 flex flex-wrap gap-2.5">
+            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-3">
               {interests.map((interest) => (
                 <li
                   key={interest}
-                  className="glass-chip rounded-full px-4 py-2 text-[12.5px] font-medium text-ink-soft"
+                  className="link-underline cursor-default text-[12.5px] font-medium text-ink-soft"
                 >
                   {interest}
                 </li>
@@ -88,31 +89,34 @@ export function Contact() {
         {/* ── Right: direct contact channels ── */}
         <div className="md:col-span-7">
           <Reveal delay={0.08}>
-            <ul className="grid gap-4 sm:grid-cols-2">
+            <ul className="border-t border-ink/10">
               {channels.map((channel) => {
                 const inner = (
                   <>
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/80 bg-white/70 text-ink-soft transition-colors duration-300 group-hover:text-primary">
-                      <channel.icon className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
+                    <span className="flex min-w-0 items-center gap-5">
+                      <span className="w-24 shrink-0 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
                         {channel.label}
                       </span>
-                      <span className="mt-1 block truncate text-sm font-medium text-foreground">
-                        {channel.value}
+                      <span className="flex min-w-0 items-center gap-3">
+                        <channel.icon
+                          className="h-4 w-4 shrink-0 text-ink/35 transition-colors duration-300 group-hover:text-primary"
+                          aria-hidden="true"
+                        />
+                        <span className="truncate text-[15px] font-medium text-foreground">
+                          {channel.value}
+                        </span>
                       </span>
                     </span>
-                    {channel.href && (
+                    {channel.href ? (
                       <ArrowUpRight
-                        className="h-4 w-4 shrink-0 self-center text-ink/25 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
+                        className="h-4 w-4 shrink-0 text-ink/30 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
                         aria-hidden="true"
                       />
-                    )}
+                    ) : null}
                   </>
                 );
                 return (
-                  <li key={channel.label} className="h-full">
+                  <li key={channel.label} className="border-b border-ink/10">
                     {channel.href ? (
                       <a
                         href={channel.href}
@@ -120,12 +124,12 @@ export function Contact() {
                         {...(channel.external
                           ? { target: "_blank", rel: "noopener noreferrer" }
                           : {})}
-                        className="glass glass-hover group flex h-full items-center gap-4 rounded-3xl p-6"
+                        className="group flex items-center justify-between gap-4 py-6 transition-colors duration-300 hover:bg-[rgba(36,54,77,0.03)]"
                       >
                         {inner}
                       </a>
                     ) : (
-                      <div className="glass flex h-full items-center gap-4 rounded-3xl p-6">
+                      <div className="flex items-center justify-between gap-4 py-6">
                         {inner}
                       </div>
                     )}

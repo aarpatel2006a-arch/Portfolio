@@ -6,6 +6,7 @@ export function Statistics() {
   return (
     <Section
       id="statistics"
+      index="08"
       eyebrow="Verified"
       title={
         <>
@@ -16,15 +17,15 @@ export function Statistics() {
         </>
       }
     >
-      <dl className="grid gap-5 sm:grid-cols-3">
+      <dl className="grid border-y border-ink/10 sm:grid-cols-3 sm:divide-x sm:divide-ink/10">
         {verifiedStats.map((stat, i) => (
           <Reveal key={stat.label} delay={i * 0.08}>
-            <div className="glass glass-hover relative h-full overflow-hidden rounded-3xl p-7 sm:p-8">
+            <div className="py-10 sm:px-8 sm:first:pl-0 sm:last:pr-0">
               <dt>
-                <span className="block font-display text-6xl italic leading-none text-foreground">
+                <span className="block font-display text-6xl italic leading-none text-foreground sm:text-7xl">
                   {stat.value}
                 </span>
-                <span className="mt-4 block text-sm font-semibold leading-snug text-foreground">
+                <span className="mt-4 block text-sm font-bold leading-snug tracking-tight text-foreground">
                   {stat.label}
                 </span>
               </dt>

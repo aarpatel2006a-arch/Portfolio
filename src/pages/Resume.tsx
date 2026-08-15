@@ -53,7 +53,7 @@ export default function Resume() {
               href={downloadHref}
               download={resumeFile.available ? resumeFile.fileName : undefined}
               data-cursor
-              className="inline-flex items-center gap-2 rounded-full border border-ink/12 bg-white/70 px-5 py-2.5 text-sm font-semibold text-foreground backdrop-blur-md transition-all duration-300 hover:bg-white"
+              className="inline-flex items-center gap-2 rounded-full border border-ink/20 bg-card/80 px-5 py-2.5 text-sm font-semibold text-foreground transition-all duration-300 hover:bg-card"
             >
               <FileDown className="h-4 w-4" aria-hidden="true" />
               {resumeFile.available ? "Download Resume" : "Download PDF"}
@@ -63,7 +63,7 @@ export default function Resume() {
               data-cursor
               onClick={() => window.print()}
               aria-label="Print resume"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-ink/12 bg-white/70 text-ink-soft backdrop-blur-md transition-all duration-300 hover:bg-white hover:text-primary"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-ink/20 bg-card/80 text-ink-soft transition-all duration-300 hover:bg-card hover:text-primary"
             >
               <Printer className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -83,7 +83,7 @@ export default function Resume() {
                 href={downloadHref}
                 download={resumeFile.fileName}
                 data-cursor
-                className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-[13px] font-semibold text-white transition-all duration-300 hover:bg-[#1d4ed8]"
+                className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-[13px] font-semibold text-primary-foreground transition-all duration-300 hover:bg-[#1c2c40]"
               >
                 <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
                 Download Resume

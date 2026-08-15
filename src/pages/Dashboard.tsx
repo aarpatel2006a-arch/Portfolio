@@ -15,8 +15,8 @@ const STATUS_LABEL = {
 
 const STATUS_TONE = {
   new: "bg-primary/10 text-primary",
-  read: "bg-slate-100 text-ink-soft",
-  archived: "bg-slate-100 text-ink-muted",
+  read: "bg-muted text-ink-soft",
+  archived: "bg-muted text-ink-muted",
 } as const;
 
 export default function Dashboard() {
@@ -83,13 +83,13 @@ export default function Dashboard() {
               {Array.from({ length: 3 }).map((_, i) => (
                 <div
                   key={i}
-                  className="h-32 animate-pulse rounded-2xl border border-ink/8 bg-white/50"
+                  className="h-32 animate-pulse rounded-md border border-ink/8 bg-card/60"
                 />
               ))}
             </div>
           ) : messages.length === 0 ? (
             <div className="glass rounded-3xl p-12 text-center">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-white/80 bg-white/70 text-primary">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-md border border-ink/10 bg-card/80 text-primary">
                 <Inbox className="h-6 w-6" />
               </div>
               <h2 className="mt-5 text-lg font-semibold tracking-tight">

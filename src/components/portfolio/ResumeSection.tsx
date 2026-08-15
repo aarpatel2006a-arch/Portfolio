@@ -1,4 +1,4 @@
-import { ArrowRight, FileDown, FileText } from "lucide-react";
+import { ArrowRight, FileDown } from "lucide-react";
 import { contact, site } from "@/data/personal";
 import { education } from "@/data/education";
 import { roles } from "@/data/experience";
@@ -13,6 +13,7 @@ export function ResumeSection() {
   return (
     <Section
       id="resume"
+      index="09"
       eyebrow="Resume"
       title={
         <>
@@ -24,27 +25,25 @@ export function ResumeSection() {
       }
       intro="The resume is the working document; this site is the full story. Together they give a complete picture — structure here, narrative there."
     >
-      <div className="grid gap-10 md:grid-cols-12 md:gap-8">
+      <div className="grid gap-12 md:grid-cols-12 md:gap-8">
         {/* Actions */}
         <div className="md:col-span-5">
           <Reveal>
-            <div className="glass rounded-3xl p-7 sm:p-9">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/80 bg-white/70 text-primary">
-                <FileText className="h-5 w-5" aria-hidden="true" />
-              </div>
-              <h3 className="mt-6 text-xl font-semibold tracking-tight text-foreground">
-                Aaryan Patel Resume
+            <div className="md:sticky md:top-28">
+              <p className="eyebrow">Aaryan Patel — Resume</p>
+              <h3 className="mt-3 text-2xl font-bold tracking-tight text-foreground">
+                A single page of the full record.
               </h3>
-              <p className="mt-2 text-[13.5px] leading-relaxed text-ink-muted">
-                A single-page, print-ready record of education, experience,
+              <p className="mt-4 max-w-sm text-[14px] leading-relaxed text-ink-soft">
+                A print-ready, ATS-friendly summary of education, experience,
                 skills and credentials — generated from the same verified data
                 this site runs on.
               </p>
-              <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <a
                   href="/resume"
                   data-cursor
-                  className="group inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white shadow-[0_14px_40px_-14px_rgba(37,99,235,0.7)] transition-all duration-300 hover:bg-[#1d4ed8]"
+                  className="group inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-[13.5px] font-semibold text-primary-foreground transition-colors duration-300 hover:bg-[#1c2c40]"
                 >
                   View Resume
                   <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
@@ -53,13 +52,13 @@ export function ResumeSection() {
                   href={downloadHref}
                   download={resume.available ? resume.fileName : undefined}
                   data-cursor
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-ink/12 bg-white/60 px-6 py-3 text-sm font-semibold text-foreground backdrop-blur-md transition-all duration-300 hover:bg-white"
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-ink/20 bg-transparent px-6 py-3 text-[13.5px] font-semibold text-foreground transition-colors duration-300 hover:border-ink/40 hover:bg-card"
                 >
                   <FileDown className="h-4 w-4" aria-hidden="true" />
                   {resume.available ? "Download Resume" : "Download PDF"}
                 </a>
               </div>
-              <p className="mt-6 text-[12px] leading-relaxed text-ink-muted/80">
+              <p className="mt-6 text-[12px] leading-relaxed text-ink-muted">
                 <a
                   href={`mailto:${contact.email}`}
                   className="link-underline font-medium text-foreground"
@@ -72,7 +71,7 @@ export function ResumeSection() {
           </Reveal>
         </div>
 
-        {/* Resume preview */}
+        {/* Document preview */}
         <div className="md:col-span-7">
           <Reveal delay={0.1}>
             <a
@@ -81,17 +80,17 @@ export function ResumeSection() {
               className="group block"
               aria-label="Open the full resume"
             >
-              <div className="glass glass-hover relative overflow-hidden rounded-3xl p-7 sm:p-9">
+              <div className="border border-ink/10 bg-card p-8 transition-colors duration-300 hover:border-ink/20 sm:p-10">
                 <div className="flex items-center justify-between border-b border-ink/10 pb-5">
                   <div>
-                    <p className="text-lg font-semibold tracking-tight text-foreground">
+                    <p className="text-lg font-bold tracking-tight text-foreground">
                       {site.name}
                     </p>
-                    <p className="text-[12.5px] font-medium text-primary">
+                    <p className="text-[12.5px] font-medium text-ink-muted">
                       {site.role} — {site.positioning}
                     </p>
                   </div>
-                  <span className="rounded-full bg-white/70 px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-ink-muted">
+                  <span className="rounded-full border border-ink/15 px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-ink-muted">
                     Preview
                   </span>
                 </div>
@@ -140,7 +139,7 @@ export function ResumeSection() {
                   <span className="text-[12px] font-medium text-ink-muted">
                     Resume · 1 page · PDF-ready
                   </span>
-                  <span className="flex items-center gap-1.5 text-[13px] font-semibold text-primary">
+                  <span className="flex items-center gap-1.5 text-[13px] font-semibold text-foreground">
                     Open full resume
                     <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                   </span>

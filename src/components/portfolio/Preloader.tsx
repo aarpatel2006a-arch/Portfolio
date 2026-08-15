@@ -84,7 +84,7 @@ export function Preloader({ onDone }: { onDone: () => void }) {
       className="fixed inset-0 z-[90] flex flex-col items-center justify-center bg-background"
     >
       <div className="flex flex-col items-center text-center">
-        <div className="glass-chip flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl">
+        <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-md border border-ink/15 bg-card">
           <Portrait className="text-2xl" />
         </div>
         <div className="mt-7 overflow-hidden">
