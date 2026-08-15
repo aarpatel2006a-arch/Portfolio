@@ -94,7 +94,7 @@ export function ResumePdf({ file }: { file: string }) {
           key={i}
           src={page.url}
           alt={`Resume page ${i + 1}`}
-          className="mx-auto w-full max-w-[860px] rounded-sm shadow-[0_18px_50px_-20px_rgba(15,23,42,0.35)]"
+          className="mx-auto w-full max-w-[860px] rounded-sm shadow-[0_18px_50px_-20px_rgba(36,54,77,0.35)]"
           style={{ aspectRatio: `${page.width} / ${page.height}` }}
         />
       ))}
