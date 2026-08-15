@@ -341,6 +341,50 @@ html.custom-cursor-active * {
   cursor: none !important;
 }
 
+/* ── Oversized editorial marquee ──────────────────────────────────────────── */
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: marquee-scroll 36s linear infinite;
+}
+
+.marquee-word {
+  font-size: clamp(2.9rem, 8.5vw, 7.5rem);
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+  white-space: nowrap;
+  padding-right: 0.28em;
+}
+
+.marquee-word-serif {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--bronze);
+}
+
+.marquee-sep {
+  font-size: 0.32em;
+  line-height: 1;
+  vertical-align: middle;
+  padding: 0 0.9em;
+  color: var(--ink-muted);
+  opacity: 0.55;
+}
+
 /* ── Accessibility: reduced motion ────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   html {

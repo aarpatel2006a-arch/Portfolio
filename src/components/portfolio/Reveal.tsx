@@ -1,5 +1,6 @@
-import { motion, useReducedMotion } from "framer-motion";
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { gsap } from "@/lib/gsap";
+import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 
 type RevealProps = {
   children: ReactNode;
@@ -9,7 +10,11 @@ type RevealProps = {
   once?: boolean;
 };
 
-/** Fade + rise reveal when the element scrolls into view. */
+/**
+ * Fade + rise reveal when the element scrolls into view.
+ * GSAP + ScrollTrigger (once per element, cleaned up on unmount).
+ * Under `prefers-reduced-motion` content renders untouched.
+ */
 export function Reveal({
   children,
   className,
@@ -17,20 +22,41 @@ export function Reveal({
   y = 28,
   once = true,
 }: RevealProps) {
-  const reduce = useReducedMotion();
-  return (
-    <motion.div
-      className={className}
-      initial={{ opacity: 0, y: reduce ? 0 : y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once, margin: "-60px" }}
-      transition={{
-        duration: 0.8,
+  const ref = useRef<HTMLDivElement>(null);
+  const prefersReduced = usePrefersReducedMotion();
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || prefersReduced) return;
+
+    const tween = gsap.fromTo(
+      el,
+      { opacity: 0, y },
+      {
+        opacity: 1,
+        y: 0,
+        duration: 0.9,
         delay,
-        ease: [0.22, 1, 0.36, 1],
-      }}
-    >
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: el,
+          start: "top 85%",
+          once,
+          onLeaveBack: once ? undefined : () => gsap.to(el, { opacity: 0, y, duration: 0.4, overwrite: true }),
+          onEnter: once ? undefined : () => gsap.to(el, { opacity: 1, y: 0, duration: 0.9, delay, overwrite: true }),
+        },
+      },
+    );
+
+    return () => {
+      tween.scrollTrigger?.kill();
+      tween.kill();
+    };
+  }, [prefersReduced, delay, y, once]);
+
+  return (
+    <div ref={ref} className={className}>
       {children}
-    </motion.div>
+    </div>
   );
 }

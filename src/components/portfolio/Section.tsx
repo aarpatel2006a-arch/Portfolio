@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { AnimatedText } from "./AnimatedText";
 import { Reveal } from "./Reveal";
 
 type SectionProps = {
@@ -54,13 +55,15 @@ export function Section({
             </Reveal>
           </div>
           <div className="mt-6 md:col-span-9 md:mt-0">
-            <Reveal delay={0.08}>
-              <h2 className="max-w-4xl text-[clamp(2.25rem,5.2vw,4.25rem)] font-bold leading-[1.02] tracking-[-0.04em] text-foreground">
-                {title}
-              </h2>
-            </Reveal>
+            <AnimatedText
+              as="h2"
+              delay={0.06}
+              className="max-w-4xl text-[clamp(2.25rem,5.2vw,4.25rem)] font-bold leading-[1.05] tracking-[-0.04em] text-foreground"
+            >
+              {title}
+            </AnimatedText>
             {intro ? (
-              <Reveal delay={0.16}>
+              <Reveal delay={0.2}>
                 <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-ink-soft md:text-[17px]">
                   {intro}
                 </p>

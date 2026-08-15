@@ -83,9 +83,10 @@ export function Hero({ ready }: { ready: boolean }) {
   const ctaRef = useRef<HTMLDivElement>(null);
   const portraitRef = useRef<HTMLDivElement>(null);
   const cueRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const ranRef = useRef(false);
 
-  // entrance choreography
+  // entrance choreography (runs once the preloader curtain lifts)
   useLayoutEffect(() => {
     if (!ready || ranRef.current) return;
     ranRef.current = true;
@@ -98,8 +99,15 @@ export function Hero({ ready }: { ready: boolean }) {
     tween
       .fromTo(
         lineRefs.current,
-        { yPercent: 118, opacity: 0 },
-        { yPercent: 0, opacity: 1, duration: 1.1, stagger: 0.1 },
+        { yPercent: 118, opacity: 0, scale: 0.985, filter: "blur(8px)" },
+        {
+          yPercent: 0,
+          opacity: 1,
+          scale: 1,
+          filter: "blur(0px)",
+          duration: 1.1,
+          stagger: 0.1,
+        },
       )
       .fromTo(
         tagRef.current,
@@ -137,28 +145,48 @@ export function Hero({ ready }: { ready: boolean }) {
     };
   }, [ready, prefersReduced]);
 
-  // parallax fade on scroll
+  // layered parallax as the hero recedes — different scrub speeds per layer
   useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root) return;
     if (prefersReduced) return;
 
-    const parallax = gsap.to(root, {
-      yPercent: 6,
-      opacity: 0.22,
-      ease: "none",
-      scrollTrigger: {
-        trigger: root,
-        start: "top top",
-        end: "bottom 30%",
-        scrub: 0.6,
-      },
-    });
+    const ctx = gsap.context(() => {
+      gsap.to(titleRef.current, {
+        yPercent: -12,
+        ease: "none",
+        scrollTrigger: {
+          trigger: root,
+          start: "top top",
+          end: "bottom top",
+          scrub: 0.8,
+        },
+      });
+      gsap.to(portraitRef.current, {
+        yPercent: 7,
+        scale: 1.03,
+        ease: "none",
+        scrollTrigger: {
+          trigger: root,
+          start: "top top",
+          end: "bottom top",
+          scrub: 1.4,
+        },
+      });
+      gsap.to(copyRef.current, {
+        yPercent: 4,
+        opacity: 0.45,
+        ease: "none",
+        scrollTrigger: {
+          trigger: root,
+          start: "top top",
+          end: "bottom top",
+          scrub: 1,
+        },
+      });
+    }, root);
 
-    return () => {
-      parallax.scrollTrigger?.kill();
-      parallax.kill();
-    };
+    return () => ctx.revert();
   }, [prefersReduced]);
 
   return (
@@ -175,7 +203,10 @@ export function Hero({ ready }: { ready: boolean }) {
 
         <div className="mt-8 grid gap-x-8 gap-y-12 lg:grid-cols-12 lg:items-start">
           {/* ── Oversized headline ── */}
-          <h1 className="relative z-10 order-1 text-[clamp(3.2rem,9.2vw,7.75rem)] font-bold leading-[0.92] tracking-[-0.05em] text-foreground lg:col-span-8 lg:row-span-2 lg:order-none">
+          <h1
+            ref={titleRef}
+            className="relative z-10 order-1 text-[clamp(3.2rem,9.2vw,7.75rem)] font-bold leading-[0.92] tracking-[-0.05em] text-foreground lg:col-span-8 lg:row-span-2 lg:order-none"
+          >
             <span className="block overflow-hidden pb-1">
               <span
                 ref={(el) => { lineRefs.current[0] = el; }}

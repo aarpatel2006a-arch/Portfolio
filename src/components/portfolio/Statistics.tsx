@@ -1,6 +1,58 @@
+import { useEffect, useRef } from "react";
 import { verifiedStats } from "@/data/personal";
+import { gsap } from "@/lib/gsap";
+import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
+
+/** Counts a verified figure from 0 to its final value once it enters view. */
+function CountUp({
+  value,
+  className,
+}: {
+  value: string;
+  className?: string;
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const prefersReduced = usePrefersReducedMotion();
+  const target = Number.parseFloat(value);
+  const decimals = value.includes(".") ? 2 : 0;
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (prefersReduced) {
+      el.textContent = value;
+      return;
+    }
+    const state = { n: 0 };
+    const tween = gsap.to(state, {
+      n: target,
+      duration: 1.4,
+      ease: "power2.out",
+      scrollTrigger: {
+        trigger: el,
+        start: "top 88%",
+        once: true,
+      },
+      onUpdate: () => {
+        el.textContent = decimals
+          ? state.n.toFixed(decimals)
+          : String(Math.round(state.n));
+      },
+    });
+    return () => {
+      tween.scrollTrigger?.kill();
+      tween.kill();
+    };
+  }, [prefersReduced, target, decimals, value]);
+
+  return (
+    <span ref={ref} className={className}>
+      {value}
+    </span>
+  );
+}
 
 export function Statistics() {
   return (
@@ -22,9 +74,10 @@ export function Statistics() {
           <Reveal key={stat.label} delay={i * 0.08}>
             <div className="py-10 sm:px-8 sm:first:pl-0 sm:last:pr-0">
               <dt>
-                <span className="block font-display text-6xl italic leading-none text-foreground sm:text-7xl">
-                  {stat.value}
-                </span>
+                <CountUp
+                  value={stat.value}
+                  className="block font-display text-6xl italic leading-none text-foreground sm:text-7xl"
+                />
                 <span className="mt-4 block text-sm font-bold leading-snug tracking-tight text-foreground">
                   {stat.label}
                 </span>

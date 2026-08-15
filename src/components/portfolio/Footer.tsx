@@ -1,16 +1,49 @@
+import { useLayoutEffect, useRef } from "react";
 import { ArrowUp, Linkedin, Lock, Mail } from "lucide-react";
 import { contact, site } from "@/data/personal";
 import { footerNav } from "@/data/navigation";
+import { gsap } from "@/lib/gsap";
+import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { scrollToSection } from "@/lib/scroll";
 import { Portrait } from "./Portrait";
 
 export function Footer() {
+  const footerRef = useRef<HTMLElement>(null);
+  const prefersReduced = usePrefersReducedMotion();
+
+  // staged reveal — identity, index, contact, then the bottom bar
+  useLayoutEffect(() => {
+    const footer = footerRef.current;
+    if (!footer || prefersReduced) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        footer.querySelectorAll("[data-footer-group]"),
+        { opacity: 0, y: 26 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.9,
+          stagger: 0.1,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: footer,
+            start: "top 88%",
+            once: true,
+          },
+        },
+      );
+    }, footer);
+
+    return () => ctx.revert();
+  }, [prefersReduced]);
+
   return (
-    <footer className="relative border-t border-ink/10 pb-10 pt-20">
+    <footer ref={footerRef} className="relative border-t border-ink/10 pb-10 pt-20">
       <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
         <div className="grid gap-12 md:grid-cols-12 md:gap-8">
           {/* Identity */}
-          <div className="md:col-span-6">
+          <div data-footer-group className="md:col-span-6">
             <a
               href="#home"
               data-cursor
@@ -39,7 +72,7 @@ export function Footer() {
           </div>
 
           {/* Navigation mirror */}
-          <nav aria-label="Footer" className="md:col-span-3">
+          <nav data-footer-group aria-label="Footer" className="md:col-span-3">
             <p className="eyebrow mb-5">Index</p>
             <ul className="space-y-2.5">
               {footerNav.map((item) => (
@@ -63,7 +96,7 @@ export function Footer() {
           </nav>
 
           {/* Contact */}
-          <div className="md:col-span-3">
+          <div data-footer-group className="md:col-span-3">
             <p className="eyebrow mb-5">Contact</p>
             <ul className="space-y-2.5">
               <li>
@@ -96,7 +129,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-16 flex flex-col gap-4 border-t border-ink/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <div data-footer-group className="mt-16 flex flex-col gap-4 border-t border-ink/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-[12px] text-ink-muted">
             © {new Date().getFullYear()} {site.name}. All rights reserved.
           </p>

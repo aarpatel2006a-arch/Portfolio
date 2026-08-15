@@ -9,6 +9,7 @@ import { Navigation } from "@/components/portfolio/Navigation";
 import { Hero } from "@/components/portfolio/Hero";
 import { About } from "@/components/portfolio/About";
 import { HowIThink } from "@/components/portfolio/HowIThink";
+import { Marquee } from "@/components/portfolio/Marquee";
 import { Education } from "@/components/portfolio/Education";
 import { Experience } from "@/components/portfolio/Experience";
 import { Skills } from "@/components/portfolio/Skills";
@@ -25,7 +26,13 @@ import { Footer } from "@/components/portfolio/Footer";
  * Experience → Capability → Credentials → Connection.
  */
 export default function Landing() {
-  const [preloaderDone, setPreloaderDone] = useState(false);
+  // Run the intro preloader once per session — internal navigation and the
+  // back button skip straight to the page (hero entrance still plays).
+  const [preloaderDone, setPreloaderDone] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.sessionStorage.getItem("ap-intro-played") === "1",
+  );
   usePageMeta(site.title, site.description);
 
   return (
@@ -38,12 +45,23 @@ export default function Landing() {
         Skip to content
       </a>
 
-      {!preloaderDone && <Preloader onDone={() => setPreloaderDone(true)} />}
+      {!preloaderDone && (
+        <Preloader
+          onDone={() => {
+            try {
+              window.sessionStorage.setItem("ap-intro-played", "1");
+            } catch {
+              /* storage unavailable — preloader simply replays next visit */
+            }
+            setPreloaderDone(true);
+          }}
+        />
+      )}
 
       <AmbientBackground />
       <SmoothScroll />
       <CustomCursor />
-      <Navigation />
+      <Navigation ready={preloaderDone} />
 
       <main id="main">
         {/* ACT 01 — Introduction */}
@@ -52,6 +70,9 @@ export default function Landing() {
         {/* ACT 02 — Perspective */}
         <About />
         <HowIThink />
+
+        {/* editorial break — oversized marquee (motion layer only) */}
+        <Marquee />
 
         {/* ACT 03 — Foundation */}
         <Education />

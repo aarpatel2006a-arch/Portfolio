@@ -1,8 +1,10 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Menu, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { contact, site } from "@/data/personal";
 import { primaryNav } from "@/data/navigation";
+import { gsap } from "@/lib/gsap";
+import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { cn } from "@/lib/utils";
 import { scrollToSection } from "@/lib/scroll";
 import { Portrait } from "./Portrait";
@@ -17,10 +19,36 @@ function scrollTo(href: string) {
   scrollToSection(href);
 }
 
-export function Navigation() {
+export function Navigation({ ready = true }: { ready?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("home");
   const [open, setOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  const prefersReduced = usePrefersReducedMotion();
+
+  // entrance — slides into place just after the hero headline begins
+  useLayoutEffect(() => {
+    if (!ready || prefersReduced) return;
+    const header = headerRef.current;
+    if (!header) return;
+    const tween = gsap.fromTo(
+      header,
+      { y: -18, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.7,
+        delay: 0.12,
+        ease: "power3.out",
+        // clear the transform when done so the header never becomes a
+        // containing block for the position:fixed mobile menu inside it
+        clearProps: "transform,opacity",
+      },
+    );
+    return () => {
+      tween.kill();
+    };
+  }, [ready, prefersReduced]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -63,7 +91,10 @@ export function Navigation() {
   };
 
   return (
-    <header className="no-print fixed inset-x-0 top-0 z-40 px-4 pt-3 sm:px-6">
+    <header
+      ref={headerRef}
+      className="no-print fixed inset-x-0 top-0 z-40 px-4 pt-3 sm:px-6"
+    >
       {/* Compact floating pill */}
       <div
         className={cn(
