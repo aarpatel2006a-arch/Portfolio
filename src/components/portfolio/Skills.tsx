@@ -6,7 +6,6 @@ export function Skills() {
   return (
     <Section
       id="skills"
-      index="05"
       eyebrow="Capability"
       title={
         <>
@@ -24,14 +23,11 @@ export function Skills() {
             <div className="grid gap-6 border-b border-ink/10 py-10 md:grid-cols-12 md:gap-8 md:py-12">
               {/* Category */}
               <div className="md:col-span-4">
-                <p className="flex items-baseline gap-4">
-                  <span className="font-display text-3xl italic leading-none text-bronze">
-                    {cluster.index}
-                  </span>
-                  <span className="text-xl font-bold tracking-tight text-foreground">
+                <div>
+                  <p className="text-xl font-bold tracking-tight text-foreground">
                     {cluster.label}
-                  </span>
-                </p>
+                  </p>
+                </div>
                 <p className="mt-3 max-w-sm text-[14px] leading-relaxed text-ink-muted">
                   {cluster.description}
                 </p>

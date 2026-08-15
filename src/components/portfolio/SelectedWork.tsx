@@ -19,8 +19,6 @@ import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
 
-const pad = (n: number) => String(n).padStart(2, "0");
-
 /** Builds the five-part case-study narrative from the project data. */
 function narrativeItems(project: Project) {
   return [
@@ -65,11 +63,9 @@ function CredentialLink({ onDone }: { onDone?: () => void }) {
 /** Editorial case-study overlay with the full narrative. */
 function CaseStudyDialog({
   project,
-  index,
   onClose,
 }: {
   project: Project | null;
-  index: string;
   onClose: () => void;
 }) {
   const items = project ? narrativeItems(project) : [];
@@ -79,9 +75,6 @@ function CaseStudyDialog({
         {project && (
           <div className="px-0.5">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="font-display text-2xl italic leading-none text-bronze">
-                {index}
-              </span>
               <span className="eyebrow">{project.kind}</span>
               <span className="rounded-full border border-ink/15 px-3 py-1 text-[11px] font-semibold text-ink-muted">
                 {project.category}
@@ -150,9 +143,6 @@ function FeaturedCaseStudy({ project }: { project: Project }) {
         <div className="grid gap-10 py-12 md:grid-cols-12 md:gap-8 md:py-14">
           <div className="md:col-span-5">
             <div className="flex flex-wrap items-center gap-4">
-              <span className="font-display text-3xl italic leading-none text-bronze">
-                01
-              </span>
               <span className="rounded-full border border-ink/15 px-3 py-1 text-[11px] font-semibold text-ink-soft">
                 {project.kind}
               </span>
@@ -285,16 +275,13 @@ function WorkGallery({
           ref={trackRef}
           className="flex h-[64vh] w-max items-stretch will-change-transform"
         >
-          {rest.map((project, i) => (
+          {rest.map((project) => (
             <article
               key={project.id}
               className="flex h-full w-[min(74vw,740px)] shrink-0 flex-col justify-between border-l border-ink/10 pl-8 pr-6 sm:pl-12 sm:pr-10"
             >
               <div>
                 <div className="flex items-center gap-4">
-                  <span className="font-display text-5xl italic leading-none text-bronze">
-                    {pad(i + 2)}
-                  </span>
                   <span className="eyebrow">{project.kind}</span>
                 </div>
                 <h3 className="mt-7 max-w-xl text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
@@ -355,13 +342,10 @@ function WorkGallery({
       {/* ── Mobile / reduced-motion vertical stack ── */}
       <div className="lg:hidden">
         <ul className="border-t border-ink/10">
-          {rest.map((project, i) => (
+          {rest.map((project) => (
             <li key={project.id} className="border-b border-ink/10 py-8">
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <span className="font-display text-xl italic leading-none text-bronze">
-                    {pad(i + 2)}
-                  </span>
                   <span className="eyebrow">{project.kind}</span>
                 </div>
                 <button
@@ -392,14 +376,10 @@ export function SelectedWork() {
   const featured = projects.find((p) => p.featured) ?? projects[0];
   const rest = projects.filter((p) => p.id !== featured?.id);
   const [selected, setSelected] = useState<Project | null>(null);
-  const selectedIndex = selected
-    ? rest.findIndex((p) => p.id === selected.id)
-    : -1;
 
   return (
     <Section
       id="work"
-      index="06"
       eyebrow="Selected work"
       title={
         <>
@@ -426,7 +406,6 @@ export function SelectedWork() {
 
       <CaseStudyDialog
         project={selected}
-        index={pad(selectedIndex + 2)}
         onClose={() => setSelected(null)}
       />
     </Section>

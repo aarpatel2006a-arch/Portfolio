@@ -2,18 +2,12 @@ import { interests } from "@/data/personal";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
 
-const pillars = [
-  { n: "01", label: "Research" },
-  { n: "02", label: "Analysis" },
-  { n: "03", label: "Strategy" },
-  { n: "04", label: "Execution" },
-] as const;
+const pillars = ["Research", "Analysis", "Strategy", "Execution"] as const;
 
 export function About() {
   return (
     <Section
       id="about"
-      index="01"
       eyebrow="About"
       title={
         <>
@@ -59,12 +53,9 @@ export function About() {
               <p className="eyebrow mb-8">The working thesis</p>
               <ol className="grid gap-0 border-y border-ink/10 sm:grid-cols-4 sm:divide-x sm:divide-ink/10">
                 {pillars.map((p) => (
-                  <li key={p.n} className="py-6 sm:px-6 sm:first:pl-0">
-                    <span className="font-display text-xl italic leading-none text-bronze">
-                      {p.n}
-                    </span>
-                    <p className="mt-2.5 text-sm font-bold tracking-tight text-foreground">
-                      {p.label}
+                  <li key={p} className="py-6 sm:px-6 sm:first:pl-0">
+                    <p className="text-sm font-bold tracking-tight text-foreground">
+                      {p}
                     </p>
                   </li>
                 ))}

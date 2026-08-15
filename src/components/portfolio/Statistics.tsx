@@ -58,7 +58,6 @@ export function Statistics() {
   return (
     <Section
       id="statistics"
-      index="08"
       eyebrow="Verified"
       title={
         <>

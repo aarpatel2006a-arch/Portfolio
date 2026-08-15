@@ -49,7 +49,6 @@ export function Contact() {
   return (
     <Section
       id="contact"
-      index="10"
       eyebrow="Contact"
       title={
         <>

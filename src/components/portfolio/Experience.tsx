@@ -164,7 +164,6 @@ export function Experience() {
   return (
     <Section
       id="experience"
-      index="04"
       eyebrow="Experience"
       title={
         <>

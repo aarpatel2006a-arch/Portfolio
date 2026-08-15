@@ -6,8 +6,6 @@ import { Reveal } from "./Reveal";
 type SectionProps = {
   id: string;
   eyebrow: string;
-  /** Optional editorial index shown before the eyebrow (e.g. "01"). */
-  index?: string;
   title: ReactNode;
   intro?: ReactNode;
   children: ReactNode;
@@ -19,7 +17,6 @@ type SectionProps = {
 export function Section({
   id,
   eyebrow,
-  index,
   title,
   intro,
   children,
@@ -41,11 +38,6 @@ export function Section({
           <div className="md:col-span-3">
             <Reveal>
               <p className="flex items-center gap-3">
-                {index ? (
-                  <span className="section-index" aria-hidden="true">
-                    {index}
-                  </span>
-                ) : null}
                 <span
                   className="inline-block h-px w-10 bg-ink/25"
                   aria-hidden="true"

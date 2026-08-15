@@ -13,7 +13,6 @@ export function ResumeSection() {
   return (
     <Section
       id="resume"
-      index="09"
       eyebrow="Resume"
       title={
         <>

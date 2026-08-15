@@ -216,9 +216,6 @@ export function Navigation({ ready = true }: { ready?: boolean }) {
                       <span className="text-3xl font-bold tracking-tight transition-colors group-hover:text-foreground">
                         {item.label}
                       </span>
-                      <span className="font-display text-xl italic text-bronze">
-                        0{i + 1}
-                      </span>
                     </a>
                   </motion.li>
                 ))}
