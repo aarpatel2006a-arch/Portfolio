@@ -2,12 +2,6 @@ import { ArrowUp, ArrowUpRight } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import { projects, type Project } from "@/data/projects";
 import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -134,79 +128,61 @@ function CaseStudyDialog({
   );
 }
 
-/** The featured project — a full-width editorial magazine spread. */
-function FeaturedCaseStudy({ project }: { project: Project }) {
-  const items = narrativeItems(project);
+/**
+ * The featured project — a full-width case-study row in the same panel
+ * language as the rest of the record (kind + category, title, excerpt,
+ * tools, credential link). Full narrative opens in the case-study dialog.
+ */
+function FeaturedCaseStudy({
+  project,
+  onOpen,
+}: {
+  project: Project;
+  onOpen: () => void;
+}) {
   return (
     <Reveal>
-      <article className="border-y border-ink/10">
-        <div className="grid gap-10 py-12 md:grid-cols-12 md:gap-8 md:py-14">
-          <div className="md:col-span-5">
-            <div className="flex flex-wrap items-center gap-4">
-              <span className="rounded-full border border-ink/15 px-3 py-1 text-[11px] font-semibold text-ink-soft">
-                {project.kind}
-              </span>
-              <span className="eyebrow">{project.category}</span>
-            </div>
-
-            <h3 className="mt-7 text-3xl font-bold tracking-tight text-foreground sm:text-4xl md:text-[2.9rem] md:leading-[1.05]">
-              {project.title}
-            </h3>
-            <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-ink-soft">
-              {project.excerpt}
-            </p>
-
-            {project.tools && project.tools.length > 0 ? (
-              <ul className="mt-7 flex flex-wrap gap-x-6 gap-y-2">
-                {project.tools.map((tool) => (
-                  <li
-                    key={tool}
-                    className="text-[12.5px] font-medium text-ink-muted"
-                  >
-                    {tool}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-
-            {project.credentialId ? (
-              <div className="mt-8">
-                <CredentialLink />
-              </div>
-            ) : null}
+      <article className="border-y border-ink/10 py-12 md:py-14">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="rounded-full border border-ink/15 px-3 py-1 text-[11px] font-semibold text-ink-soft">
+              {project.kind}
+            </span>
+            <span className="eyebrow">{project.category}</span>
           </div>
-
-          {/* Narrative accordion */}
-          <div className="md:col-span-7">
-            <Accordion
-              type="multiple"
-              defaultValue={items.length > 0 ? [items[0].label] : undefined}
-              className="border-t border-ink/10"
-            >
-              {items.map((item) => (
-                <AccordionItem
-                  key={item.label}
-                  value={item.label}
-                  className="border-ink/10"
-                >
-                  <AccordionTrigger className="py-4 text-[12px] font-semibold uppercase tracking-[0.16em] text-ink-muted hover:text-foreground hover:no-underline">
-                    {item.label}
-                  </AccordionTrigger>
-                  <AccordionContent>
-                    {item.paras.map((paragraph, i) => (
-                      <p
-                        key={i}
-                        className="text-[14px] leading-relaxed text-ink-soft"
-                      >
-                        {paragraph}
-                      </p>
-                    ))}
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
-          </div>
+          <button
+            type="button"
+            data-cursor
+            onClick={onOpen}
+            className="group inline-flex shrink-0 items-center gap-1.5 text-[12.5px] font-semibold text-foreground"
+          >
+            Read case study
+            <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </button>
         </div>
+        <h3 className="mt-5 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          {project.title}
+        </h3>
+        <p className="mt-3 max-w-2xl text-[14.5px] leading-relaxed text-ink-soft">
+          {project.excerpt}
+        </p>
+        {project.tools && project.tools.length > 0 ? (
+          <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
+            {project.tools.map((tool) => (
+              <li
+                key={tool}
+                className="text-[12.5px] font-medium text-ink-muted"
+              >
+                {tool}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {project.credentialId ? (
+          <div className="mt-7">
+            <CredentialLink />
+          </div>
+        ) : null}
       </article>
     </Reveal>
   );
@@ -380,7 +356,7 @@ export function SelectedWork() {
   return (
     <Section
       id="work"
-      eyebrow="Selected work"
+      eyebrow="Case studies"
       title={
         <>
           Selected{" "}
@@ -392,7 +368,12 @@ export function SelectedWork() {
       intro="Case studies drawn from verified simulations and credentialed learning paths — each labelled exactly as it was completed, and each backed by a real certificate."
       wide
     >
-      {featured ? <FeaturedCaseStudy project={featured} /> : null}
+      {featured ? (
+        <FeaturedCaseStudy
+          project={featured}
+          onOpen={() => setSelected(featured)}
+        />
+      ) : null}
 
       <div className="mt-16">
         <Reveal>
