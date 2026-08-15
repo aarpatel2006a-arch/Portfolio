@@ -5,6 +5,13 @@ The Credentials section picks them up automatically — no code changes needed.
 
 Each credential can use a **PNG/JPG image** and/or a **PDF** (same base name):
 
+The tile images (`*.png`) are auto-generated from the `*.pdf` certificates with:
+
+    for f in public/certificates/*.pdf; do bun scripts/convert-certificates.mjs "$f"; done
+
+Re-run that after replacing or adding any certificate PDF — it renders page 1
+of each PDF into the matching `.png` tile image automatically.
+
 | Slug                    | PNG (image)                    | PDF                              |
 | ----------------------- | ------------------------------ | -------------------------------- |
 | goldman-ops             | goldman-ops.png                | goldman-ops.pdf                  |
