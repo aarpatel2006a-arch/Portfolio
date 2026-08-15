@@ -48,12 +48,17 @@ function DocumentCover({ credential }: { credential: Credential }) {
   return (
     <div className="flex aspect-[4/5] flex-col justify-between overflow-hidden border-b border-ink/10 bg-[#fdfbf5] p-5">
       {imgOk ? (
-        <img
-          src={credential.certificateImage}
-          alt={`${credential.title} certificate`}
-          loading="lazy"
-          className="h-full w-full object-cover"
-        />
+        /* Show the certificate in full — like a document lying on the tile,
+           never a cropped close-up. Works for both landscape certificates
+           (Forage) and portrait badges (SAP). */
+        <div className="flex h-full w-full items-center justify-center">
+          <img
+            src={credential.certificateImage}
+            alt={`${credential.title} certificate`}
+            loading="lazy"
+            className="max-h-full max-w-full object-contain shadow-[0_16px_32px_-16px_rgba(36,54,77,0.42)]"
+          />
+        </div>
       ) : (
         <>
           <span className="eyebrow">{credential.provider}</span>
