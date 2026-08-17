@@ -38,6 +38,7 @@ export const credentials: Credential[] = [
       "A professional development program covering structured problem solving, communication and workplace skills for career advancement.",
     badgeImage:
       "https://images.credly.com/images/94f4180f-4139-4529-9cd1-c5ae95b12f5f/linkedin_thumb_blob",
+    certificateImage: "/certificates/McKinsey.org%20Forward.jpeg",
     verificationUrl:
       "https://www.credly.com/badges/1e0ee0a2-9d3d-4a3f-b364-bd0c3ed512d1",
     featured: true,
