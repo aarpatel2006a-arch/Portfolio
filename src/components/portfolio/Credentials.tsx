@@ -18,6 +18,22 @@ import { cn } from "@/lib/utils";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
 
+/** Module-level cache for public-file reachability checks, so repeated
+ *  dialog opens never re-hit the network and the gallery stays snappy on
+ *  slow mobile connections. */
+const fileStatusCache = new Map<string, Promise<boolean>>();
+
+function fileExists(url: string): Promise<boolean> {
+  let cached = fileStatusCache.get(url);
+  if (!cached) {
+    cached = fetch(url, { method: "HEAD" })
+      .then((res) => res.ok)
+      .catch(() => false);
+    fileStatusCache.set(url, cached);
+  }
+  return cached;
+}
+
 const typeTone: Record<Credential["type"], string> = {
   Program: "border border-ink/15 text-ink-soft",
   Simulation: "border border-ink/15 text-ink-soft",
@@ -33,13 +49,9 @@ function DocumentCover({ credential }: { credential: Credential }) {
   useEffect(() => {
     if (!credential.certificateImage) return;
     let cancelled = false;
-    fetch(credential.certificateImage, { method: "HEAD" })
-      .then((res) => {
-        if (!cancelled) setImgOk(res.ok);
-      })
-      .catch(() => {
-        if (!cancelled) setImgOk(false);
-      });
+    fileExists(credential.certificateImage).then((ok) => {
+      if (!cancelled) setImgOk(ok);
+    });
     return () => {
       cancelled = true;
     };
@@ -122,13 +134,9 @@ function CertificateImage({ file }: { file: string }) {
 
   useEffect(() => {
     let cancelled = false;
-    fetch(file, { method: "HEAD" })
-      .then((res) => {
-        if (!cancelled) setStatus(res.ok ? "ready" : "missing");
-      })
-      .catch(() => {
-        if (!cancelled) setStatus("missing");
-      });
+    fileExists(file).then((ok) => {
+      if (!cancelled) setStatus(ok ? "ready" : "missing");
+    });
     return () => {
       cancelled = true;
     };
@@ -197,13 +205,9 @@ function CertificatePreview({ file }: { file: string }) {
 
   useEffect(() => {
     let cancelled = false;
-    fetch(file, { method: "HEAD" })
-      .then((res) => {
-        if (!cancelled) setStatus(res.ok ? "ready" : "missing");
-      })
-      .catch(() => {
-        if (!cancelled) setStatus("missing");
-      });
+    fileExists(file).then((ok) => {
+      if (!cancelled) setStatus(ok ? "ready" : "missing");
+    });
     return () => {
       cancelled = true;
     };

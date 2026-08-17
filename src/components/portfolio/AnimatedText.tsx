@@ -43,43 +43,66 @@ export function AnimatedText({
     const el = ref.current;
     if (!el || prefersReduced) return;
 
-    let revealed = false;
+    let cancelled = false;
+    let split: SplitText | null = null;
+    let trigger: ScrollTrigger | null = null;
 
-    const split = SplitText.create(el, {
-      type: "lines",
-      mask: "lines",
-      autoSplit: true,
-      onSplit(self) {
-        // On first split: hide lines behind their masks. On auto re-split
-        // (resize) leave already-revealed text visible.
-        if (!revealed) {
-          gsap.set(self.lines, { yPercent: y, opacity: 0 });
-        }
-      },
-    });
+    const setup = () => {
+      if (cancelled) return;
+      let revealed = false;
 
-    const trigger = ScrollTrigger.create({
-      trigger: el,
-      start,
-      once: true,
-      onEnter() {
-        revealed = true;
-        gsap.to(split.lines, {
-          yPercent: 0,
-          opacity: 1,
-          duration: 1.05,
-          delay,
-          stagger,
-          ease: "power4.out",
-          overwrite: true,
-        });
-      },
-    });
+      split = SplitText.create(el, {
+        type: "lines",
+        mask: "lines",
+        autoSplit: true,
+        onSplit(self) {
+          // On first split: hide lines behind their masks. On auto re-split
+          // (resize) leave already-revealed text visible.
+          if (!revealed) {
+            gsap.set(self.lines, { yPercent: y, opacity: 0 });
+          }
+        },
+      });
+
+      trigger = ScrollTrigger.create({
+        trigger: el,
+        start,
+        once: true,
+        onEnter() {
+          revealed = true;
+          gsap.to(split!.lines, {
+            yPercent: 0,
+            opacity: 1,
+            duration: 1.05,
+            delay,
+            stagger,
+            ease: "power4.out",
+            overwrite: true,
+          });
+        },
+      });
+    };
+
+    // Web fonts (Inter Variable / Instrument Serif) can still be loading when
+    // the first section headers mount. Splitting before they arrive bakes in
+    // fallback-font line breaks that never re-split on slower devices, which
+    // leaves masked title reveals visibly misaligned. Wait for fonts to be
+    // ready (only when they're actually pending) so lines match the real
+    // layout — reveals are scroll-triggered, so users never notice the wait.
+    const fonts = typeof document !== "undefined" ? document.fonts : null;
+    if (fonts && fonts.status === "loading") {
+      fonts.ready.then(setup).catch(setup);
+    } else {
+      setup();
+    }
 
     return () => {
-      trigger.kill();
-      split.revert();
-      gsap.killTweensOf(split.lines);
+      cancelled = true;
+      trigger?.kill();
+      if (split) {
+        split.revert();
+        gsap.killTweensOf(split.lines);
+      }
     };
   }, [prefersReduced, delay, stagger, y, start]);
 

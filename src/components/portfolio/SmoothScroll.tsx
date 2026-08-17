@@ -14,6 +14,13 @@ export function SmoothScroll() {
   useEffect(() => {
     if (prefersReduced) return;
 
+    // Lenis only smooths wheel input — touch scrolling is already native on
+    // phones/tablets, so running it there just burns a per-frame rAF
+    // callback and can add jank on low-end devices. Skip it entirely on
+    // coarse pointers; everything (anchors, scroll lock, ScrollTrigger)
+    // falls back to native behavior seamlessly.
+    if (!window.matchMedia("(pointer: fine)").matches) return;
+
     const lenis = new Lenis({
       duration: 0.9,
       easing: (t: number) => 1 - Math.pow(1 - t, 4),

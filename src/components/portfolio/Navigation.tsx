@@ -195,7 +195,7 @@ export function Navigation({ ready = true }: { ready?: boolean }) {
             role="dialog"
             aria-modal="true"
             aria-label="Menu"
-            className="fixed inset-0 z-30 flex flex-col bg-background px-6 pb-8 pt-24 sm:px-10 lg:hidden"
+            className="fixed inset-0 z-30 flex flex-col overflow-y-auto overscroll-contain bg-background px-6 pb-8 pt-24 sm:px-10 lg:hidden"
           >
             <nav aria-label="Mobile">
               <ul className="border-t border-ink/10">

@@ -27,6 +27,24 @@ export function Marquee({ className }: { className?: string }) {
   const driftRef = useRef<HTMLDivElement>(null);
   const prefersReduced = usePrefersReducedMotion();
 
+  // Pause the continuous CSS loop while the marquee is off-screen — the
+  // animation is purely decorative, so a paused compositor layer costs
+  // nothing on low-end phones and the strip resumes exactly where it left
+  // off the moment it scrolls back into view.
+  useLayoutEffect(() => {
+    const drift = driftRef.current;
+    if (!drift) return;
+    const pause = (paused: boolean) => {
+      drift.style.animationPlayState = paused ? "paused" : "running";
+    };
+    const io = new IntersectionObserver(
+      (entries) => pause(!entries.some((e) => e.isIntersecting)),
+      { rootMargin: "15% 0px" },
+    );
+    io.observe(drift);
+    return () => io.disconnect();
+  }, []);
+
   useLayoutEffect(() => {
     const skew = skewRef.current;
     if (!skew || prefersReduced) return;
