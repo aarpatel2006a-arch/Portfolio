@@ -29,8 +29,15 @@ export function SmoothScroll() {
     // Recalculate triggers once the layout has settled.
     const refresh = window.setTimeout(() => ScrollTrigger.refresh(), 600);
 
+    // Safari serves back/forward navigations from bfcache without firing
+    // load — refresh pin/trigger positions so pinned sections don't glitch
+    // when the user swipes back onto the page.
+    const onShow = () => ScrollTrigger.refresh();
+    window.addEventListener("pageshow", onShow);
+
     return () => {
       window.clearTimeout(refresh);
+      window.removeEventListener("pageshow", onShow);
       gsap.ticker.remove(tick);
       setLenis(null);
       lenis.destroy();

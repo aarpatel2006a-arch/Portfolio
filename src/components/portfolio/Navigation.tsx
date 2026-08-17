@@ -6,14 +6,14 @@ import { primaryNav } from "@/data/navigation";
 import { gsap } from "@/lib/gsap";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { cn } from "@/lib/utils";
-import { scrollToSection } from "@/lib/scroll";
+import { lockScroll, scrollToSection, scrollToTop } from "@/lib/scroll";
 import { Portrait } from "./Portrait";
 
 const sectionIds = primaryNav.map((n) => n.href.slice(1));
 
 function scrollTo(href: string) {
   if (href === "#home") {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollToTop();
     return;
   }
   scrollToSection(href);
@@ -83,6 +83,13 @@ export function Navigation({ ready = true }: { ready?: boolean }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  // While the full-screen menu is open, stop the page behind it from
+  // scrolling (wheel on desktop, touch on mobile) — restores on close.
+  useEffect(() => {
+    lockScroll(open);
+    return () => lockScroll(false);
   }, [open]);
 
   const go = (href: string) => {

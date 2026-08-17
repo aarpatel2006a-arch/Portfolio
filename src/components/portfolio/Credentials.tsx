@@ -291,7 +291,7 @@ export function Credentials() {
       wide
     >
       {/* Editorial document gallery — snap-scroll on mobile, asymmetric grid on desktop */}
-      <ul className="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:pb-0 lg:grid-cols-4 lg:gap-7">
+      <ul className="flex snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain pb-4 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:pb-0 lg:grid-cols-4 lg:gap-7">
         {credentials.map((credential, i) => (
           <Reveal key={credential.id} delay={(i % 4) * 0.05}>
             <li className="h-full py-1 md:py-0">

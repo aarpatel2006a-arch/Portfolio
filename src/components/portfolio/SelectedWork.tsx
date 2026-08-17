@@ -8,7 +8,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
-import { scrollToSection } from "@/lib/scroll";
+import { scrollToSection, scrollToTop } from "@/lib/scroll";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
@@ -305,7 +305,7 @@ function WorkGallery({
             <button
               type="button"
               data-cursor
-              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              onClick={() => scrollToTop()}
               className="group mt-8 inline-flex items-center gap-2 text-[13px] font-semibold text-foreground"
             >
               Back to the beginning

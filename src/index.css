@@ -155,11 +155,36 @@
   html {
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    /* Mobile polish: no gray flash on tap, no font-size jump on rotate */
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
 
   body {
     @apply bg-background text-foreground font-sans;
     font-feature-settings: "cv11", "ss01";
+  }
+
+  /* Fast, predictable taps on touch devices — removes the double-tap-zoom
+     delay on interactive elements. Panning is still allowed, so horizontal
+     galleries and scrolling keep working normally. */
+  a,
+  button,
+  [role="button"],
+  input,
+  textarea,
+  select,
+  label,
+  summary {
+    touch-action: manipulation;
+  }
+
+  /* Scroll lock while the mobile menu overlay is open. Keeps the page
+     behind the menu from scrolling on touch devices; scroll position is
+     preserved because only the html overflow is toggled. */
+  html[data-scroll-lock="true"] {
+    overflow: hidden;
   }
 
   ::selection {
@@ -383,6 +408,16 @@ html.custom-cursor-active * {
   padding: 0 0.9em;
   color: var(--ink-muted);
   opacity: 0.55;
+}
+
+/* Older browsers without `overflow: clip` (Safari < 16): the landing page
+   guards stray horizontal overflow with overflow-x-clip; on browsers that
+   don't support it, fall back to body overflow-x:hidden (propagates to the
+   viewport, so position:sticky keeps working). */
+@supports not (overflow: clip) {
+  body {
+    overflow-x: hidden;
+  }
 }
 
 /* ── Accessibility: reduced motion ────────────────────────────────────────── */
