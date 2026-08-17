@@ -1,0 +1,23 @@
+{
+  "name": "Aaryan Patel — Business Analyst | Finance | Strategy",
+  "short_name": "Aaryan Patel",
+  "description": "Aaryan Patel — Business Administration professional specializing in Banking and Finance, with experience across business analysis, market research, research operations, reporting and leadership.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f4ee",
+  "theme_color": "#f7f4ee",
+  "icons": [
+    {
+      "src": "/portrait.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/portrait.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

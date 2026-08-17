@@ -1,0 +1,1 @@
+import{r}from"./react-vendor-DuzEwEsV.js";function u(e,t){r.useEffect(()=>{e&&(document.title=e),t&&(document.querySelector('meta[name="description"]')?.setAttribute("content",t),document.querySelector('meta[property="og:description"]')?.setAttribute("content",t),document.querySelector('meta[name="twitter:description"]')?.setAttribute("content",t))},[e,t])}export{u};

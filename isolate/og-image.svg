@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Aaryan Patel — social share card (1200×630).
+     Echoes the site's editorial identity: warm ivory canvas, faint grid,
+     deep navy ink, restrained bronze accent, serif italic headline.
+     NOTE: most crawlers (LinkedIn/X/Facebook) prefer PNG — export a raster
+     version of this at launch and point og:image at it. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbf9f3"/>
+      <stop offset="1" stop-color="#f4f0e7"/>
+    </linearGradient>
+    <linearGradient id="rule" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8a6a3f"/>
+      <stop offset="1" stop-color="#b08d57"/>
+    </linearGradient>
+    <filter id="blur" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="70"/>
+    </filter>
+    <pattern id="grid" width="72" height="72" patternUnits="userSpaceOnUse">
+      <path d="M72 0 H0 V72" fill="none" stroke="#24364d" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+
+  <circle cx="210" cy="150" r="230" fill="#b08d57" fill-opacity="0.09" filter="url(#blur)"/>
+  <circle cx="1030" cy="520" r="260" fill="#24364d" fill-opacity="0.07" filter="url(#blur)"/>
+
+  <!-- monogram chip -->
+  <rect x="1016" y="70" width="112" height="112" rx="6" fill="#fbf9f3"/>
+  <rect x="1016.75" y="70.75" width="110.5" height="110.5" rx="5.25"
+        fill="none" stroke="#24364d" stroke-opacity="0.22" stroke-width="1.5"/>
+  <text x="1072" y="147" text-anchor="middle" dominant-baseline="middle"
+        font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="46" fill="#24364d">AP</text>
+
+  <!-- eyebrow -->
+  <text x="88" y="196"
+        font-family="Inter, 'Helvetica Neue', Arial, sans-serif"
+        font-size="22" font-weight="600" letter-spacing="7" fill="#667085">BUSINESS · FINANCE · STRATEGY</text>
+
+  <!-- name -->
+  <text x="88" y="312" font-family="Georgia, 'Times New Roman', serif"
+        font-size="118" fill="#24364d">Aaryan Patel</text>
+
+  <!-- subline -->
+  <text x="88" y="378" font-family="Inter, 'Helvetica Neue', Arial, sans-serif"
+        font-size="30" fill="#34465c">Business Analyst · Banking &amp; Finance · Research · Operations</text>
+
+  <!-- rule -->
+  <rect x="90" y="428" width="440" height="2" fill="url(#rule)"/>
+
+  <!-- tagline -->
+  <text x="88" y="538" font-family="Inter, 'Helvetica Neue', Arial, sans-serif"
+        font-size="20" font-weight="600" letter-spacing="5" fill="#667085">DESIGNED FOR BETTER DECISIONS.</text>
+
+  <!-- location -->
+  <text x="88" y="572" font-family="Inter, 'Helvetica Neue', Arial, sans-serif"
+        font-size="18" fill="#8a86a0">Goharganj Tehsil · Madhya Pradesh · India</text>
+</svg>
