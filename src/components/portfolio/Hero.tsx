@@ -152,54 +152,54 @@ export function Hero({ ready }: { ready: boolean }) {
     if (!root || prefersReduced) return;
 
     const ctx = gsap.context(() => {
-      // Title drifts upward at a moderate rate
+      // Title drifts upward — the fastest layer (foreground)
       gsap.to(titleRef.current, {
-        yPercent: -14,
+        yPercent: -16,
         ease: "none",
         scrollTrigger: {
           trigger: root,
           start: "top top",
           end: "bottom top",
-          scrub: 0.6,
+          scrub: 0.5,
         },
       });
 
-      // Portrait moves slower (deeper layer) + subtle scale
+      // Portrait moves slower (deeper layer) + subtle scale increase
       gsap.to(portraitRef.current, {
-        yPercent: 8,
-        scale: 1.04,
+        yPercent: 10,
+        scale: 1.05,
         ease: "none",
         scrollTrigger: {
           trigger: root,
           start: "top top",
           end: "bottom top",
-          scrub: 1.2,
+          scrub: 1,
         },
       });
 
       // Copy fades + shifts at a moderate rate
       gsap.to(copyRef.current, {
-        yPercent: 5,
-        opacity: 0.35,
+        yPercent: 6,
+        opacity: 0.25,
         ease: "none",
         scrollTrigger: {
           trigger: root,
           start: "top top",
           end: "bottom top",
-          scrub: 0.9,
+          scrub: 0.7,
         },
       });
 
-      // CTA fades out earliest (foreground layer)
+      // CTA fades out earliest (closest to viewer)
       gsap.to(ctaRef.current, {
         opacity: 0,
-        y: -12,
+        y: -16,
         ease: "none",
         scrollTrigger: {
           trigger: root,
-          start: "20% top",
-          end: "60% top",
-          scrub: 0.5,
+          start: "15% top",
+          end: "55% top",
+          scrub: 0.4,
         },
       });
 
@@ -210,21 +210,21 @@ export function Hero({ ready }: { ready: boolean }) {
         scrollTrigger: {
           trigger: root,
           start: "top top",
-          end: "15% top",
+          end: "12% top",
           scrub: 0.3,
         },
       });
 
-      // Eyebrow drifts
+      // Eyebrow drifts upward faster than content
       gsap.to(tagRef.current, {
-        yPercent: -30,
+        yPercent: -40,
         opacity: 0,
         ease: "none",
         scrollTrigger: {
           trigger: root,
-          start: "10% top",
-          end: "50% top",
-          scrub: 0.7,
+          start: "5% top",
+          end: "40% top",
+          scrub: 0.5,
         },
       });
     }, root);

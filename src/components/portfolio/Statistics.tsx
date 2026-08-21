@@ -70,7 +70,7 @@ export function Statistics() {
     >
       <dl className="grid border-y border-ink/10 sm:grid-cols-3 sm:divide-x sm:divide-ink/10">
         {verifiedStats.map((stat, i) => (
-          <Reveal key={stat.label} delay={i * 0.08}>
+          <Reveal key={stat.label} delay={i * 0.1} y={40}>
             <div className="py-10 sm:px-8 sm:first:pl-0 sm:last:pr-0">
               <dt>
                 <CountUp

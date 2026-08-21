@@ -72,7 +72,7 @@ export function ResumeSection() {
 
         {/* Document preview */}
         <div className="md:col-span-7">
-          <Reveal delay={0.1}>
+          <Reveal delay={0.1} y={40}>
             <a
               href="/resume"
               data-cursor

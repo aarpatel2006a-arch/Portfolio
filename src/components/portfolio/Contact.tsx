@@ -98,7 +98,7 @@ export function Contact() {
       <div className="grid gap-12 md:grid-cols-12 md:gap-8">
         {/* ── Left: invitation ── */}
         <div className="md:col-span-5">
-          <Reveal>
+          <Reveal clip>
             <p className="max-w-md text-[15px] leading-relaxed text-ink-soft">
               Open to opportunities across Business Analysis, Consulting,
               Operations, Finance, Research and related professional roles.

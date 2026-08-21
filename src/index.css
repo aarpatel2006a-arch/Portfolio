@@ -325,6 +325,15 @@
   }
 }
 
+/* ── Section rule draw ─────────────────────────────────────────────────── */
+.section-rule {
+  transform: scaleX(0);
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.section-rule[data-visible] {
+  transform: scaleX(1);
+}
+
 /* ── Experience timeline ────────────────────────────────────────────────── */
 .journey-node-active {
   background: var(--color-primary) !important;

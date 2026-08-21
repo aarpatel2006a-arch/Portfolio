@@ -34,7 +34,7 @@ export function Preloader({ onDone }: { onDone: () => void }) {
     };
 
     // hard safety net — never block the experience
-    const safety = window.setTimeout(finish, 2400);
+    const safety = window.setTimeout(finish, 2200);
 
     if (prefersReduced) {
       window.setTimeout(finish, 150);
@@ -57,34 +57,34 @@ export function Preloader({ onDone }: { onDone: () => void }) {
     tl.fromTo(
       ruleRef.current,
       { scaleX: 0 },
-      { scaleX: 1, duration: 0.5, ease: "power3.inOut" },
+      { scaleX: 1, duration: 0.45, ease: "power3.inOut" },
       0,
     )
       // Phase 2: name masked-reveals from center
       .fromTo(
         nameRef.current,
         { yPercent: 120, opacity: 0 },
-        { yPercent: 0, opacity: 1, duration: 0.44, ease: "power4.out" },
-        0.32,
+        { yPercent: 0, opacity: 1, duration: 0.4, ease: "power4.out" },
+        0.28,
       )
       // Phase 3: eyebrow letter-spacing tightens in
       .fromTo(
         tagRef.current,
         { opacity: 0, letterSpacing: "0.6em" },
-        { opacity: 1, letterSpacing: "0.22em", duration: 0.32, ease: "power2.out" },
-        0.48,
+        { opacity: 1, letterSpacing: "0.22em", duration: 0.28, ease: "power2.out" },
+        0.42,
       )
       // Phase 4: counter fades in
       .fromTo(
         counterRef.current,
         { opacity: 0, y: 26 },
-        { opacity: 1, y: 0, duration: 0.24, ease: "power2.out" },
-        0.56,
+        { opacity: 1, y: 0, duration: 0.2, ease: "power2.out" },
+        0.5,
       )
       // Phase 5: counter counts 00 → 100 with synced bar
       .to(state, {
         value: 100,
-        duration: 0.68,
+        duration: 0.6,
         ease: "power3.out",
         onUpdate: () => {
           const v = state.value;
@@ -93,26 +93,26 @@ export function Preloader({ onDone }: { onDone: () => void }) {
             barRef.current.style.transform = `scaleX(${v / 100})`;
           }
         },
-      }, 0.58)
+      }, 0.52)
       // Phase 6: center content lifts out
       .to(centerRef.current, {
         y: -34,
         opacity: 0,
-        duration: 0.28,
+        duration: 0.24,
         ease: "power2.in",
-      }, 1.26)
+      }, 1.1)
       // Phase 7: rule fades
       .to(ruleRef.current, {
         opacity: 0,
-        duration: 0.2,
+        duration: 0.18,
         ease: "power2.in",
-      }, 1.3)
+      }, 1.14)
       // Phase 8: curtain sweeps upward
       .to(root, {
         yPercent: -100,
-        duration: 0.62,
+        duration: 0.55,
         ease: "power4.inOut",
-      }, 1.42);
+      }, 1.24);
 
     return () => {
       window.clearTimeout(safety);

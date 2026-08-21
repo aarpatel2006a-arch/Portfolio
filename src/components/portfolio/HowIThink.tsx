@@ -47,14 +47,14 @@ export function HowIThink() {
       return gsap.timeline({
         scrollTrigger: {
           trigger: item,
-          start: "top 85%",
+          start: "top 86%",
           once: true,
         },
       })
-        .fromTo(item, { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0)
-        .fromTo(title, { x: -30, opacity: 0 }, { x: 0, opacity: 1, duration: 0.7, ease: "power3.out" }, 0)
-        .fromTo(desc, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power2.out" }, 0.15)
-        .fromTo(tags, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power2.out" }, 0.25);
+        .fromTo(item, { opacity: 0, clipPath: "inset(0% 0% 100% 0%)" }, { opacity: 1, clipPath: "inset(0% 0% 0% 0%)", duration: 0.8, ease: "power4.out" }, 0)
+        .fromTo(title, { x: -24, opacity: 0 }, { x: 0, opacity: 1, duration: 0.65, ease: "power3.out" }, 0.1)
+        .fromTo(desc, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "power2.out" }, 0.2)
+        .fromTo(tags, { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "power2.out" }, 0.3);
     });
 
     return () => {
