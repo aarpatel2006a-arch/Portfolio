@@ -1,8 +1,46 @@
+import { useLayoutEffect, useRef } from "react";
 import { skillClusters } from "@/data/skills";
+import { gsap } from "@/lib/gsap";
+import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
 
 export function Skills() {
+  const clustersRef = useRef<HTMLDivElement>(null);
+  const prefersReduced = usePrefersReducedMotion();
+
+  // Staggered reveal: each cluster enters with its category label first,
+  // then skill tags stagger into place
+  useLayoutEffect(() => {
+    if (prefersReduced) return;
+    const container = clustersRef.current;
+    if (!container) return;
+
+    const clusters = Array.from(container.querySelectorAll("[data-skill-cluster]")) as HTMLElement[];
+    const tweens = clusters.map((cluster, ci) => {
+      const label = cluster.querySelector("[data-skill-label]") as HTMLElement | null;
+      const tags = cluster.querySelectorAll("[data-skill-tag]") as NodeListOf<HTMLElement>;
+
+      return gsap.timeline({
+        scrollTrigger: {
+          trigger: cluster,
+          start: "top 85%",
+          once: true,
+        },
+      })
+        .fromTo(cluster, { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0)
+        .fromTo(label, { x: -16, opacity: 0 }, { x: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 0.05)
+        .fromTo(tags, { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, stagger: 0.04, ease: "power2.out" }, 0.15);
+    });
+
+    return () => {
+      for (const t of tweens) {
+        t.scrollTrigger?.kill();
+        t.kill();
+      }
+    };
+  }, [prefersReduced]);
+
   return (
     <Section
       id="skills"
@@ -17,38 +55,41 @@ export function Skills() {
       }
       intro="Skills are presented as capability clusters — not percentages. Because a real professional doesn't measure themselves with a progress bar."
     >
-      <div className="border-t border-ink/10">
-        {skillClusters.map((cluster, i) => (
-          <Reveal key={cluster.id} delay={i * 0.05}>
-            <div className="grid gap-6 border-b border-ink/10 py-10 md:grid-cols-12 md:gap-8 md:py-12">
-              {/* Category */}
-              <div className="md:col-span-4">
-                <div>
-                  <p className="text-xl font-bold tracking-tight text-foreground">
-                    {cluster.label}
-                  </p>
-                </div>
-                <p className="mt-3 max-w-sm text-[14px] leading-relaxed text-ink-muted">
-                  {cluster.description}
+      <div ref={clustersRef} className="border-t border-ink/10">
+        {skillClusters.map((cluster) => (
+          <div
+            key={cluster.id}
+            data-skill-cluster
+            className="grid gap-6 border-b border-ink/10 py-10 md:grid-cols-12 md:gap-8 md:py-12"
+          >
+            {/* Category */}
+            <div className="md:col-span-4">
+              <div data-skill-label>
+                <p className="text-xl font-bold tracking-tight text-foreground">
+                  {cluster.label}
                 </p>
               </div>
-
-              {/* Skills — typographic vocabulary */}
-              <div className="md:col-span-8 md:border-l md:border-ink/10 md:pl-12">
-                <ul className="flex flex-wrap gap-x-7 gap-y-3">
-                  {cluster.skills.map((skill) => (
-                    <li
-                      key={skill}
-                      data-cursor
-                      className="link-underline cursor-default text-[14px] font-medium text-ink-soft transition-colors duration-300 hover:text-foreground"
-                    >
-                      {skill}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <p className="mt-3 max-w-sm text-[14px] leading-relaxed text-ink-muted">
+                {cluster.description}
+              </p>
             </div>
-          </Reveal>
+
+            {/* Skills — typographic vocabulary */}
+            <div className="md:col-span-8 md:border-l md:border-ink/10 md:pl-12">
+              <ul className="flex flex-wrap gap-x-7 gap-y-3">
+                {cluster.skills.map((skill) => (
+                  <li
+                    key={skill}
+                    data-skill-tag
+                    data-cursor
+                    className="link-underline cursor-default text-[14px] font-medium text-ink-soft transition-colors duration-300 hover:text-foreground"
+                  >
+                    {skill}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
         ))}
       </div>
     </Section>

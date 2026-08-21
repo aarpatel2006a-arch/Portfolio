@@ -11,28 +11,40 @@ export function Footer() {
   const footerRef = useRef<HTMLElement>(null);
   const prefersReduced = usePrefersReducedMotion();
 
-  // staged reveal — identity, index, contact, then the bottom bar
+  // Cinematic staged reveal: identity, index, contact, bottom bar —
+  // each group rises with a slight stagger and horizontal offset
   useLayoutEffect(() => {
     const footer = footerRef.current;
     if (!footer || prefersReduced) return;
 
     const ctx = gsap.context(() => {
-      gsap.fromTo(
-        footer.querySelectorAll("[data-footer-group]"),
-        { opacity: 0, y: 26 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.9,
-          stagger: 0.1,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: footer,
-            start: "top 88%",
-            once: true,
-          },
+      const groups = footer.querySelectorAll("[data-footer-group]");
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: footer,
+          start: "top 88%",
+          once: true,
         },
+      });
+
+      // Horizontal rule draws first
+      tl.fromTo(
+        footer.querySelector(".footer-rule"),
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.6, ease: "power3.inOut" },
+        0,
       );
+
+      // Groups stagger in with subtle horizontal movement
+      groups.forEach((group, i) => {
+        const xStart = i % 2 === 0 ? -16 : 16;
+        tl.fromTo(
+          group,
+          { opacity: 0, y: 22, x: xStart },
+          { opacity: 1, y: 0, x: 0, duration: 0.8, ease: "power3.out" },
+          0.15 + i * 0.08,
+        );
+      });
     }, footer);
 
     return () => ctx.revert();
@@ -129,7 +141,8 @@ export function Footer() {
           </div>
         </div>
 
-        <div data-footer-group className="mt-16 flex flex-col gap-4 border-t border-ink/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="footer-rule mx-auto my-0 h-px w-full origin-left bg-ink/10" aria-hidden="true" />
+        <div data-footer-group className="mt-10 flex flex-col gap-4 pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-[12px] text-ink-muted">
             © {new Date().getFullYear()} {site.name}. All rights reserved.
           </p>

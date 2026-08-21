@@ -1,10 +1,51 @@
+import { useLayoutEffect, useRef } from "react";
 import { interests } from "@/data/personal";
+import { gsap } from "@/lib/gsap";
+import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
 
 const pillars = ["Research", "Analysis", "Strategy", "Execution"] as const;
 
 export function About() {
+  const pillarsRef = useRef<HTMLOListElement>(null);
+  const prefersReduced = usePrefersReducedMotion();
+
+  // Progressive pillar reveal: each pillar slides up as user scrolls
+  useLayoutEffect(() => {
+    if (prefersReduced) return;
+    const list = pillarsRef.current;
+    if (!list) return;
+
+    const items = Array.from(list.children) as HTMLElement[];
+    const tweens = items.map((item, i) =>
+      gsap.fromTo(
+        item,
+        { opacity: 0, y: 22, scaleX: 0.92 },
+        {
+          opacity: 1,
+          y: 0,
+          scaleX: 1,
+          duration: 0.8,
+          delay: i * 0.08,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: item,
+            start: "top 88%",
+            once: true,
+          },
+        },
+      ),
+    );
+
+    return () => {
+      for (const t of tweens) {
+        t.scrollTrigger?.kill();
+        t.kill();
+      }
+    };
+  }, [prefersReduced]);
+
   return (
     <Section
       id="about"
@@ -47,11 +88,11 @@ export function About() {
             </div>
           </Reveal>
 
-          {/* Thesis strip — editorial manifesto row */}
+          {/* Thesis strip — progressive pillar reveal */}
           <Reveal delay={0.12}>
             <div className="mt-14">
               <p className="eyebrow mb-8">The working thesis</p>
-              <ol className="grid gap-0 border-y border-ink/10 sm:grid-cols-4 sm:divide-x sm:divide-ink/10">
+              <ol ref={pillarsRef} className="grid gap-0 border-y border-ink/10 sm:grid-cols-4 sm:divide-x sm:divide-ink/10">
                 {pillars.map((p) => (
                   <li key={p} className="py-6 sm:px-6 sm:first:pl-0">
                     <p className="text-sm font-bold tracking-tight text-foreground">

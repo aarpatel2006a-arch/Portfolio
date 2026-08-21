@@ -7,31 +7,43 @@ import { Section } from "./Section";
 
 function RoleRow({ role }: { role: Role }) {
   const listRef = useRef<HTMLUListElement>(null);
+  const metaRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
   const prefersReduced = usePrefersReducedMotion();
 
   useLayoutEffect(() => {
     if (prefersReduced) return;
     const list = listRef.current;
-    if (!list) return;
-    const tween = gsap.fromTo(
-      list.children,
-      { opacity: 0, x: -14 },
-      {
-        opacity: 1,
-        x: 0,
-        duration: 0.55,
-        stagger: 0.08,
-        ease: "power2.out",
-        scrollTrigger: {
-          trigger: list,
-          start: "top 85%",
-          once: true,
-        },
+    const meta = metaRef.current;
+    const body = bodyRef.current;
+    if (!list && !meta && !body) return;
+
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: meta?.parentElement,
+        start: "top 82%",
+        once: true,
       },
-    );
+    });
+
+    if (meta) {
+      tl.fromTo(meta, { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.7, ease: "power3.out" }, 0);
+    }
+    if (body) {
+      tl.fromTo(body, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 0.1);
+    }
+    if (list) {
+      tl.fromTo(
+        list.children,
+        { opacity: 0, x: -14 },
+        { opacity: 1, x: 0, duration: 0.55, stagger: 0.06, ease: "power2.out" },
+        0.25,
+      );
+    }
+
     return () => {
-      tween.scrollTrigger?.kill();
-      tween.kill();
+      tl.scrollTrigger?.kill();
+      tl.kill();
     };
   }, [prefersReduced]);
 
@@ -39,7 +51,7 @@ function RoleRow({ role }: { role: Role }) {
     <Reveal>
       <article className="group grid gap-6 py-10 md:grid-cols-12 md:gap-8 md:py-12">
         {/* Meta */}
-        <div className="md:col-span-3">
+        <div ref={metaRef} className="md:col-span-3">
           <p className="eyebrow">{role.type}</p>
           <p className="mt-3 text-lg font-bold tracking-tight text-foreground">
             {role.company}
@@ -49,7 +61,7 @@ function RoleRow({ role }: { role: Role }) {
         </div>
 
         {/* Body */}
-        <div className="md:col-span-9">
+        <div ref={bodyRef} className="md:col-span-9">
           <h3 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
             {role.title}
           </h3>

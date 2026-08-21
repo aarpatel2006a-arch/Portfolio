@@ -6,6 +6,7 @@ import { SmoothScroll } from "@/components/portfolio/SmoothScroll";
 import { CustomCursor } from "@/components/portfolio/CustomCursor";
 import { Preloader } from "@/components/portfolio/Preloader";
 import { Navigation } from "@/components/portfolio/Navigation";
+import { ScrollProgress } from "@/components/portfolio/ScrollProgress";
 import { Hero } from "@/components/portfolio/Hero";
 import { About } from "@/components/portfolio/About";
 import { HowIThink } from "@/components/portfolio/HowIThink";
@@ -61,6 +62,7 @@ export default function Landing() {
       <AmbientBackground />
       <SmoothScroll />
       <CustomCursor />
+      <ScrollProgress />
       <Navigation ready={preloaderDone} />
 
       <main id="main">

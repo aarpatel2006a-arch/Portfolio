@@ -1,6 +1,8 @@
 import { ArrowUpRight, ExternalLink, Loader2 } from "lucide-react";
-import { Suspense, lazy, useEffect, useState, type CSSProperties } from "react";
+import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { credentials, type Credential } from "@/data/credentials";
+import { gsap } from "@/lib/gsap";
+import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 
 // pdf.js is heavy (~500 KB) — load it only when a certificate is actually
 // opened, so the landing page's first load stays fast.
@@ -278,6 +280,35 @@ function CertificatePreview({ file }: { file: string }) {
 
 export function Credentials() {
   const [selected, setSelected] = useState<Credential | null>(null);
+  const gridRef = useRef<HTMLUListElement>(null);
+  const prefersReduced = usePrefersReducedMotion();
+
+  // Subtle scroll-linked parallax: the credential grid shifts slightly
+  // upward as it enters the viewport, creating a cinematic depth effect
+  useLayoutEffect(() => {
+    if (prefersReduced) return;
+    const grid = gridRef.current;
+    if (!grid) return;
+
+    const tween = gsap.fromTo(
+      grid,
+      { y: 30 },
+      {
+        y: -10,
+        ease: "none",
+        scrollTrigger: {
+          trigger: grid,
+          start: "top bottom",
+          end: "bottom top",
+          scrub: 0.8,
+        },
+      },
+    );
+    return () => {
+      tween.scrollTrigger?.kill();
+      tween.kill();
+    };
+  }, [prefersReduced]);
 
   return (
     <Section
@@ -295,7 +326,7 @@ export function Credentials() {
       wide
     >
       {/* Editorial document gallery — snap-scroll on mobile, asymmetric grid on desktop */}
-      <ul className="flex snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain pb-4 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:pb-0 lg:grid-cols-4 lg:gap-7">
+      <ul ref={gridRef} className="flex snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain pb-4 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:pb-0 lg:grid-cols-4 lg:gap-7">
         {credentials.map((credential, i) => (
           <Reveal key={credential.id} delay={(i % 4) * 0.05}>
             <li className="h-full py-1 md:py-0">

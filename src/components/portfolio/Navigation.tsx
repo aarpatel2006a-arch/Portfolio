@@ -19,12 +19,28 @@ function scrollTo(href: string) {
   scrollToSection(href);
 }
 
+/** Continuous scroll-depth for glassmorphism intensity. */
+function useScrollDepth() {
+  const [depth, setDepth] = useState(0);
+  useEffect(() => {
+    const onScroll = () => {
+      const scrollH = document.documentElement.scrollHeight - window.innerHeight;
+      setDepth(scrollH > 0 ? Math.min(window.scrollY / scrollH, 1) : 0);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  return depth;
+}
+
 export function Navigation({ ready = true }: { ready?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("home");
   const [open, setOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const prefersReduced = usePrefersReducedMotion();
+  const depth = useScrollDepth();
 
   // entrance — slides into place just after the hero headline begins
   useLayoutEffect(() => {
@@ -105,11 +121,15 @@ export function Navigation({ ready = true }: { ready?: boolean }) {
       {/* Compact floating pill */}
       <div
         className={cn(
-          "relative z-40 mx-auto flex h-12 max-w-[1240px] items-center justify-between rounded-full border px-3 pl-4 transition-all duration-300",
+          "relative z-40 mx-auto flex h-12 max-w-[1240px] items-center justify-between rounded-full border px-3 pl-4 transition-[background,backdrop-filter,box-shadow,border-color] duration-500 ease-out",
           scrolled
-            ? "border-ink/10 bg-background/85 shadow-[0_12px_40px_-20px_rgba(36,54,77,0.25)] backdrop-blur-xl"
-            : "border-transparent bg-transparent",
+            ? "border-ink/10 shadow-[0_12px_40px_-20px_rgba(36,54,77,0.25)]"
+            : "border-transparent",
         )}
+        style={scrolled ? {
+          background: `rgba(247,244,238,${0.6 + depth * 0.3})`,
+          backdropFilter: `blur(${10 + depth * 8}px)`,
+        } : undefined}
       >
         {/* Brand */}
         <a

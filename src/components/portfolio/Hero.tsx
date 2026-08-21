@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowUpRight, FileDown, Linkedin, Mail, MapPin } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import { contact, heroSummary, rotatingTitles, site } from "@/data/personal";
-import { gsap } from "@/lib/gsap";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { scrollToSection } from "@/lib/scroll";
 import { Magnetic } from "./Magnetic";
@@ -145,43 +145,86 @@ export function Hero({ ready }: { ready: boolean }) {
     };
   }, [ready, prefersReduced]);
 
-  // layered parallax as the hero recedes — different scrub speeds per layer
+  // Cinematic grouped parallax — multiple layers at different scroll rates
+  // plus overall hero fade-out as the section scrolls away
   useLayoutEffect(() => {
     const root = rootRef.current;
-    if (!root) return;
-    if (prefersReduced) return;
+    if (!root || prefersReduced) return;
 
     const ctx = gsap.context(() => {
+      // Title drifts upward at a moderate rate
       gsap.to(titleRef.current, {
-        yPercent: -12,
+        yPercent: -14,
         ease: "none",
         scrollTrigger: {
           trigger: root,
           start: "top top",
           end: "bottom top",
-          scrub: 0.8,
+          scrub: 0.6,
         },
       });
+
+      // Portrait moves slower (deeper layer) + subtle scale
       gsap.to(portraitRef.current, {
-        yPercent: 7,
-        scale: 1.03,
+        yPercent: 8,
+        scale: 1.04,
         ease: "none",
         scrollTrigger: {
           trigger: root,
           start: "top top",
           end: "bottom top",
-          scrub: 1.4,
+          scrub: 1.2,
         },
       });
+
+      // Copy fades + shifts at a moderate rate
       gsap.to(copyRef.current, {
-        yPercent: 4,
-        opacity: 0.45,
+        yPercent: 5,
+        opacity: 0.35,
         ease: "none",
         scrollTrigger: {
           trigger: root,
           start: "top top",
           end: "bottom top",
-          scrub: 1,
+          scrub: 0.9,
+        },
+      });
+
+      // CTA fades out earliest (foreground layer)
+      gsap.to(ctaRef.current, {
+        opacity: 0,
+        y: -12,
+        ease: "none",
+        scrollTrigger: {
+          trigger: root,
+          start: "20% top",
+          end: "60% top",
+          scrub: 0.5,
+        },
+      });
+
+      // Scroll cue fades out quickly
+      gsap.to(cueRef.current, {
+        opacity: 0,
+        ease: "none",
+        scrollTrigger: {
+          trigger: root,
+          start: "top top",
+          end: "15% top",
+          scrub: 0.3,
+        },
+      });
+
+      // Eyebrow drifts
+      gsap.to(tagRef.current, {
+        yPercent: -30,
+        opacity: 0,
+        ease: "none",
+        scrollTrigger: {
+          trigger: root,
+          start: "10% top",
+          end: "50% top",
+          scrub: 0.7,
         },
       });
     }, root);
@@ -353,7 +396,7 @@ export function Hero({ ready }: { ready: boolean }) {
                 }}
                 className="group link-underline text-[13.5px] font-semibold text-foreground"
               >
-                Let's Connect
+                Let&apos;s Connect
               </a>
             </div>
           </div>

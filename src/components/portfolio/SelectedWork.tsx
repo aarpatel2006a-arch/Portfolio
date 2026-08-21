@@ -204,6 +204,8 @@ function WorkGallery({
   const prefersReduced = usePrefersReducedMotion();
   const pinRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const counterRef = useRef<HTMLSpanElement>(null);
+  const indicatorRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     if (prefersReduced) return;
@@ -225,6 +227,14 @@ function WorkGallery({
           scrub: 0.6,
           anticipatePin: 1,
           invalidateOnRefresh: true,
+          onUpdate(self) {
+            // Update the project counter as the user scrolls through the gallery
+            const progress = self.progress;
+            const total = rest.length;
+            const current = Math.min(Math.floor(progress * total) + 1, total);
+            if (counterRef.current) counterRef.current.textContent = String(current).padStart(2, "0");
+            if (indicatorRef.current) indicatorRef.current.style.transform = `scaleX(${progress})`;
+          },
         },
       });
       return () => {
@@ -238,15 +248,27 @@ function WorkGallery({
       window.clearTimeout(refresh);
       mm.revert();
     };
-  }, [prefersReduced]);
+  }, [prefersReduced, rest.length]);
 
   return (
     <>
-      {/* ── Desktop pinned horizontal gallery ── */}
-      <div
-        ref={pinRef}
-        className="relative hidden h-[100svh] items-center overflow-hidden lg:flex"
-      >
+      {/* ── Desktop pinned horizontal gallery ── */}        <div
+          ref={pinRef}
+          className="relative hidden h-[100svh] items-center overflow-hidden lg:flex"
+        >
+          {/* Project counter indicator */}
+          <div className="absolute top-8 right-8 z-10 flex items-center gap-3">
+            <span
+              ref={counterRef}
+              className="font-display text-3xl italic leading-none text-foreground/80"
+            >
+              01
+            </span>
+            <span className="text-[11px] font-medium text-ink-muted">
+              /{String(rest.length).padStart(2, "0")}
+            </span>
+          </div>
+          <div ref={indicatorRef} className="absolute bottom-0 left-0 h-px w-full origin-left bg-primary/25" aria-hidden="true" />
         <div
           ref={trackRef}
           className="flex h-[64vh] w-max items-stretch will-change-transform"

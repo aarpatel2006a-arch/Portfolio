@@ -1,3 +1,6 @@
+import { useLayoutEffect, useRef } from "react";
+import { gsap } from "@/lib/gsap";
+import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
 
@@ -25,6 +28,43 @@ const principles = [
 ] as const;
 
 export function HowIThink() {
+  const listRef = useRef<HTMLOListElement>(null);
+  const prefersReduced = usePrefersReducedMotion();
+
+  // Cinematic sequential reveal: each principle slides in from the left
+  // with a progressive horizontal line, building the narrative
+  useLayoutEffect(() => {
+    if (prefersReduced) return;
+    const list = listRef.current;
+    if (!list) return;
+
+    const items = Array.from(list.children) as HTMLElement[];
+    const tweens = items.map((item, i) => {
+      const title = item.querySelector("h3") as HTMLElement | null;
+      const desc = item.querySelector("p:not(.eyebrow):not(.text-2xl):not(.text-3xl):not(.text-sm)") as HTMLElement | null;
+      const tags = item.querySelector("ul") as HTMLElement | null;
+
+      return gsap.timeline({
+        scrollTrigger: {
+          trigger: item,
+          start: "top 85%",
+          once: true,
+        },
+      })
+        .fromTo(item, { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0)
+        .fromTo(title, { x: -30, opacity: 0 }, { x: 0, opacity: 1, duration: 0.7, ease: "power3.out" }, 0)
+        .fromTo(desc, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power2.out" }, 0.15)
+        .fromTo(tags, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power2.out" }, 0.25);
+    });
+
+    return () => {
+      for (const t of tweens) {
+        t.scrollTrigger?.kill();
+        t.kill();
+      }
+    };
+  }, [prefersReduced]);
+
   return (
     <Section
       id="think"
@@ -38,30 +78,28 @@ export function HowIThink() {
         </>
       }
     >
-      <ol className="border-t border-ink/10">
-        {principles.map((principle, i) => (
-          <Reveal key={principle.title} delay={i * 0.05}>
-            <li className="group border-b border-ink/10">
-              <div className="grid items-baseline gap-4 py-10 transition-colors duration-300 md:grid-cols-12 md:gap-8 md:py-12">
-                <h3 className="text-2xl font-bold tracking-tight text-foreground transition-transform duration-300 group-hover:translate-x-1 md:col-span-5 sm:text-3xl">
-                  {principle.title}
-                </h3>
-                <p className="text-[15px] leading-relaxed text-ink-muted md:col-span-4">
-                  {principle.description}
-                </p>
-                <ul className="flex flex-wrap gap-x-6 gap-y-2.5 md:col-span-3 md:justify-end">
-                  {principle.tags.map((tag) => (
-                    <li
-                      key={tag}
-                      className="link-underline cursor-default text-[12.5px] font-medium text-ink-soft transition-colors duration-300 group-hover:text-foreground"
-                    >
-                      {tag}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </li>
-          </Reveal>
+      <ol ref={listRef} className="border-t border-ink/10">
+        {principles.map((principle) => (
+          <li key={principle.title} className="group border-b border-ink/10">
+            <div className="grid items-baseline gap-4 py-10 transition-colors duration-300 md:grid-cols-12 md:gap-8 md:py-12">
+              <h3 className="text-2xl font-bold tracking-tight text-foreground transition-transform duration-300 group-hover:translate-x-1 md:col-span-5 sm:text-3xl">
+                {principle.title}
+              </h3>
+              <p className="text-[15px] leading-relaxed text-ink-muted md:col-span-4">
+                {principle.description}
+              </p>
+              <ul className="flex flex-wrap gap-x-6 gap-y-2.5 md:col-span-3 md:justify-end">
+                {principle.tags.map((tag) => (
+                  <li
+                    key={tag}
+                    className="link-underline cursor-default text-[12.5px] font-medium text-ink-soft transition-colors duration-300 group-hover:text-foreground"
+                  >
+                    {tag}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </li>
         ))}
       </ol>
     </Section>

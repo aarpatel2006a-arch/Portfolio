@@ -6,7 +6,10 @@ import {
   Phone,
   type LucideIcon,
 } from "lucide-react";
+import { useLayoutEffect, useRef } from "react";
 import { contact, interests } from "@/data/personal";
+import { gsap } from "@/lib/gsap";
+import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
 
@@ -46,6 +49,39 @@ const channels: Channel[] = [
 ];
 
 export function Contact() {
+  const channelsRef = useRef<HTMLUListElement>(null);
+  const prefersReduced = usePrefersReducedMotion();
+
+  // Cinematic contact channel reveal: each channel slides up
+  // with staggered timing as the section enters viewport
+  useLayoutEffect(() => {
+    if (prefersReduced) return;
+    const list = channelsRef.current;
+    if (!list) return;
+
+    const items = Array.from(list.children) as HTMLElement[];
+    const tween = gsap.fromTo(
+      items,
+      { opacity: 0, y: 18 },
+      {
+        opacity: 1,
+        y: 0,
+        duration: 0.6,
+        stagger: 0.08,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: list,
+          start: "top 85%",
+          once: true,
+        },
+      },
+    );
+    return () => {
+      tween.scrollTrigger?.kill();
+      tween.kill();
+    };
+  }, [prefersReduced]);
+
   return (
     <Section
       id="contact"
@@ -88,7 +124,7 @@ export function Contact() {
         {/* ── Right: direct contact channels ── */}
         <div className="md:col-span-7">
           <Reveal delay={0.08}>
-            <ul className="border-t border-ink/10">
+            <ul ref={channelsRef} className="border-t border-ink/10">
               {channels.map((channel) => {
                 const inner = (
                   <>
