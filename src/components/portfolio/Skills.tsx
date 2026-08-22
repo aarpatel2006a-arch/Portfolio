@@ -9,8 +9,8 @@ export function Skills() {
   const clustersRef = useRef<HTMLDivElement>(null);
   const prefersReduced = usePrefersReducedMotion();
 
-  // Staggered reveal: each cluster enters with its category label first,
-  // then skill tags stagger into place
+  // Enhanced staggered reveal: category enters with clip-path mask,
+  // then skill tags stagger in with a wave-like motion
   useLayoutEffect(() => {
     if (prefersReduced) return;
     const container = clustersRef.current;
@@ -28,9 +28,12 @@ export function Skills() {
           once: true,
         },
       })
-        .fromTo(cluster, { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0)
-        .fromTo(label, { x: -16, opacity: 0 }, { x: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 0.05)
-        .fromTo(tags, { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, stagger: 0.04, ease: "power2.out" }, 0.15);
+        // Cluster container reveals through clip-path
+        .fromTo(cluster, { opacity: 0, clipPath: "inset(4% 0% 4% 0%)" }, { opacity: 1, clipPath: "inset(0% 0% 0% 0%)", duration: 0.8, ease: "power4.out" }, 0)
+        // Category label slides in from left with blur-to-sharp
+        .fromTo(label, { x: -20, opacity: 0, filter: "blur(3px)" }, { x: 0, opacity: 1, filter: "blur(0px)", duration: 0.7, ease: "power3.out" }, 0.05)
+        // Tags stagger in with subtle vertical wave
+        .fromTo(tags, { y: 14, opacity: 0, scale: 0.95 }, { y: 0, opacity: 1, scale: 1, duration: 0.5, stagger: 0.04, ease: "power2.out" }, 0.15);
     });
 
     return () => {
@@ -74,7 +77,7 @@ export function Skills() {
               </p>
             </div>
 
-            {/* Skills — typographic vocabulary */}
+            {/* Skills — typographic vocabulary with hover micro-interactions */}
             <div className="md:col-span-8 md:border-l md:border-ink/10 md:pl-12">
               <ul className="flex flex-wrap gap-x-7 gap-y-3">
                 {cluster.skills.map((skill) => (
@@ -82,7 +85,7 @@ export function Skills() {
                     key={skill}
                     data-skill-tag
                     data-cursor
-                    className="link-underline cursor-default text-[14px] font-medium text-ink-soft transition-colors duration-300 hover:text-foreground"
+                    className="skill-tag link-underline cursor-default text-[14px] font-medium text-ink-soft transition-all duration-300 hover:text-foreground hover:scale-105"
                   >
                     {skill}
                   </li>

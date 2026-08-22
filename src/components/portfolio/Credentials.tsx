@@ -94,7 +94,9 @@ function DocumentCover({ credential }: { credential: Credential }) {
   );
 }
 
-/** Rotating document card in the editorial credential gallery. */
+/** Rotating document card in the editorial credential gallery.
+ * Cards have a subtle static rotation (stacked-paper feel) that flattens
+ * on hover, plus a clip-path reveal animation when they enter the viewport. */
 function CredentialCard({
   credential,
   index,
@@ -113,7 +115,7 @@ function CredentialCard({
       data-cursor
       onClick={onOpen}
       aria-haspopup="dialog"
-      className="group relative flex h-full w-[70vw] shrink-0 snap-start flex-col border border-ink/12 bg-card text-left shadow-[0_14px_40px_-26px_rgba(36,54,77,0.3)] transition-all duration-500 hover:-translate-y-1.5 hover:shadow-[0_30px_70px_-30px_rgba(36,54,77,0.4)] sm:w-[44vw] md:w-full [transform:rotate(var(--rot))] hover:[transform:rotate(0deg)]"
+      className="group relative flex h-full w-[70vw] shrink-0 snap-start flex-col border border-ink/12 bg-card text-left shadow-[0_14px_40px_-26px_rgba(36,54,77,0.3)] transition-all duration-500 hover:-translate-y-1.5 hover:shadow-[0_30px_70px_-30px_rgba(36,54,77,0.4)] sm:w-[44vw] md:w-full [transform:rotate(var(--rot))] hover:[transform:rotate(0deg)_scale(1.02)]"
       style={{ "--rot": `${rotation}deg` } as CSSProperties}
     >
       <DocumentCover credential={credential} />
@@ -325,10 +327,11 @@ export function Credentials() {
       intro="Programs, simulations and credentials from McKinsey.org, Goldman Sachs, Siemens Mobility, SAP, BCG, Mastercard, Tata, Deloitte and J.P. Morgan — each labelled exactly as earned, with certificates and badges attached."
       wide
     >
-      {/* Editorial document gallery — snap-scroll on mobile, asymmetric grid on desktop */}
-      <ul ref={gridRef} className="flex snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain pb-4 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:pb-0 lg:grid-cols-4 lg:gap-7">
+      {/* Editorial document gallery — snap-scroll on mobile, asymmetric grid on desktop.
+          Each card uses clip-path reveal for an editorial page-turn entrance. */}
+      <ul ref={gridRef} className="flex snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain pb-4 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:pb-0 lg:grid-cols-4 lg:gap-7 perspective-[1200px]">
         {credentials.map((credential, i) => (
-          <Reveal key={credential.id} delay={(i % 4) * 0.05}>
+          <Reveal key={credential.id} delay={(i % 4) * 0.06} clip>
             <li className="h-full py-1 md:py-0">
               <CredentialCard
                 credential={credential}

@@ -141,7 +141,7 @@ function FeaturedCaseStudy({
   onOpen: () => void;
 }) {
   return (
-    <Reveal>
+    <Reveal clip>
       <article className="border-y border-ink/10 py-12 md:py-14">
         <div className="flex items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-3">
@@ -276,6 +276,7 @@ function WorkGallery({
           {rest.map((project) => (
             <article
               key={project.id}
+              data-cursor-project
               className="flex h-full w-[min(74vw,740px)] shrink-0 flex-col justify-between border-l border-ink/10 pl-8 pr-6 sm:pl-12 sm:pr-10"
             >
               <div>
@@ -340,8 +341,9 @@ function WorkGallery({
       {/* ── Mobile / reduced-motion vertical stack ── */}
       <div className="lg:hidden">
         <ul className="border-t border-ink/10">
-          {rest.map((project) => (
-            <li key={project.id} className="border-b border-ink/10 py-8">
+          {rest.map((project, i) => (
+            <Reveal key={project.id} delay={i * 0.06} clip>
+              <li className="border-b border-ink/10 py-8">
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <span className="eyebrow">{project.kind}</span>
@@ -363,6 +365,7 @@ function WorkGallery({
                 {project.excerpt}
               </p>
             </li>
+            </Reveal>
           ))}
         </ul>
       </div>

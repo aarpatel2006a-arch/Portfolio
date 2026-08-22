@@ -9,6 +9,7 @@ function RoleRow({ role }: { role: Role }) {
   const listRef = useRef<HTMLUListElement>(null);
   const metaRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
+  const articleRef = useRef<HTMLElement>(null);
   const prefersReduced = usePrefersReducedMotion();
 
   useLayoutEffect(() => {
@@ -16,28 +17,50 @@ function RoleRow({ role }: { role: Role }) {
     const list = listRef.current;
     const meta = metaRef.current;
     const body = bodyRef.current;
-    if (!list && !meta && !body) return;
+    const article = articleRef.current;
+    if (!article) return;
 
     const tl = gsap.timeline({
       scrollTrigger: {
-        trigger: meta?.parentElement,
+        trigger: article,
         start: "top 82%",
         once: true,
       },
     });
 
+    // Article reveals through a clip-path mask — editorial page-turn feel
+    tl.fromTo(
+      article,
+      { clipPath: "inset(6% 0% 6% 0%)" },
+      { clipPath: "inset(0% 0% 0% 0%)", duration: 0.9, ease: "power4.out" },
+      0,
+    );
+
     if (meta) {
-      tl.fromTo(meta, { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.7, ease: "power3.out" }, 0);
+      // Meta enters from the left with horizontal displacement
+      tl.fromTo(
+        meta,
+        { opacity: 0, x: -28, filter: "blur(4px)" },
+        { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.8, ease: "power3.out" },
+        0.05,
+      );
     }
     if (body) {
-      tl.fromTo(body, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 0.1);
+      // Body enters from below with blur-to-sharp
+      tl.fromTo(
+        body,
+        { opacity: 0, y: 22, filter: "blur(3px)" },
+        { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.9, ease: "power3.out" },
+        0.12,
+      );
     }
     if (list) {
+      // Responsibilities stagger in with clip-path from left
       tl.fromTo(
         list.children,
-        { opacity: 0, x: -14 },
-        { opacity: 1, x: 0, duration: 0.55, stagger: 0.06, ease: "power2.out" },
-        0.25,
+        { opacity: 0, x: -14, clipPath: "inset(0% 100% 0% 0%)" },
+        { opacity: 1, x: 0, clipPath: "inset(0% 0% 0% 0%)", duration: 0.6, stagger: 0.06, ease: "power2.out" },
+        0.28,
       );
     }
 
@@ -48,50 +71,48 @@ function RoleRow({ role }: { role: Role }) {
   }, [prefersReduced]);
 
   return (
-    <Reveal>
-      <article className="group grid gap-6 py-10 md:grid-cols-12 md:gap-8 md:py-12">
-        {/* Meta */}
-        <div ref={metaRef} className="md:col-span-3">
-          <p className="eyebrow">{role.type}</p>
-          <p className="mt-3 text-lg font-bold tracking-tight text-foreground">
-            {role.company}
-          </p>
-          <p className="mt-1.5 text-[12.5px] text-ink-muted">{role.period}</p>
-          <p className="mt-0.5 text-[12.5px] text-ink-muted">{role.location}</p>
-        </div>
+    <article ref={articleRef} className="group grid gap-6 py-10 md:grid-cols-12 md:gap-8 md:py-12">
+      {/* Meta */}
+      <div ref={metaRef} className="md:col-span-3">
+        <p className="eyebrow">{role.type}</p>
+        <p className="mt-3 text-lg font-bold tracking-tight text-foreground">
+          {role.company}
+        </p>
+        <p className="mt-1.5 text-[12.5px] text-ink-muted">{role.period}</p>
+        <p className="mt-0.5 text-[12.5px] text-ink-muted">{role.location}</p>
+      </div>
 
-        {/* Body */}
-        <div ref={bodyRef} className="md:col-span-9">
-          <h3 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            {role.title}
-          </h3>
-          <p className="mt-4 max-w-3xl text-[15px] leading-relaxed text-ink-soft">
-            {role.summary}
-          </p>
+      {/* Body */}
+      <div ref={bodyRef} className="md:col-span-9">
+        <h3 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          {role.title}
+        </h3>
+        <p className="mt-4 max-w-3xl text-[15px] leading-relaxed text-ink-soft">
+          {role.summary}
+        </p>
 
-          <div className="mt-7">
-            <p className="eyebrow mb-4">What I did</p>
-            <ul
-              ref={listRef}
-              className="grid gap-x-10 gap-y-3 sm:grid-cols-2"
-            >
-              {role.responsibilities.map((responsibility) => (
-                <li
-                  key={responsibility}
-                  className="flex items-start gap-3 text-[13.5px] leading-relaxed text-ink-soft"
-                >
-                  <span
-                    className="mt-[0.55em] h-px w-4 shrink-0 bg-bronze/70"
-                    aria-hidden="true"
-                  />
-                  {responsibility}
-                </li>
-              ))}
-            </ul>
-          </div>
+        <div className="mt-7">
+          <p className="eyebrow mb-4">What I did</p>
+          <ul
+            ref={listRef}
+            className="grid gap-x-10 gap-y-3 sm:grid-cols-2"
+          >
+            {role.responsibilities.map((responsibility) => (
+              <li
+                key={responsibility}
+                className="flex items-start gap-3 text-[13.5px] leading-relaxed text-ink-soft"
+              >
+                <span
+                  className="mt-[0.55em] h-px w-4 shrink-0 bg-bronze/70"
+                  aria-hidden="true"
+                />
+                {responsibility}
+              </li>
+            ))}
+          </ul>
         </div>
-      </article>
-    </Reveal>
+      </div>
+    </article>
   );
 }
 
@@ -101,7 +122,7 @@ export function Experience() {
   const listRef = useRef<HTMLOListElement>(null);
   const prefersReduced = usePrefersReducedMotion();
 
-  // draw the rail as the journey scrolls into view
+  // Draw the rail as the journey scrolls into view
   useLayoutEffect(() => {
     if (prefersReduced) return;
     const line = lineRef.current;
@@ -128,7 +149,7 @@ export function Experience() {
     };
   }, [prefersReduced]);
 
-  // activate nodes as they enter the viewport
+  // Activate nodes as they enter the viewport with enhanced animation
   useLayoutEffect(() => {
     if (prefersReduced) return;
     const list = listRef.current;
@@ -139,30 +160,48 @@ export function Experience() {
     items.forEach((item) => {
       const node = item.querySelector("[data-node]") as HTMLElement | null;
       const label = item.querySelector("[data-journey-label]") as HTMLElement | null;
-      const tween = gsap.fromTo(
-        item,
-        { opacity: 0.45, x: 18 },
-        {
-          opacity: 1,
-          x: 0,
-          duration: 0.7,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: item,
-            start: "top 82%",
-            once: true,
-            onEnter: () => {
-              node?.classList.add("journey-node-active");
-              label?.classList.add("text-primary");
-            },
-            onLeaveBack: () => {
-              node?.classList.remove("journey-node-active");
-              label?.classList.remove("text-primary");
-            },
+      const content = item.querySelector("[data-journey-content]") as HTMLElement | null;
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: item,
+          start: "top 82%",
+          once: true,
+          onEnter: () => {
+            node?.classList.add("journey-node-active");
+            label?.classList.add("text-primary");
           },
         },
+      });
+
+      // Node scales in with a burst
+      if (node) {
+        tl.fromTo(
+          node,
+          { scale: 0, opacity: 0 },
+          { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(2)" },
+          0,
+        );
+      }
+
+      // Label and content reveal
+      tl.fromTo(
+        item,
+        { opacity: 0.45, x: 18 },
+        { opacity: 1, x: 0, duration: 0.7, ease: "power2.out" },
+        0.08,
       );
-      triggers.push(tween);
+
+      if (content) {
+        tl.fromTo(
+          content,
+          { opacity: 0, y: 12 },
+          { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" },
+          0.18,
+        );
+      }
+
+      triggers.push(tl as unknown as gsap.core.Tween);
     });
 
     return () => {
@@ -217,7 +256,7 @@ export function Experience() {
                   aria-hidden="true"
                   className="journey-node absolute -left-7 top-2 h-2 w-2 rounded-full border border-primary/40 bg-background transition-all duration-300 sm:-left-9 sm:h-2.5 sm:w-2.5"
                 />
-                <div className="grid gap-2 md:grid-cols-12 md:gap-6">
+                <div data-journey-content className="grid gap-2 md:grid-cols-12 md:gap-6">
                   <p
                     data-journey-label
                     className="font-display text-2xl italic leading-none text-ink-muted transition-colors duration-300 md:col-span-3"

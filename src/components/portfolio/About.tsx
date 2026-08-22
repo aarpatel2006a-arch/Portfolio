@@ -9,9 +9,40 @@ const pillars = ["Research", "Analysis", "Strategy", "Execution"] as const;
 
 export function About() {
   const pillarsRef = useRef<HTMLOListElement>(null);
+  const statementRef = useRef<HTMLDivElement>(null);
   const prefersReduced = usePrefersReducedMotion();
 
-  // Progressive pillar reveal: each pillar slides up as user scrolls
+  // Blur-to-sharp on the main statement — the paragraph reveals
+  // through a deblur transition as it enters the viewport
+  useLayoutEffect(() => {
+    if (prefersReduced) return;
+    const el = statementRef.current;
+    if (!el) return;
+
+    const tween = gsap.fromTo(
+      el,
+      { filter: "blur(6px)", opacity: 0, y: 24 },
+      {
+        filter: "blur(0px)",
+        opacity: 1,
+        y: 0,
+        duration: 1.2,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: el,
+          start: "top 86%",
+          once: true,
+        },
+      },
+    );
+
+    return () => {
+      tween.scrollTrigger?.kill();
+      tween.kill();
+    };
+  }, [prefersReduced]);
+
+  // Progressive pillar reveal: each pillar slides up with subtle rotation
   useLayoutEffect(() => {
     if (prefersReduced) return;
     const list = pillarsRef.current;
@@ -21,13 +52,14 @@ export function About() {
     const tweens = items.map((item, i) =>
       gsap.fromTo(
         item,
-        { opacity: 0, y: 22, scaleX: 0.92 },
+        { opacity: 0, y: 26, scaleX: 0.92, rotateX: -8 },
         {
           opacity: 1,
           y: 0,
           scaleX: 1,
-          duration: 0.8,
-          delay: i * 0.08,
+          rotateX: 0,
+          duration: 0.9,
+          delay: i * 0.1,
           ease: "power3.out",
           scrollTrigger: {
             trigger: item,
@@ -64,7 +96,10 @@ export function About() {
         {/* Narrative */}
         <div className="md:col-span-8 md:col-start-5">
           <Reveal>
-            <div className="space-y-6 text-[15.5px] leading-relaxed text-ink-soft md:text-[17px]">
+            <div
+              ref={statementRef}
+              className="space-y-6 text-[15.5px] leading-relaxed text-ink-soft md:text-[17px]"
+            >
               <p className="text-xl font-semibold leading-snug tracking-tight text-foreground md:text-2xl">
                 Aaryan Patel is a Business Administration professional
                 specializing in Banking and Finance — with hands-on experience
@@ -88,13 +123,20 @@ export function About() {
             </div>
           </Reveal>
 
-          {/* Thesis strip — progressive pillar reveal */}
+          {/* Thesis strip — progressive pillar reveal with 3D perspective */}
           <Reveal delay={0.12}>
             <div className="mt-14">
               <p className="eyebrow mb-8">The working thesis</p>
-              <ol ref={pillarsRef} className="grid gap-0 border-y border-ink/10 sm:grid-cols-4 sm:divide-x sm:divide-ink/10">
+              <ol
+                ref={pillarsRef}
+                className="grid gap-0 border-y border-ink/10 perspective-[800px] sm:grid-cols-4 sm:divide-x sm:divide-ink/10"
+              >
                 {pillars.map((p) => (
-                  <li key={p} className="py-6 sm:px-6 sm:first:pl-0">
+                  <li
+                    key={p}
+                    className="py-6 sm:px-6 sm:first:pl-0"
+                    style={{ transformOrigin: "center bottom" }}
+                  >
                     <p className="text-sm font-bold tracking-tight text-foreground">
                       {p}
                     </p>

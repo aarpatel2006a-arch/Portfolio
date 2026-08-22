@@ -77,16 +77,18 @@ function RotatingTitle() {
 export function Hero({ ready }: { ready: boolean }) {
   const prefersReduced = usePrefersReducedMotion();
   const rootRef = useRef<HTMLElement>(null);
-  const lineRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const wordRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const tagRef = useRef<HTMLDivElement>(null);
   const copyRef = useRef<HTMLDivElement>(null);
   const ctaRef = useRef<HTMLDivElement>(null);
   const portraitRef = useRef<HTMLDivElement>(null);
+  const portraitMaskRef = useRef<HTMLDivElement>(null);
   const cueRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const ranRef = useRef(false);
 
-  // entrance choreography (runs once the preloader curtain lifts)
+  // Entrance choreography — each word enters from a unique direction
+  // creating a choreographed, editorial reveal
   useLayoutEffect(() => {
     if (!ready || ranRef.current) return;
     ranRef.current = true;
@@ -95,58 +97,77 @@ export function Hero({ ready }: { ready: boolean }) {
 
     if (prefersReduced) return; // everything is visible by default
 
-    const tween = gsap.timeline({ defaults: { ease: "power4.out" } });
-    tween
-      .fromTo(
-        lineRefs.current,
-        { yPercent: 118, opacity: 0, scale: 0.985, filter: "blur(8px)" },
-        {
-          yPercent: 0,
-          opacity: 1,
-          scale: 1,
-          filter: "blur(0px)",
-          duration: 1.1,
-          stagger: 0.1,
-        },
-      )
-      .fromTo(
-        tagRef.current,
-        { opacity: 0, y: 14 },
-        { opacity: 1, y: 0, duration: 0.6 },
-        "-=0.6",
-      )
-      .fromTo(
-        copyRef.current,
-        { opacity: 0, y: 22 },
-        { opacity: 1, y: 0, duration: 0.7 },
-        "-=0.5",
-      )
-      .fromTo(
-        portraitRef.current,
-        { opacity: 0, y: 34, scale: 0.985 },
-        { opacity: 1, y: 0, scale: 1, duration: 0.9 },
-        "-=0.6",
-      )
-      .fromTo(
-        ctaRef.current,
-        { opacity: 0, y: 18 },
-        { opacity: 1, y: 0, duration: 0.6 },
-        "-=0.55",
-      )
-      .fromTo(
-        cueRef.current,
-        { opacity: 0 },
-        { opacity: 1, duration: 0.6 },
-        "-=0.3",
-      );
+    const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
+
+    // Word 0 "BUSINESS." — rises from below with slight left skew
+    tl.fromTo(
+      wordRefs.current[0],
+      { yPercent: 120, x: -20, opacity: 0, filter: "blur(10px)", skewY: -2 },
+      { yPercent: 0, x: 0, opacity: 1, filter: "blur(0px)", skewY: 0, duration: 1.2 },
+      0,
+    )
+    // Word 1 "FINANCE." — rises from below with slight right skew
+    .fromTo(
+      wordRefs.current[1],
+      { yPercent: 120, x: 20, opacity: 0, filter: "blur(10px)", skewY: 2 },
+      { yPercent: 0, x: 0, opacity: 1, filter: "blur(0px)", skewY: 0, duration: 1.2 },
+      0.08,
+    )
+    // Word 2 "strategy." — scales in from center with blur
+    .fromTo(
+      wordRefs.current[2],
+      { yPercent: 80, opacity: 0, filter: "blur(12px)", scale: 0.96 },
+      { yPercent: 0, opacity: 1, filter: "blur(0px)", scale: 1, duration: 1.3 },
+      0.16,
+    )
+    // Eyebrow slides in
+    .fromTo(
+      tagRef.current,
+      { opacity: 0, y: 14 },
+      { opacity: 1, y: 0, duration: 0.6 },
+      "-=0.7",
+    )
+    // Supporting copy — rises + deblurs
+    .fromTo(
+      copyRef.current,
+      { opacity: 0, y: 22, filter: "blur(4px)" },
+      { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.8 },
+      "-=0.5",
+    )
+    // Portrait — clip-path mask reveal from inside
+    .fromTo(
+      portraitMaskRef.current,
+      { clipPath: "inset(18% 18% 18% 18%)" },
+      { clipPath: "inset(0% 0% 0% 0%)", duration: 1.0, ease: "power3.out" },
+      "-=0.6",
+    )
+    .fromTo(
+      portraitRef.current,
+      { opacity: 0, scale: 0.97 },
+      { opacity: 1, scale: 1, duration: 0.9 },
+      "-=0.9",
+    )
+    // CTAs stagger in
+    .fromTo(
+      ctaRef.current,
+      { opacity: 0, y: 18 },
+      { opacity: 1, y: 0, duration: 0.6 },
+      "-=0.5",
+    )
+    // Scroll cue fades in
+    .fromTo(
+      cueRef.current,
+      { opacity: 0 },
+      { opacity: 1, duration: 0.6 },
+      "-=0.3",
+    );
 
     return () => {
-      tween.kill();
+      tl.kill();
     };
   }, [ready, prefersReduced]);
 
   // Cinematic grouped parallax — multiple layers at different scroll rates
-  // plus overall hero fade-out as the section scrolls away
   useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root || prefersReduced) return;
@@ -245,14 +266,14 @@ export function Hero({ ready }: { ready: boolean }) {
         </div>
 
         <div className="mt-8 grid gap-x-8 gap-y-12 lg:grid-cols-12 lg:items-start">
-          {/* ── Oversized headline ── */}
+          {/* ── Oversized headline — each word wrapped individually ── */}
           <h1
             ref={titleRef}
             className="relative z-10 order-1 text-[clamp(3.2rem,9.2vw,7.75rem)] font-bold leading-[0.92] tracking-[-0.05em] text-foreground lg:col-span-8 lg:row-span-2 lg:order-none"
           >
             <span className="block overflow-hidden pb-1">
               <span
-                ref={(el) => { lineRefs.current[0] = el; }}
+                ref={(el) => { wordRefs.current[0] = el; }}
                 className="block will-change-transform"
               >
                 BUSINESS.
@@ -260,7 +281,7 @@ export function Hero({ ready }: { ready: boolean }) {
             </span>
             <span className="block overflow-hidden pb-1">
               <span
-                ref={(el) => { lineRefs.current[1] = el; }}
+                ref={(el) => { wordRefs.current[1] = el; }}
                 className="block will-change-transform"
               >
                 FINANCE.
@@ -268,7 +289,7 @@ export function Hero({ ready }: { ready: boolean }) {
             </span>
             <span className="block overflow-hidden pb-2">
               <span
-                ref={(el) => { lineRefs.current[2] = el; }}
+                ref={(el) => { wordRefs.current[2] = el; }}
                 className="block will-change-transform"
               >
                 <span className="font-display font-normal italic text-cool">
@@ -293,13 +314,13 @@ export function Hero({ ready }: { ready: boolean }) {
             <p className="eyebrow mt-6">{site.tagline}</p>
           </div>
 
-          {/* ── Editorial portrait ── */}
+          {/* ── Editorial portrait with clip-path reveal ── */}
           <div
             ref={portraitRef}
             className="order-3 lg:order-none lg:col-span-4 lg:col-start-9 lg:-mt-28"
           >
             <figure className="relative">
-              <div className="aspect-[4/5] overflow-hidden rounded-sm border border-ink/15 shadow-[0_34px_90px_-34px_rgba(36,54,77,0.4)]">
+              <div ref={portraitMaskRef} className="aspect-[4/5] overflow-hidden rounded-sm border border-ink/15 shadow-[0_34px_90px_-34px_rgba(36,54,77,0.4)] will-change-[clip-path]">
                 <Portrait
                   alt={`Portrait of ${site.name}`}
                   className="h-full w-full object-cover"
