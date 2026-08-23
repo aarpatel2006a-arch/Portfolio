@@ -164,6 +164,13 @@ export function Hero({ ready }: { ready: boolean }) {
 
     return () => {
       tl.kill();
+      ranRef.current = false;
+      // If StrictMode killed the timeline mid-animation, elements would be
+      // stuck at opacity:0. Clear all GSAP inline styles so they fall back
+      // to their natural CSS state (visible) on the second mount.
+      [wordRefs.current, tagRef.current, copyRef.current, portraitRef.current, portraitMaskRef.current, ctaRef.current, cueRef.current].forEach((el) => {
+        if (el) gsap.set(el, { clearProps: "all" });
+      });
     };
   }, [ready, prefersReduced]);
 
