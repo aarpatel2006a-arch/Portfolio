@@ -99,21 +99,21 @@ export function Hero({ ready }: { ready: boolean }) {
 
     const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
 
-    // Word 0 "BUSINESS." — rises from below with slight left skew
+    // Word 0 "WE" — rises from below with slight left skew
     tl.fromTo(
       wordRefs.current[0],
       { yPercent: 120, x: -20, opacity: 0, filter: "blur(10px)", skewY: -2 },
       { yPercent: 0, x: 0, opacity: 1, filter: "blur(0px)", skewY: 0, duration: 1.2 },
       0,
     )
-    // Word 1 "FINANCE." — rises from below with slight right skew
+    // Word 1 "BUILD" — rises from below with slight right skew
     .fromTo(
       wordRefs.current[1],
       { yPercent: 120, x: 20, opacity: 0, filter: "blur(10px)", skewY: 2 },
       { yPercent: 0, x: 0, opacity: 1, filter: "blur(0px)", skewY: 0, duration: 1.2 },
       0.08,
     )
-    // Word 2 "strategy." — scales in from center with blur
+    // Word 2 "premium." — scales in from center with blur
     .fromTo(
       wordRefs.current[2],
       { yPercent: 80, opacity: 0, filter: "blur(12px)", scale: 0.96 },
@@ -276,7 +276,7 @@ export function Hero({ ready }: { ready: boolean }) {
                 ref={(el) => { wordRefs.current[0] = el; }}
                 className="block will-change-transform"
               >
-                BUSINESS.
+                WE
               </span>
             </span>
             <span className="block overflow-hidden pb-1">
@@ -284,7 +284,7 @@ export function Hero({ ready }: { ready: boolean }) {
                 ref={(el) => { wordRefs.current[1] = el; }}
                 className="block will-change-transform"
               >
-                FINANCE.
+                BUILD
               </span>
             </span>
             <span className="block overflow-hidden pb-2">
@@ -293,7 +293,7 @@ export function Hero({ ready }: { ready: boolean }) {
                 className="block will-change-transform"
               >
                 <span className="font-display font-normal italic text-cool">
-                  strategy.
+                  premium.
                 </span>
               </span>
             </span>
@@ -336,7 +336,7 @@ export function Hero({ ready }: { ready: boolean }) {
                       className="h-1.5 w-1.5 rounded-full bg-emerald-600 animate-pulse-soft"
                       aria-hidden="true"
                     />
-                    Available
+                    Available for hire
                   </span>
                 </div>
                 <p className="mt-0.5 text-sm font-semibold text-foreground">
@@ -394,30 +394,34 @@ export function Hero({ ready }: { ready: boolean }) {
                   }}
                   className="group inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-[13.5px] font-semibold text-primary-foreground transition-all duration-300 hover:bg-[#1c2c40]"
                 >
-                  Explore My Work
+                  View My Work
                   <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </a>
               </Magnetic>
               <Magnetic strength={0.18}>
                 <a
-                  href="/resume"
+                  href="#contact"
                   data-cursor
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollToSection("#contact");
+                  }}
                   className="group inline-flex items-center gap-2 rounded-full border border-ink/20 bg-transparent px-6 py-3 text-[13.5px] font-semibold text-foreground transition-all duration-300 hover:border-ink/40 hover:bg-card"
                 >
-                  <FileDown className="h-4 w-4 text-ink-muted transition-transform duration-300 group-hover:translate-y-0.5" />
-                  Download Resume
+                  Start a Project
+                  <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </a>
               </Magnetic>
               <a
-                href="#contact"
+                href="#services"
                 data-cursor
                 onClick={(e) => {
                   e.preventDefault();
-                  scrollToSection("#contact");
+                  scrollToSection("#services");
                 }}
                 className="group link-underline text-[13.5px] font-semibold text-foreground"
               >
-                Let&apos;s Connect
+                See Services
               </a>
             </div>
           </div>

@@ -31,7 +31,7 @@ export function ResumeSection() {
             <div className="md:sticky md:top-28">
               <p className="eyebrow">Aaryan Patel — Resume</p>
               <h3 className="mt-3 text-2xl font-bold tracking-tight text-foreground">
-                A single page of the full record.
+                My complete professional record.
               </h3>
               <p className="mt-4 max-w-sm text-[14px] leading-relaxed text-ink-soft">
                 A print-ready, ATS-friendly summary of education, experience,

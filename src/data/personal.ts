@@ -13,16 +13,16 @@ export const site = {
   firstName: "Aaryan",
   lastName: "Patel",
   monogram: "AP",
-  role: "Business Analyst",
-  positioning: "Banking & Finance • Strategy • Operations",
-  eyebrow: "BUSINESS • FINANCE • STRATEGY",
+  role: "Freelance Web Developer",
+  positioning: "Premium Digital Experiences • Web Development • UI/UX",
+  eyebrow: "DEVELOPMENT • DESIGN • EXPERIENCE",
   // Used for canonical URLs / sitemap / structured data. Replace with the
   // real production domain before launch (see README "Deployment").
   siteUrl: "https://aaryanpatel.vercel.app",
-  tagline: "DESIGNED FOR BETTER DECISIONS.",
-  title: "Aaryan Patel — Business Analyst | Finance | Strategy",
+  tagline: "DESIGNED FOR BETTER DIGITAL EXPERIENCES.",
+  title: "Aaryan Patel — Freelance Web Developer | Premium Digital Experiences",
   description:
-    "Aaryan Patel is a Business Administration professional specializing in Banking and Finance, with experience across business analysis, market research, research operations, reporting, and leadership.",
+    "Aaryan Patel is a freelance web developer creating premium digital experiences — specializing in website development, frontend engineering, UI/UX implementation, interactive portfolios, and modern responsive websites.",
 } as const;
 
 /**
@@ -47,11 +47,11 @@ export const contact = {
 
 /** Rotating hero titles (order matters — loops top to bottom). */
 export const rotatingTitles = [
-  "Business Analyst",
-  "Banking & Finance Graduate",
-  "Research Analyst",
-  "Operations Enthusiast",
-  "Strategy & Consulting Aspirant",
+  "Freelance Web Developer",
+  "UI/UX Implementation",
+  "Premium Digital Experiences",
+  "Frontend Developer",
+  "Interactive Websites",
 ] as const;
 
 /** Verified, defensible statistics only. */
@@ -75,12 +75,12 @@ export const verifiedStats = [
 
 /** Verified professional summary (condensed for the hero). */
 export const heroSummary =
-  "A Business Administration professional specializing in Banking and Finance — with hands-on experience in business analysis, market research, research operations, reporting, process coordination and event management.";
+  "A web developer who creates premium digital experiences — combining sharp frontend development with editorial design sensibility to build websites that convert, communicate, and captivate.";
 
 export const interests = [
-  "Business Analysis",
-  "Consulting",
-  "Operations",
-  "Financial Services",
-  "Research",
+  "Website Development",
+  "Frontend Development",
+  "UI/UX Implementation",
+  "Interactive Experiences",
+  "Portfolio Websites",
 ] as const;

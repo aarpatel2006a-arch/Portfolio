@@ -116,12 +116,12 @@ export function Contact() {
   return (
     <Section
       id="contact"
-      eyebrow="Contact"
+      eyebrow="Start a project"
       title={
         <>
-          Let&apos;s talk about better{" "}
+          Let&apos;s build something{" "}
           <span className="font-display font-normal italic text-cool">
-            decisions.
+            worth remembering.
           </span>
         </>
       }
@@ -131,10 +131,10 @@ export function Contact() {
         <div ref={headingAreaRef} className="md:col-span-5">
           <Reveal clip>
             <p className="max-w-md text-[15px] leading-relaxed text-ink-soft">
-              Open to opportunities across Business Analysis, Consulting,
-              Operations, Finance, Research and related professional roles.
-              Whether it&apos;s a role, a research question or a problem worth
-              structuring — the inbox is open.
+              Whether it&apos;s a portfolio that converts, a landing page that
+              captures attention, or an interactive experience that tells your
+              story — I build premium digital experiences that work. Let&apos;s
+              discuss your next project.
             </p>
           </Reveal>
 
@@ -149,6 +149,19 @@ export function Contact() {
                 </li>
               ))}
             </ul>
+          </Reveal>
+
+          <Reveal delay={0.16}>
+            <div className="mt-8">
+              <a
+                href={`mailto:${contact.email}`}
+                data-cursor
+                className="group inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3.5 text-[14px] font-semibold text-primary-foreground transition-all duration-300 hover:bg-[#1c2c40]"
+              >
+                Start a Project
+                <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </a>
+            </div>
           </Reveal>
         </div>
 

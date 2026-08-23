@@ -9,6 +9,7 @@ import { Navigation } from "@/components/portfolio/Navigation";
 import { ScrollProgress } from "@/components/portfolio/ScrollProgress";
 import { Hero } from "@/components/portfolio/Hero";
 import { About } from "@/components/portfolio/About";
+import { Services } from "@/components/portfolio/Services";
 import { HowIThink } from "@/components/portfolio/HowIThink";
 import { Marquee } from "@/components/portfolio/Marquee";
 import { Education } from "@/components/portfolio/Education";
@@ -22,13 +23,10 @@ import { Contact } from "@/components/portfolio/Contact";
 import { Footer } from "@/components/portfolio/Footer";
 
 /**
- * Aaryan Patel — premium consulting digital experience.
- * Seven-act narrative: Introduction → Perspective → Foundation →
- * Experience → Capability → Credentials → Connection.
+ * Aaryan Patel — premium freelance web developer digital experience.
+ * Narrative: Discovery → Services → Work → Capability → Trust → Connection
  */
 export default function Landing() {
-  // Run the intro preloader once per session — internal navigation and the
-  // back button skip straight to the page (hero entrance still plays).
   const [preloaderDone, setPreloaderDone] = useState(
     () =>
       typeof window !== "undefined" &&
@@ -69,28 +67,33 @@ export default function Landing() {
         {/* ACT 01 — Introduction */}
         <Hero ready={preloaderDone} />
 
-        {/* ACT 02 — Perspective */}
+        {/* ACT 02 — Who + How */}
         <About />
-        <HowIThink />
+        <Services />
 
         {/* editorial break — oversized marquee (motion layer only) */}
         <Marquee />
 
-        {/* ACT 03 — Foundation */}
+        {/* ACT 03 — Perspective */}
+        <HowIThink />
+
+        {/* ACT 04 — Foundation */}
         <Education />
 
-        {/* ACT 04 — Experience */}
+        {/* ACT 05 — Experience */}
         <Experience />
 
-        {/* ACT 05 — Capability */}
+        {/* ACT 06 — Capability */}
         <Skills />
+
+        {/* ACT 07 — Work */}
         <SelectedWork />
 
-        {/* ACT 06 — Credentials */}
+        {/* ACT 08 — Trust */}
         <Credentials />
         <Statistics />
 
-        {/* ACT 07 — Connection */}
+        {/* ACT 09 — Conversion */}
         <ResumeSection />
         <Contact />
       </main>

@@ -5,7 +5,7 @@ import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
 
-const pillars = ["Research", "Analysis", "Strategy", "Execution"] as const;
+const pillars = ["Design", "Develop", "Deploy", "Deliver"] as const;
 
 export function About() {
   const pillarsRef = useRef<HTMLOListElement>(null);
@@ -84,11 +84,11 @@ export function About() {
       eyebrow="About"
       title={
         <>
-          A business mind shaped by{" "}
+          A creative developer who builds{" "}
           <span className="font-display font-normal italic text-cool">
-            research
-          </span>
-          , finance and execution.
+            premium
+          </span>{" "}
+          digital experiences.
         </>
       }
     >
@@ -101,24 +101,23 @@ export function About() {
               className="space-y-6 text-[15.5px] leading-relaxed text-ink-soft md:text-[17px]"
             >
               <p className="text-xl font-semibold leading-snug tracking-tight text-foreground md:text-2xl">
-                Aaryan Patel is a Business Administration professional
-                specializing in Banking and Finance — with hands-on experience
-                across business analysis, market research, research operations,
-                reporting, process coordination and event management.
+                Aaryan Patel is a web developer who creates premium digital
+                experiences — combining sharp frontend development with editorial
+                design sensibility to build websites that convert, communicate,
+                and captivate.
               </p>
               <p>
-                His work has spanned three worlds that rarely touch: research
-                discipline at the Indian Council of Social Science Research,
-                analytical support in an investment advisory business, and
-                live-event leadership at SAGE University. Together they shaped
-                a simple conviction — that structure, evidence and clarity are
-                what turn effort into outcomes.
+                With a foundation in structured thinking, analytical rigor, and
+                strategic communication, Aaryan approaches every web project as
+                both an engineering challenge and a design opportunity. The result
+                is websites that don&apos;t just function — they communicate
+                capability, build trust, and drive business outcomes.
               </p>
               <p>
-                He is currently developing expertise in SAP S/4HANA Cloud,
-                SAP Business AI and data analytics, and is focused on roles in
-                business analysis, consulting, operations, financial services
-                and research.
+                From interactive portfolios to conversion-focused landing pages,
+                each project is built with modern frameworks (React, TypeScript,
+                Vite), cinematic motion design (GSAP, ScrollTrigger), and
+                obsessive attention to responsive performance across every device.
               </p>
             </div>
           </Reveal>
@@ -126,7 +125,7 @@ export function About() {
           {/* Thesis strip — progressive pillar reveal with 3D perspective */}
           <Reveal delay={0.12}>
             <div className="mt-14">
-              <p className="eyebrow mb-8">The working thesis</p>
+              <p className="eyebrow mb-8">The approach</p>
               <ol
                 ref={pillarsRef}
                 className="grid gap-0 border-y border-ink/10 perspective-[800px] sm:grid-cols-4 sm:divide-x sm:divide-ink/10"
@@ -149,7 +148,7 @@ export function About() {
           {/* Interests */}
           <Reveal delay={0.18}>
             <div className="mt-12">
-              <p className="eyebrow mb-5">Open to opportunities in</p>
+              <p className="eyebrow mb-5">Specializing in</p>
               <ul className="flex flex-wrap gap-x-7 gap-y-3">
                 {interests.map((interest) => (
                   <li
