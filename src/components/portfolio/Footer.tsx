@@ -78,9 +78,9 @@ export function Footer() {
               </span>
             </a>
             <p className="mt-6 max-w-sm text-[13.5px] leading-relaxed text-ink-muted">
-              Premium digital experiences — website development, frontend
-              engineering, UI/UX implementation, and interactive portfolios.
-              Every project ships with precision.
+              Business Administration professional specializing in Banking
+              and Finance — with experience across research, analysis,
+              operations, and leadership.
             </p>
           </div>
 
@@ -148,7 +148,7 @@ export function Footer() {
             © {new Date().getFullYear()} {site.name}. All rights reserved.
           </p>
           <p className="font-display text-[15px] italic text-ink-muted">
-            Design → Develop → Deploy → Deliver
+            Research → Analysis → Strategy → Execution
           </p>
           <div className="flex items-center gap-5">
             <a

@@ -1,84 +1,11 @@
 import { useLayoutEffect, useRef } from "react";
+import { skillClusters } from "@/data/skills";
 import { gsap } from "@/lib/gsap";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { Section } from "./Section";
 
-const skillClusters = [
-  {
-    id: "frontend",
-    label: "Frontend",
-    description:
-      "Modern frameworks and libraries for building responsive, performant web applications.",
-    skills: [
-      "React",
-      "TypeScript",
-      "Next.js",
-      "Vite",
-      "JavaScript",
-      "HTML5",
-      "CSS3",
-    ],
-  },
-  {
-    id: "styling",
-    label: "Styling & UI",
-    description:
-      "Design systems, utility frameworks and component libraries for pixel-perfect implementation.",
-    skills: [
-      "Tailwind CSS",
-      "shadcn/ui",
-      "Framer Motion",
-      "GSAP",
-      "Responsive Design",
-      "CSS Variables",
-    ],
-  },
-  {
-    id: "motion",
-    label: "Motion & Interaction",
-    description:
-      "Cinematic scroll-driven animation and interaction systems for premium digital experiences.",
-    skills: [
-      "GSAP ScrollTrigger",
-      "Lenis Smooth Scroll",
-      "Parallax Systems",
-      "Custom Cursors",
-      "Clip-Path Reveals",
-      "Micro-interactions",
-    ],
-  },
-  {
-    id: "tools",
-    label: "Tools & Workflow",
-    description:
-      "Development tools, version control and deployment infrastructure.",
-    skills: [
-      "Git & GitHub",
-      "VS Code",
-      "Figma",
-      "Vercel",
-      "npm / Bun",
-      "CI/CD",
-    ],
-  },
-  {
-    id: "design",
-    label: "Design & Strategy",
-    description:
-      "Editorial design thinking, conversion strategy and user experience methodology.",
-    skills: [
-      "UI/UX Design",
-      "Brand Strategy",
-      "Conversion Design",
-      "SEO",
-      "Accessibility (WCAG)",
-      "Performance Optimization",
-    ],
-  },
-] as const;
-
 /**
- * Premium Skills section — typographic technology ecosystem
+ * Premium Skills section — capability clusters for finance/business
  * with staggered clip-path reveals and magnetic hover interactions.
  */
 export function Skills() {
@@ -126,13 +53,13 @@ export function Skills() {
       eyebrow="Capability"
       title={
         <>
-          A technology{" "}
+          A professional{" "}
           <span className="font-display font-normal italic text-cool">
-            ecosystem.
+            toolkit.
           </span>
         </>
       }
-      intro="Frontend engineering, motion design, and the tools that power premium digital experiences — presented as capability clusters, not progress bars."
+      intro="Business analysis, financial literacy, enterprise systems, and the professional skills that power effective decision-making — presented as capability clusters."
     >
       <div ref={clustersRef} className="border-t border-ink/10">
         {skillClusters.map((cluster) => (

@@ -7,7 +7,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useLayoutEffect, useRef } from "react";
-import { contact, interests } from "@/data/personal";
+import { contact } from "@/data/personal";
 import { gsap } from "@/lib/gsap";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { Reveal } from "./Reveal";
@@ -116,12 +116,12 @@ export function Contact() {
   return (
     <Section
       id="contact"
-      eyebrow="Start a project"
+      eyebrow="Contact"
       title={
         <>
-          Let&apos;s build something{" "}
+          Let&apos;s talk about{" "}
           <span className="font-display font-normal italic text-cool">
-            worth remembering.
+            better decisions.
           </span>
         </>
       }
@@ -131,24 +131,11 @@ export function Contact() {
         <div ref={headingAreaRef} className="md:col-span-5">
           <Reveal clip>
             <p className="max-w-md text-[15px] leading-relaxed text-ink-soft">
-              Whether it&apos;s a portfolio that converts, a landing page that
-              captures attention, or an interactive experience that tells your
-              story — I build premium digital experiences that work. Let&apos;s
-              discuss your next project.
+              Open to opportunities across Business Analysis, Consulting,
+              Operations, Finance, Research, and related roles. Let&apos;s
+              discuss how structured thinking and analytical rigor can
+              contribute to your team.
             </p>
-          </Reveal>
-
-          <Reveal delay={0.1}>
-            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-3">
-              {interests.map((interest) => (
-                <li
-                  key={interest}
-                  className="link-underline cursor-default text-[12.5px] font-medium text-ink-soft"
-                >
-                  {interest}
-                </li>
-              ))}
-            </ul>
           </Reveal>
 
           <Reveal delay={0.16}>
@@ -158,7 +145,7 @@ export function Contact() {
                 data-cursor
                 className="group inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3.5 text-[14px] font-semibold text-primary-foreground transition-all duration-300 hover:bg-[#1c2c40]"
               >
-                Start a Project
+                Let's Connect
                 <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </a>
             </div>

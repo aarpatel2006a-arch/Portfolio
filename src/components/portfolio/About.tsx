@@ -5,7 +5,7 @@ import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
 
-const pillars = ["Design", "Develop", "Deploy", "Deliver"] as const;
+const pillars = ["Research", "Analysis", "Strategy", "Execution"] as const;
 
 export function About() {
   const pillarsRef = useRef<HTMLOListElement>(null);
@@ -84,11 +84,11 @@ export function About() {
       eyebrow="About"
       title={
         <>
-          A creative developer who builds{" "}
+          A business mind shaped by finance,{" "}
           <span className="font-display font-normal italic text-cool">
-            premium
+            research
           </span>{" "}
-          digital experiences.
+          and execution.
         </>
       }
     >
@@ -101,23 +101,26 @@ export function About() {
               className="space-y-6 text-[15.5px] leading-relaxed text-ink-soft md:text-[17px]"
             >
               <p className="text-xl font-semibold leading-snug tracking-tight text-foreground md:text-2xl">
-                Aaryan Patel is a web developer who creates premium digital
-                experiences — combining sharp frontend development with editorial
-                design sensibility to build websites that convert, communicate,
-                and captivate.
+                Aaryan Patel is a Business Administration professional
+                specializing in Banking and Finance — combining analytical
+                rigor with practical exposure to research, operations, and
+                strategic thinking.
               </p>
               <p>
-                With a foundation in structured thinking, analytical rigor, and
-                strategic communication, Aaryan approaches every web project as
-                both an engineering challenge and a design opportunity. The result
-                is websites that don&apos;t just function — they communicate
-                capability, build trust, and drive business outcomes.
+                With a foundation in financial management, banking operations,
+                and business analytics, Aaryan approaches professional challenges
+                with structured thinking and data-driven decision-making. From
+                conducting systematic research at the Indian Council of Social
+                Science Research to analyzing market trends at Investvia, every
+                experience reinforces a commitment to turning information into
+                actionable insight.
               </p>
               <p>
-                From interactive portfolios to conversion-focused landing pages,
-                each project is built with modern frameworks (React, TypeScript,
-                Vite), cinematic motion design (GSAP, ScrollTrigger), and
-                obsessive attention to responsive performance across every device.
+                The approach is simple: understand the problem before proposing
+                a solution, analyze with discipline, and execute with precision.
+                Whether it&apos;s market research, financial analysis, competitive
+                intelligence, or operational coordination — the goal is always
+                the same: better decisions.
               </p>
             </div>
           </Reveal>

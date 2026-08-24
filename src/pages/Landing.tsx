@@ -9,7 +9,6 @@ import { Navigation } from "@/components/portfolio/Navigation";
 import { ScrollProgress } from "@/components/portfolio/ScrollProgress";
 import { Hero } from "@/components/portfolio/Hero";
 import { About } from "@/components/portfolio/About";
-import { Services } from "@/components/portfolio/Services";
 import { HowIThink } from "@/components/portfolio/HowIThink";
 import { Marquee } from "@/components/portfolio/Marquee";
 import { Education } from "@/components/portfolio/Education";
@@ -23,8 +22,8 @@ import { Contact } from "@/components/portfolio/Contact";
 import { Footer } from "@/components/portfolio/Footer";
 
 /**
- * Aaryan Patel — premium freelance web developer digital experience.
- * Narrative: Discovery → Services → Work → Capability → Trust → Connection
+ * Aaryan Patel — premium finance & business professional digital experience.
+ * Narrative: Introduction → Journey → Experience → Capability → Trust → Connection
  */
 export default function Landing() {
   const [preloaderDone, setPreloaderDone] = useState(
@@ -67,17 +66,16 @@ export default function Landing() {
         {/* ACT 01 — Introduction */}
         <Hero ready={preloaderDone} />
 
-        {/* ACT 02 — Who + How */}
+        {/* ACT 02 — Professional Narrative */}
         <About />
-        <Services />
 
         {/* editorial break — oversized marquee (motion layer only) */}
         <Marquee />
 
-        {/* ACT 03 — Perspective */}
+        {/* ACT 03 — Analytical Thinking */}
         <HowIThink />
 
-        {/* ACT 04 — Foundation */}
+        {/* ACT 04 — Academic Foundation */}
         <Education />
 
         {/* ACT 05 — Experience */}
@@ -86,15 +84,17 @@ export default function Landing() {
         {/* ACT 06 — Capability */}
         <Skills />
 
-        {/* ACT 07 — Work */}
+        {/* ACT 07 — Selected Work */}
         <SelectedWork />
 
         {/* ACT 08 — Trust */}
         <Credentials />
         <Statistics />
 
-        {/* ACT 09 — Conversion */}
+        {/* ACT 09 — Resume */}
         <ResumeSection />
+
+        {/* ACT 10 — Connection */}
         <Contact />
       </main>
 
