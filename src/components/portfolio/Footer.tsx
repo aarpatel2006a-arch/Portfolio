@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
-import { ArrowUp, Linkedin, Lock, Mail } from "lucide-react";
+import { ArrowUp, Linkedin, Mail } from "lucide-react";
 import { contact, site } from "@/data/personal";
 import { footerNav } from "@/data/navigation";
 import { gsap } from "@/lib/gsap";
@@ -151,14 +151,6 @@ export function Footer() {
             Research → Analysis → Strategy → Execution
           </p>
           <div className="flex items-center gap-5">
-            <a
-              href="/dashboard"
-              data-cursor
-              className="inline-flex items-center gap-1.5 text-[12px] font-medium text-ink-muted transition-colors hover:text-foreground"
-            >
-              <Lock className="h-3 w-3" aria-hidden="true" />
-              Inbox
-            </a>
             <button
               type="button"
               data-cursor
