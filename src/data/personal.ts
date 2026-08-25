@@ -45,6 +45,9 @@ export const contact = {
   linkedinUrl: "https://www.linkedin.com/in/aaryan-patel-709317332/",
 } as const;
 
+/** Owner-only email whitelist for the private inbox. */
+export const inboxOwnerEmails = [contact.email] as const;
+
 /** Rotating hero titles (order matters — loops top to bottom). */
 export const rotatingTitles = [
   "Business Analyst",

@@ -2,6 +2,10 @@ import { v } from "convex/values";
 import { api } from "./_generated/api";
 import { httpAction, mutation, query } from "./_generated/server";
 import { validateContactInput } from "../lib/validation";
+import { getAuthUserId } from "@convex-dev/auth/server";
+
+/** Only these emails may access the inbox. */
+const OWNER_EMAILS = ["aarpatel2006a@gmail.com"];
 
 /**
  * ─── Contact backend ─────────────────────────────────────────────────────────
@@ -269,6 +273,14 @@ export const handleContact = httpAction(async (ctx, request) => {
 export const listMessages = query({
   args: {},
   handler: async (ctx) => {
+    // Server-side owner guard — only the site owner may list messages.
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Not authenticated.");
+    const user = await ctx.db.get(userId);
+    if (!user?.email || !OWNER_EMAILS.includes(user.email)) {
+      throw new Error("Unauthorized.");
+    }
+
     return await ctx.db
       .query("contacts")
       .order("desc")
@@ -286,6 +298,14 @@ export const setMessageStatus = mutation({
     ),
   },
   handler: async (ctx, { id, status }) => {
+    // Server-side owner guard.
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Not authenticated.");
+    const user = await ctx.db.get(userId);
+    if (!user?.email || !OWNER_EMAILS.includes(user.email)) {
+      throw new Error("Unauthorized.");
+    }
+
     await ctx.db.patch(id, { status, updatedAt: Date.now() });
   },
 });

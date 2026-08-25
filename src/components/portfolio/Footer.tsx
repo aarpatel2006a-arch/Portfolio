@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
-import { ArrowUp, Linkedin, Mail } from "lucide-react";
+import { ArrowUp, Linkedin, Lock, Mail } from "lucide-react";
 import { contact, site } from "@/data/personal";
 import { footerNav } from "@/data/navigation";
 import { gsap } from "@/lib/gsap";
@@ -147,9 +147,14 @@ export function Footer() {
           <p className="text-[12px] text-ink-muted">
             © {new Date().getFullYear()} {site.name}. All rights reserved.
           </p>
-          <p className="font-display text-[15px] italic text-ink-muted">
-            Research → Analysis → Strategy → Execution
-          </p>
+          <a
+            href="/dashboard"
+            data-cursor
+            className="group inline-flex items-center gap-1.5 text-[12px] font-medium text-ink-muted/50 transition-colors hover:text-ink-muted"
+          >
+            <Lock className="h-3 w-3" aria-hidden="true" />
+            Inbox
+          </a>
           <div className="flex items-center gap-5">
             <button
               type="button"

@@ -17,7 +17,7 @@ import {
 import { useAuth } from "@/hooks/use-auth";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import { Portrait } from "@/components/portfolio/Portrait";
-import { ArrowLeft, ArrowRight, Loader2, Mail, UserX } from "lucide-react";
+import { ArrowLeft, ArrowRight, Loader2, Mail } from "lucide-react";
 import { Suspense, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 
@@ -93,21 +93,7 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
     }
   };
 
-  const handleGuestLogin = async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      await signIn("anonymous");
-      navigate(redirect);
-    } catch (error) {
-      setError(
-        `Failed to sign in as guest: ${
-          error instanceof Error ? error.message : "Unknown error"
-        }`,
-      );
-      setIsLoading(false);
-    }
-  };
+
 
   return (
     <main className="relative flex min-h-screen flex-col overflow-x-clip">
@@ -191,27 +177,7 @@ function Auth({ redirectAfterAuth }: AuthProps = {}) {
                     </p>
                   )}
 
-                  <div className="mt-5">
-                    <div className="relative">
-                      <div className="absolute inset-0 flex items-center">
-                        <span className="w-full border-t border-ink/10" />
-                      </div>
-                      <div className="relative flex justify-center text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
-                        <span className="bg-card/80 px-3">Or</span>
-                      </div>
-                    </div>
 
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="mt-5 h-11 w-full rounded-md border-ink/15 bg-card/80 font-medium text-ink-soft transition-all duration-300 hover:bg-card hover:text-foreground"
-                      onClick={handleGuestLogin}
-                      disabled={isLoading}
-                    >
-                      <UserX className="mr-2 h-4 w-4" />
-                      Continue as Guest
-                    </Button>
-                  </div>
                 </CardContent>
               </form>
             </>

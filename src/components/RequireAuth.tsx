@@ -3,8 +3,14 @@ import { Loader2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { Navigate, useLocation } from "react-router";
 
-export function RequireAuth({ children }: { children: ReactNode }) {
-  const { isLoading, isAuthenticated } = useAuth();
+interface RequireAuthProps {
+  children: ReactNode;
+  /** When provided, only users whose email is in this list may proceed. */
+  allowedEmails?: readonly string[];
+}
+
+export function RequireAuth({ children, allowedEmails }: RequireAuthProps) {
+  const { isLoading, isAuthenticated, user } = useAuth();
   const location = useLocation();
 
   if (isLoading) {
@@ -23,6 +29,11 @@ export function RequireAuth({ children }: { children: ReactNode }) {
         replace
       />
     );
+  }
+
+  // Owner-only gate: reject users whose email is not in the whitelist.
+  if (allowedEmails && user?.email && !allowedEmails.includes(user.email)) {
+    return <Navigate to="/" replace />;
   }
 
   return children;
