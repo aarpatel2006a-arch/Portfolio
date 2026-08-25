@@ -9,40 +9,9 @@ const pillars = ["Research", "Analysis", "Strategy", "Execution"] as const;
 
 export function About() {
   const pillarsRef = useRef<HTMLOListElement>(null);
-  const statementRef = useRef<HTMLDivElement>(null);
   const prefersReduced = usePrefersReducedMotion();
 
-  // Blur-to-sharp on the main statement — the paragraph reveals
-  // through a deblur transition as it enters the viewport
-  useLayoutEffect(() => {
-    if (prefersReduced) return;
-    const el = statementRef.current;
-    if (!el) return;
-
-    const tween = gsap.fromTo(
-      el,
-      { filter: "blur(6px)", opacity: 0, y: 24 },
-      {
-        filter: "blur(0px)",
-        opacity: 1,
-        y: 0,
-        duration: 1.2,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: el,
-          start: "top 86%",
-          once: true,
-        },
-      },
-    );
-
-    return () => {
-      tween.scrollTrigger?.kill();
-      tween.kill();
-    };
-  }, [prefersReduced]);
-
-  // Progressive pillar reveal: each pillar slides up with subtle rotation
+  // Progressive pillar reveal: each pillar slides up
   useLayoutEffect(() => {
     if (prefersReduced) return;
     const list = pillarsRef.current;
@@ -52,13 +21,11 @@ export function About() {
     const tweens = items.map((item, i) =>
       gsap.fromTo(
         item,
-        { opacity: 0, y: 26, scaleX: 0.92, rotateX: -8 },
+        { opacity: 0, y: 20 },
         {
           opacity: 1,
           y: 0,
-          scaleX: 1,
-          rotateX: 0,
-          duration: 0.9,
+          duration: 0.8,
           delay: i * 0.1,
           ease: "power3.out",
           scrollTrigger: {
@@ -95,9 +62,7 @@ export function About() {
       <div className="grid gap-12 md:grid-cols-12 md:gap-8">
         {/* Narrative */}
         <div className="md:col-span-8 md:col-start-5">
-          <Reveal>
-            <div
-              ref={statementRef}
+          <Reveal>              <div
               className="space-y-6 text-[15.5px] leading-relaxed text-ink-soft md:text-[17px]"
             >
               <p className="text-xl font-semibold leading-snug tracking-tight text-foreground md:text-2xl">
@@ -131,7 +96,7 @@ export function About() {
               <p className="eyebrow mb-8">The approach</p>
               <ol
                 ref={pillarsRef}
-                className="grid gap-0 border-y border-ink/10 perspective-[800px] sm:grid-cols-4 sm:divide-x sm:divide-ink/10"
+                className="grid gap-0 border-y border-ink/10 sm:grid-cols-4 sm:divide-x sm:divide-ink/10"
               >
                 {pillars.map((p) => (
                   <li

@@ -50,40 +50,9 @@ const channels: Channel[] = [
 
 export function Contact() {
   const channelsRef = useRef<HTMLUListElement>(null);
-  const headingAreaRef = useRef<HTMLDivElement>(null);
   const prefersReduced = usePrefersReducedMotion();
 
-  // Cinematic heading area reveal — clip-path mask expands to show the invitation
-  useLayoutEffect(() => {
-    if (prefersReduced) return;
-    const area = headingAreaRef.current;
-    if (!area) return;
-
-    const tween = gsap.fromTo(
-      area,
-      { clipPath: "inset(0% 0% 30% 0%)", opacity: 0, y: 20 },
-      {
-        clipPath: "inset(0% 0% 0% 0%)",
-        opacity: 1,
-        y: 0,
-        duration: 1.1,
-        ease: "power4.out",
-        scrollTrigger: {
-          trigger: area,
-          start: "top 85%",
-          once: true,
-        },
-      },
-    );
-
-    return () => {
-      tween.scrollTrigger?.kill();
-      tween.kill();
-    };
-  }, [prefersReduced]);
-
-  // Cinematic contact channel reveal: each channel slides up
-  // with staggered timing and blur-to-sharp
+  // Contact channel reveal: each channel slides up with stagger
   useLayoutEffect(() => {
     if (prefersReduced) return;
     const list = channelsRef.current;
@@ -92,13 +61,12 @@ export function Contact() {
     const items = Array.from(list.children) as HTMLElement[];
     const tween = gsap.fromTo(
       items,
-      { opacity: 0, y: 22, filter: "blur(3px)" },
+      { opacity: 0, y: 20 },
       {
         opacity: 1,
         y: 0,
-        filter: "blur(0px)",
         duration: 0.7,
-        stagger: 0.1,
+        stagger: 0.08,
         ease: "power3.out",
         scrollTrigger: {
           trigger: list,
@@ -128,7 +96,7 @@ export function Contact() {
     >
       <div className="grid gap-12 md:grid-cols-12 md:gap-8">
         {/* ── Left: invitation ── */}
-        <div ref={headingAreaRef} className="md:col-span-5">
+        <div className="md:col-span-5">
           <Reveal clip>
             <p className="max-w-md text-[15px] leading-relaxed text-ink-soft">
               Open to opportunities across Business Analysis, Consulting,

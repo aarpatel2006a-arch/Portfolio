@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { site } from "@/data/personal";
 import { usePageMeta } from "@/hooks/use-page-meta";
-import { SceneCanvas } from "@/components/three/SceneCanvas";
 import { AmbientBackground } from "@/components/portfolio/AmbientBackground";
 import { SmoothScroll } from "@/components/portfolio/SmoothScroll";
 import { CustomCursor } from "@/components/portfolio/CustomCursor";
@@ -57,10 +56,7 @@ export default function Landing() {
         />
       )}
 
-      {/* 3D scene layer — behind all HTML content */}
-      <SceneCanvas />
-
-      <AmbientBackground />
+<AmbientBackground />
       <SmoothScroll />
       <CustomCursor />
       <ScrollProgress />

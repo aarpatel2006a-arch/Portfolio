@@ -97,64 +97,44 @@ export function Hero({ ready }: { ready: boolean }) {
 
     if (prefersReduced) return; // everything is visible by default
 
-    const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
+    const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
 
-    // Word 0 "BUSINESS." — rises from below with slight left skew
+    // Words rise up in a staggered reveal
     tl.fromTo(
-      wordRefs.current[0],
-      { yPercent: 120, x: -20, opacity: 0, filter: "blur(10px)", skewY: -2 },
-      { yPercent: 0, x: 0, opacity: 1, filter: "blur(0px)", skewY: 0, duration: 1.2 },
+      wordRefs.current,
+      { yPercent: 100, opacity: 0 },
+      { yPercent: 0, opacity: 1, duration: 1, stagger: 0.1 },
       0,
-    )
-    // Word 1 "FINANCE." — rises from below with slight right skew
-    .fromTo(
-      wordRefs.current[1],
-      { yPercent: 120, x: 20, opacity: 0, filter: "blur(10px)", skewY: 2 },
-      { yPercent: 0, x: 0, opacity: 1, filter: "blur(0px)", skewY: 0, duration: 1.2 },
-      0.08,
-    )
-    // Word 2 "strategy." — scales in from center with blur
-    .fromTo(
-      wordRefs.current[2],
-      { yPercent: 80, opacity: 0, filter: "blur(12px)", scale: 0.96 },
-      { yPercent: 0, opacity: 1, filter: "blur(0px)", scale: 1, duration: 1.3 },
-      0.16,
     )
     // Eyebrow slides in
     .fromTo(
       tagRef.current,
       { opacity: 0, y: 14 },
       { opacity: 1, y: 0, duration: 0.6 },
-      "-=0.7",
-    )
-    // Supporting copy — rises + deblurs
-    .fromTo(
-      copyRef.current,
-      { opacity: 0, y: 22, filter: "blur(4px)" },
-      { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.8 },
-      "-=0.5",
-    )
-    // Portrait — clip-path mask reveal from inside
-    .fromTo(
-      portraitMaskRef.current,
-      { clipPath: "inset(18% 18% 18% 18%)" },
-      { clipPath: "inset(0% 0% 0% 0%)", duration: 1.0, ease: "power3.out" },
       "-=0.6",
     )
+    // Supporting copy
+    .fromTo(
+      copyRef.current,
+      { opacity: 0, y: 20 },
+      { opacity: 1, y: 0, duration: 0.7 },
+      "-=0.4",
+    )
+    // Portrait fades in with scale
     .fromTo(
       portraitRef.current,
       { opacity: 0, scale: 0.97 },
       { opacity: 1, scale: 1, duration: 0.9 },
-      "-=0.9",
-    )
-    // CTAs stagger in
-    .fromTo(
-      ctaRef.current,
-      { opacity: 0, y: 18 },
-      { opacity: 1, y: 0, duration: 0.6 },
       "-=0.5",
     )
-    // Scroll cue fades in
+    // CTAs fade in
+    .fromTo(
+      ctaRef.current,
+      { opacity: 0, y: 16 },
+      { opacity: 1, y: 0, duration: 0.6 },
+      "-=0.4",
+    )
+    // Scroll cue
     .fromTo(
       cueRef.current,
       { opacity: 0 },

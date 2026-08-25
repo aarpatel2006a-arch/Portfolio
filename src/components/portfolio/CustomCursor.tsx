@@ -1,17 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
-type CursorState = "default" | "link" | "image" | "project" | "text" | "editable";
-
 /**
- * Premium custom cursor: a precise dot with a trailing ring and contextual label.
- * States:
- *   default  — small dot + ring
- *   link     — ring expands, slight fill
- *   image    — ring + "VIEW" label
- *   project  — ring + "EXPLORE" label
- *   text     — ring + "READ" label (headings, large text)
- *   editable — compact ring for input fields
+ * Premium custom cursor: a precise dot with a trailing ring.
+ * States: default, link, image, project, text, editable.
  * Never shown on touch devices or under reduced motion.
  */
 export function CustomCursor() {
@@ -23,7 +15,6 @@ export function CustomCursor() {
   );
   const dotRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
-  const labelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!enabled) return;
@@ -35,7 +26,7 @@ export function CustomCursor() {
     let ringY = -100;
     let frame = 0;
     let pressing = false;
-    let currentState: CursorState = "default";
+    let currentState = "default";
 
     const move = (e: PointerEvent) => {
       mouseX = e.clientX;
@@ -54,9 +45,6 @@ export function CustomCursor() {
       ringY += (mouseY - ringY) * catchUp;
       if (ringRef.current) {
         ringRef.current.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
-      }
-      if (labelRef.current) {
-        labelRef.current.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
       }
       const settled = Math.hypot(mouseX - ringX, mouseY - ringY) < 0.5;
       frame = settled ? 0 : requestAnimationFrame(loop);
@@ -84,7 +72,7 @@ export function CustomCursor() {
       target instanceof Element &&
       target.closest("h1, h2, h3, h4, h5, h6, [data-cursor-text]") !== null;
 
-    const resolveState = (target: EventTarget | null): CursorState => {
+    const resolveState = (target: EventTarget | null): string => {
       if (isEditable(target)) return "editable";
       if (isProject(target)) return "project";
       if (isImage(target)) return "image";
@@ -99,16 +87,6 @@ export function CustomCursor() {
       currentState = next;
       if (ringRef.current) {
         ringRef.current.dataset.state = next;
-      }
-      if (labelRef.current) {
-        labelRef.current.dataset.state = next;
-        // Update label text
-        const labels: Record<string, string> = {
-          image: "VIEW",
-          project: "EXPLORE",
-          text: "READ",
-        };
-        labelRef.current.textContent = labels[next] ?? "";
       }
     };
 
@@ -157,28 +135,20 @@ export function CustomCursor() {
           "transition-[width,height,opacity,border-color,background-color] duration-200 ease-out",
           // default
           "h-8 w-8 border-ink/25",
-          // link → expand
+          // link
           "data-[state=link]:h-12 data-[state=link]:w-12 data-[state=link]:border-primary/40 data-[state=link]:bg-primary/10",
-          // image → medium + label
+          // image
           "data-[state=image]:h-14 data-[state=image]:w-14 data-[state=image]:border-primary/35 data-[state=image]:bg-primary/5",
-          // project → large
+          // project
           "data-[state=project]:h-16 data-[state=project]:w-16 data-[state=project]:border-primary/30 data-[state=project]:bg-primary/5",
-          // text → subtle
+          // text
           "data-[state=text]:h-10 data-[state=text]:w-10 data-[state=text]:border-primary/30 data-[state=text]:bg-transparent",
-          // editable → compact
+          // editable
           "data-[state=editable]:h-3.5 data-[state=editable]:w-3.5 data-[state=editable]:border-primary/45 data-[state=editable]:bg-transparent",
           // press
           "data-[press=true]:scale-[0.85]",
         )}
         style={{ transform: "translate3d(-100px, -100px, 0)" }}
-      />
-      {/* Contextual label — positioned below the ring */}
-      <div
-        ref={labelRef}
-        data-cursor-label
-        data-state="default"
-        className="absolute left-0 top-0 -translate-x-1/2 whitespace-nowrap text-[10px] font-bold uppercase tracking-[0.18em] text-primary opacity-0 transition-[opacity] duration-200"
-        style={{ transform: "translate3d(-100px, -100px, 0)", marginTop: "36px" }}
       />
     </div>
   );

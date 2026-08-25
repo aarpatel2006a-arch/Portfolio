@@ -334,27 +334,6 @@
   transform: scaleX(1);
 }
 
-/* Skill tag hover — subtle glow + scale micro-interaction */
-.skill-tag {
-  position: relative;
-}
-.skill-tag::after {
-  content: "";
-  position: absolute;
-  left: -4px;
-  right: -4px;
-  top: -2px;
-  bottom: -2px;
-  border-radius: 4px;
-  background: rgba(36, 54, 77, 0.04);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  pointer-events: none;
-}
-.skill-tag:hover::after {
-  opacity: 1;
-}
-
 /* ── Experience timeline ────────────────────────────────────────────────── */
 .journey-node-active {
   background: var(--color-primary) !important;
@@ -394,13 +373,6 @@
 html.custom-cursor-active,
 html.custom-cursor-active * {
   cursor: none !important;
-}
-
-/* Cursor contextual label — only visible in specific states */
-[data-cursor-label][data-state="image"],
-[data-cursor-label][data-state="project"],
-[data-cursor-label][data-state="text"] {
-  opacity: 1 !important;
 }
 
 /* ── Oversized editorial marquee ──────────────────────────────────────────── */
