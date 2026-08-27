@@ -44,12 +44,13 @@ const typeTone: Record<Credential["type"], string> = {
 
 /** Document-style card cover (uses the certificate image when reachable). */
 function DocumentCover({ credential }: { credential: Credential }) {
+  const isExternal = /^https?:\/\//.test(credential.certificateImage ?? "");
   const [imgOk, setImgOk] = useState<boolean | null>(
-    credential.certificateImage ? null : false,
+    credential.certificateImage ? (isExternal ? true : null) : false,
   );
 
   useEffect(() => {
-    if (!credential.certificateImage) return;
+    if (!credential.certificateImage || isExternal) return;
     let cancelled = false;
     fileExists(credential.certificateImage).then((ok) => {
       if (!cancelled) setImgOk(ok);
@@ -57,7 +58,7 @@ function DocumentCover({ credential }: { credential: Credential }) {
     return () => {
       cancelled = true;
     };
-  }, [credential.certificateImage]);
+  }, [credential.certificateImage, isExternal]);
 
   return (
     <div className="flex aspect-[4/5] flex-col justify-between overflow-hidden border-b border-ink/10 bg-[#fdfbf5] p-5">
@@ -386,15 +387,55 @@ export function Credentials() {
               </DialogHeader>
 
               {selected.certificateFile ? (
-                <CertificatePreview
-                  key={selected.certificateFile}
-                  file={selected.certificateFile}
-                />
-              ) : selected.certificateImage ? (
-                <CertificateImage
-                  key={selected.certificateImage}
-                  file={selected.certificateImage}
-                />
+                <>
+                  <CertificatePreview
+                    key={selected.certificateFile}
+                    file={selected.certificateFile}
+                  />
+                  {selected.verificationUrl && (
+                    <div className="mt-4 rounded-md border border-ink/10 bg-card/60 px-5 py-4">
+                      <p className="eyebrow mb-2">Verifiable credential</p>
+                      <a
+                        href={selected.verificationUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-cursor
+                        className="group mt-2 inline-flex items-center gap-1.5 text-[13px] font-semibold text-foreground hover:underline"
+                      >
+                        Verify on {selected.provider}
+                        <ExternalLink
+                          className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                          aria-hidden="true"
+                        />
+                      </a>
+                    </div>
+                  )}
+                </>
+              ) : selected.certificateImage && !/^https?:\/\//.test(selected.certificateImage) ? (
+                <>
+                  <CertificateImage
+                    key={selected.certificateImage}
+                    file={selected.certificateImage}
+                  />
+                  {selected.verificationUrl && (
+                    <div className="mt-4 rounded-md border border-ink/10 bg-card/60 px-5 py-4">
+                      <p className="eyebrow mb-2">Verifiable credential</p>
+                      <a
+                        href={selected.verificationUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-cursor
+                        className="group mt-2 inline-flex items-center gap-1.5 text-[13px] font-semibold text-foreground hover:underline"
+                      >
+                        Verify on {selected.provider}
+                        <ExternalLink
+                          className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                          aria-hidden="true"
+                        />
+                      </a>
+                    </div>
+                  )}
+                </>
               ) : selected.badgeImage && selected.verificationUrl ? (
                 <div className="flex flex-col items-center gap-5 rounded-md border border-ink/10 bg-card/60 p-6 text-center sm:flex-row sm:text-left">
                   <div className="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full border border-ink/15 bg-secondary">
