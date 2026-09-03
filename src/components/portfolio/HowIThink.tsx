@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
-import { Reveal } from "./Reveal";
 import { Section } from "./Section";
 
 const principles = [
@@ -39,7 +38,7 @@ export function HowIThink() {
     if (!list) return;
 
     const items = Array.from(list.children) as HTMLElement[];
-    const tweens = items.map((item, i) => {
+    const tweens = items.map((item) => {
       const title = item.querySelector("h3") as HTMLElement | null;
       const desc = item.querySelector("p:not(.eyebrow):not(.text-2xl):not(.text-3xl):not(.text-sm)") as HTMLElement | null;
       const tags = item.querySelector("ul") as HTMLElement | null;
@@ -68,6 +67,7 @@ export function HowIThink() {
   return (
     <Section
       id="think"
+      index="02"
       eyebrow="Perspective"
       title={
         <>

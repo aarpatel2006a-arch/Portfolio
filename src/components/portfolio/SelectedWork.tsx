@@ -1,4 +1,4 @@
-import { ArrowUp, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUp, ArrowUpRight } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import { projects, type Project } from "@/data/projects";
 import {
@@ -206,6 +206,7 @@ function WorkGallery({
   const trackRef = useRef<HTMLDivElement>(null);
   const counterRef = useRef<HTMLSpanElement>(null);
   const indicatorRef = useRef<HTMLDivElement>(null);
+  const hintRef = useRef<HTMLParagraphElement>(null);
 
   useLayoutEffect(() => {
     if (prefersReduced) return;
@@ -234,6 +235,12 @@ function WorkGallery({
             const current = Math.min(Math.floor(progress * total) + 1, total);
             if (counterRef.current) counterRef.current.textContent = String(current).padStart(2, "0");
             if (indicatorRef.current) indicatorRef.current.style.transform = `scaleX(${progress})`;
+            // The "scroll sideways" cue fades out the moment the motion starts
+            if (hintRef.current) {
+              hintRef.current.style.opacity = String(
+                Math.max(0, Math.min(1, 1 - progress * 7)),
+              );
+            }
           },
         },
       });
@@ -268,18 +275,33 @@ function WorkGallery({
               /{String(rest.length).padStart(2, "0")}
             </span>
           </div>
+          {/* Cue that vertical scroll drives the horizontal record */}
+          <p
+            ref={hintRef}
+            className="absolute bottom-7 left-8 z-10 flex items-center gap-3 text-[10.5px] font-semibold uppercase tracking-[0.26em] text-ink-muted"
+          >
+            <ArrowRight className="h-3.5 w-3.5 rotate-90 text-bronze" aria-hidden="true" />
+            Scroll to move through the record
+          </p>
           <div ref={indicatorRef} className="absolute bottom-0 left-0 h-px w-full origin-left bg-primary/25" aria-hidden="true" />
         <div
           ref={trackRef}
           className="flex h-[64vh] w-max items-stretch will-change-transform"
         >
-          {rest.map((project) => (
+          {rest.map((project, i) => (
             <article
               key={project.id}
               data-cursor-project
-              className="flex h-full w-[min(74vw,740px)] shrink-0 flex-col justify-between border-l border-ink/10 pl-8 pr-6 sm:pl-12 sm:pr-10"
+              className="relative flex h-full w-[min(74vw,740px)] shrink-0 flex-col justify-between overflow-hidden border-l border-ink/10 pl-8 pr-6 sm:pl-12 sm:pr-10"
             >
-              <div>
+              {/* Oversized serif index — chapter marker behind the case study */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-4 right-2 font-display text-[clamp(5rem,9vw,9rem)] italic leading-none text-ink/[0.055] select-none sm:right-6"
+              >
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <div className="relative">
                 <div className="flex items-center gap-4">
                   <span className="eyebrow">{project.kind}</span>
                 </div>
@@ -291,7 +313,7 @@ function WorkGallery({
                 </p>
               </div>
 
-              <div>
+              <div className="relative">
                 {project.tools && project.tools.length > 0 ? (
                   <ul className="flex flex-wrap gap-x-5 gap-y-2">
                     {project.tools.map((tool) => (
@@ -381,6 +403,7 @@ export function SelectedWork() {
   return (
     <Section
       id="work"
+      index="06"
       eyebrow="Case studies"
       title={
         <>

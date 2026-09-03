@@ -334,6 +334,142 @@
   transform: scaleX(1);
 }
 
+/* ── Chapter numeral — oversized editorial depth layer ────────────────────
+   A giant serif chapter number that drifts through each section on scroll.
+   Ink at ~4% keeps it a texture behind the content, never a competitor. */
+.chapter-ghost {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(10rem, 26vw, 23rem);
+  line-height: 0.72;
+  letter-spacing: -0.02em;
+  color: color-mix(in srgb, var(--ink) 4.2%, transparent);
+  will-change: transform;
+}
+
+/* ── Expertise (Skills) — interactive capability index ──────────────────── */
+.expertise-chip {
+  transition:
+    color 0.3s ease,
+    border-color 0.3s ease,
+    background-color 0.3s ease;
+}
+
+.expertise-row-arrow {
+  opacity: 0;
+  transform: translate(-7px, 7px);
+  transition:
+    opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.expertise-row-index {
+  transition: color 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.expertise-row-title {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The contextual composition only exists on fine pointers at wide widths —
+   content is fully readable everywhere without it. */
+.expertise-viz-col {
+  display: none;
+}
+
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .expertise-viz-col {
+    display: block;
+  }
+}
+
+.expertise-area {
+  --ink-rgb-line: color-mix(in srgb, var(--ink) 26%, transparent);
+}
+
+@media (hover: hover) {
+  /* Row hover choreography */
+  .expertise-row:hover .expertise-row-arrow {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  .expertise-row:hover .expertise-row-title {
+    transform: translateX(6px);
+  }
+  .expertise-row:hover .expertise-row-index {
+    color: var(--bronze);
+    transform: translateY(-2px);
+  }
+  .expertise-row:hover .expertise-chip {
+    color: var(--ink);
+    border-color: color-mix(in srgb, var(--ink) 24%, transparent);
+  }
+}
+
+/* Layer swap — driven by row hover via :has(); layer 01 is the resting state
+   so the composition is never empty. */
+[data-viz-layer] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: translateY(16px) scale(0.985);
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.expertise-area:not(:has(.expertise-row:hover)) [data-viz-layer="01"],
+.expertise-area:has([data-expert-row="01"]:hover) [data-viz-layer="01"] {
+  opacity: 1;
+  transform: none;
+}
+.expertise-area:has([data-expert-row="02"]:hover) [data-viz-layer="02"] {
+  opacity: 1;
+  transform: none;
+}
+.expertise-area:has([data-expert-row="03"]:hover) [data-viz-layer="03"] {
+  opacity: 1;
+  transform: none;
+}
+.expertise-area:has([data-expert-row="04"]:hover) [data-viz-layer="04"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Browsers without :has() support keep the resting composition visible. */
+@supports not selector(:has(a)) {
+  .expertise-area [data-viz-layer="01"] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* SVG drawing helpers for the abstract capability compositions */
+.viz-line-soft {
+  stroke: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.viz-line {
+  stroke: color-mix(in srgb, var(--ink) 30%, transparent);
+}
+.viz-line-strong {
+  stroke: var(--ink);
+}
+.viz-accent {
+  stroke: var(--bronze);
+}
+.viz-accent-fill {
+  fill: color-mix(in srgb, var(--bronze) 16%, transparent);
+}
+.viz-node {
+  fill: var(--card);
+  stroke: color-mix(in srgb, var(--ink) 42%, transparent);
+}
+.viz-node-active {
+  fill: var(--bronze);
+  stroke: var(--bronze);
+}
+
 /* ── Experience timeline ────────────────────────────────────────────────── */
 .journey-node-active {
   background: var(--color-primary) !important;

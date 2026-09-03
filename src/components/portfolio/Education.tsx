@@ -6,6 +6,7 @@ export function Education() {
   return (
     <Section
       id="education"
+      index="03"
       eyebrow="Foundation"
       title={
         <>

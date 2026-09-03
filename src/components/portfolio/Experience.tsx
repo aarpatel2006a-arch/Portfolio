@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import { journey, roles, type Role } from "@/data/experience";
-import { gsap } from "@/lib/gsap";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
@@ -149,51 +149,47 @@ export function Experience() {
     };
   }, [prefersReduced]);
 
-  // Activate nodes as they enter the viewport with enhanced animation
+  // Progressive journey: each entry reveals once as it first scrolls into
+  // view, then a scrubbed "focus window" lights its node + label while the
+  // entry sits in the reading zone. The window is scrubbed, so scrolling
+  // back up reverses it — progress follows the user in both directions.
   useLayoutEffect(() => {
     if (prefersReduced) return;
     const list = listRef.current;
     if (!list) return;
-    const triggers: gsap.core.Tween[] = [];
     const items = Array.from(list.children) as HTMLElement[];
+    const cleanups: Array<() => void> = [];
 
     items.forEach((item) => {
       const node = item.querySelector("[data-node]") as HTMLElement | null;
       const label = item.querySelector("[data-journey-label]") as HTMLElement | null;
       const content = item.querySelector("[data-journey-content]") as HTMLElement | null;
 
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: item,
-          start: "top 82%",
-          once: true,
-          onEnter: () => {
-            node?.classList.add("journey-node-active");
-            label?.classList.add("text-primary");
-          },
-        },
-      });
+      const setFocus = (focused: boolean) => {
+        node?.classList.toggle("journey-node-active", focused);
+        label?.classList.toggle("text-primary", focused);
+      };
 
-      // Node scales in with a burst
+      // Once-only entrance: node bursts in as the item first arrives
+      const reveal = gsap.timeline({
+        scrollTrigger: { trigger: item, start: "top 85%", once: true },
+      });
       if (node) {
-        tl.fromTo(
+        reveal.fromTo(
           node,
           { scale: 0, opacity: 0 },
-          { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(2)" },
+          { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.8)" },
           0,
         );
       }
-
-      // Label and content reveal
-      tl.fromTo(
+      reveal.fromTo(
         item,
-        { opacity: 0.45, x: 18 },
-        { opacity: 1, x: 0, duration: 0.7, ease: "power2.out" },
+        { opacity: 0.35, x: 18 },
+        { opacity: 1, x: 0, duration: 0.8, ease: "power3.out" },
         0.08,
       );
-
       if (content) {
-        tl.fromTo(
+        reveal.fromTo(
           content,
           { opacity: 0, y: 12 },
           { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" },
@@ -201,20 +197,33 @@ export function Experience() {
         );
       }
 
-      triggers.push(tl as unknown as gsap.core.Tween);
+      // Scrubbed focus window — toggles cleanly in both scroll directions
+      const focus = ScrollTrigger.create({
+        trigger: item,
+        start: "top 76%",
+        end: "top 24%",
+        onToggle: (self) => setFocus(self.isActive),
+        onRefresh: (self) => setFocus(self.isActive),
+      });
+      setFocus(focus.isActive);
+
+      cleanups.push(() => {
+        reveal.scrollTrigger?.kill();
+        reveal.kill();
+        focus.kill();
+        setFocus(false);
+      });
     });
 
     return () => {
-      for (const t of triggers) {
-        t.scrollTrigger?.kill();
-        t.kill();
-      }
+      for (const cleanup of cleanups) cleanup();
     };
   }, [prefersReduced]);
 
   return (
     <Section
       id="experience"
+      index="04"
       eyebrow="Experience"
       title={
         <>

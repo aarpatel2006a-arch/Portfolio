@@ -1,10 +1,15 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { gsap } from "@/lib/gsap";
+import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { AnimatedText } from "./AnimatedText";
 import { Reveal } from "./Reveal";
 
 type SectionProps = {
   id: string;
+  /** Editorial chapter numeral — e.g. "04" — shown in the eyebrow and as
+   *  an oversized drifting ghost behind the section. */
+  index?: string;
   eyebrow: string;
   title: ReactNode;
   intro?: ReactNode;
@@ -17,7 +22,7 @@ type SectionProps = {
 /** IntersectionObserver-driven rule that draws across when the section enters view. */
 function SectionRule() {
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     const io = new IntersectionObserver(
@@ -43,6 +48,7 @@ function SectionRule() {
 
 export function Section({
   id,
+  index,
   eyebrow,
   title,
   intro,
@@ -50,16 +56,64 @@ export function Section({
   className,
   wide,
 }: SectionProps) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const ghostRef = useRef<HTMLSpanElement>(null);
+  const prefersReduced = usePrefersReducedMotion();
+
+  // The oversized chapter numeral drifts through the section slower than the
+  // page itself — a quiet depth layer that ties the whole scroll into one
+  // continuous editorial document. Scrubbed, so it follows the user exactly.
+  useLayoutEffect(() => {
+    const section = sectionRef.current;
+    const ghost = ghostRef.current;
+    if (!section || !ghost || prefersReduced) return;
+
+    const tween = gsap.fromTo(
+      ghost,
+      { yPercent: 30, xPercent: 4 },
+      {
+        yPercent: -30,
+        xPercent: -4,
+        ease: "none",
+        scrollTrigger: {
+          trigger: section,
+          start: "top bottom",
+          end: "bottom top",
+          scrub: 0.6,
+        },
+      },
+    );
+    return () => {
+      tween.scrollTrigger?.kill();
+      tween.kill();
+    };
+  }, [prefersReduced]);
+
   return (
     <section
+      ref={sectionRef}
       id={id}
-      className={cn("relative scroll-mt-20 py-24 md:py-32", className)}
+      className={cn(
+        "relative scroll-mt-20 overflow-x-clip py-24 md:py-32",
+        className,
+      )}
     >
+      {/* Oversized drifting chapter numeral — pure typographic depth layer */}
+      {index ? (
+        <span
+          ref={ghostRef}
+          aria-hidden="true"
+          className="chapter-ghost pointer-events-none absolute top-14 right-0 z-0 hidden select-none md:block"
+        >
+          {index}
+        </span>
+      ) : null}
+
       {/* Subtle horizontal rule that draws across as the section enters */}
       <SectionRule />
       <div
         className={cn(
-          "mx-auto px-5 sm:px-8",
+          "relative z-10 mx-auto px-5 sm:px-8",
           wide ? "max-w-[1360px]" : "max-w-[1240px]",
         )}
       >
@@ -67,6 +121,11 @@ export function Section({
           <div className="md:col-span-3">
             <Reveal>
               <p className="flex items-center gap-3">
+                {index ? (
+                  <span className="section-index" aria-hidden="true">
+                    {index}
+                  </span>
+                ) : null}
                 <span
                   className="inline-block h-px w-10 bg-ink/25"
                   aria-hidden="true"
