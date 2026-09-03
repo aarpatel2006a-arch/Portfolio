@@ -20,6 +20,7 @@ import { Statistics } from "@/components/portfolio/Statistics";
 import { ResumeSection } from "@/components/portfolio/ResumeSection";
 import { Contact } from "@/components/portfolio/Contact";
 import { Footer } from "@/components/portfolio/Footer";
+import { SceneCanvas } from "@/components/three/SceneCanvas";
 
 /**
  * Aaryan Patel — premium finance & business professional digital experience.
@@ -56,7 +57,9 @@ export default function Landing() {
         />
       )}
 
-<AmbientBackground />
+      {/* 3D background layer — behind all HTML content */}
+      <SceneCanvas />
+      <AmbientBackground />
       <SmoothScroll />
       <CustomCursor />
       <ScrollProgress />
