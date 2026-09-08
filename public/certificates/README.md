@@ -14,6 +14,7 @@ of each PDF into the matching `.png` tile image automatically.
 
 | Slug                    | PNG (image)                    | PDF                              |
 | ----------------------- | ------------------------------ | -------------------------------- |
+| mckinsey-forward        | mckinsey-forward.jpeg          | — (Credly badge, verify link)    |
 | goldman-ops             | goldman-ops.png                | goldman-ops.pdf                  |
 | siemens-pm              | siemens-pm.png                 | siemens-pm.pdf                   |
 | bcg-strategy-consulting | bcg-strategy-consulting.png    | bcg-strategy-consulting.pdf      |

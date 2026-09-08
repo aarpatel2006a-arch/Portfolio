@@ -1,4 +1,4 @@
-import { ArrowUpRight, ExternalLink, Loader2 } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, ExternalLink, Loader2 } from "lucide-react";
 import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { credentials, type Credential } from "@/data/credentials";
 import { gsap } from "@/lib/gsap";
@@ -34,6 +34,12 @@ function fileExists(url: string): Promise<boolean> {
     fileStatusCache.set(url, cached);
   }
   return cached;
+}
+
+/** Human label for a verification link — names Credly explicitly when the
+ *  badge lives there (as requested for the McKinsey Forward badge). */
+function verifyLabel(url: string, provider: string): string {
+  return /credly\.com/i.test(url) ? "Verify on Credly" : `Verify on ${provider}`;
 }
 
 const typeTone: Record<Credential["type"], string> = {
@@ -97,7 +103,9 @@ function DocumentCover({ credential }: { credential: Credential }) {
 
 /** Rotating document card in the editorial credential gallery.
  * Cards have a subtle static rotation (stacked-paper feel) that flattens
- * on hover, plus a clip-path reveal animation when they enter the viewport. */
+ * on hover, plus a clip-path reveal animation when they enter the viewport.
+ * Credentials with a public verification link (e.g. Credly) show a
+ * "Verified" badge that links straight to the issuer's verification page. */
 function CredentialCard({
   credential,
   index,
@@ -120,6 +128,23 @@ function CredentialCard({
       style={{ "--rot": `${rotation}deg` } as CSSProperties}
     >
       <DocumentCover credential={credential} />
+      {credential.verificationUrl ? (
+        <a
+          href={credential.verificationUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-cursor
+          onClick={(e) => e.stopPropagation()}
+          aria-label={`Verify “${credential.title}” on ${credential.provider}'s credential service`}
+          className="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 rounded-full border border-ink/15 bg-background/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-soft backdrop-blur-sm transition-colors duration-300 hover:border-bronze/50 hover:text-bronze"
+        >
+          <BadgeCheck
+            className="h-3 w-3 text-bronze"
+            aria-hidden="true"
+          />
+          Verified
+        </a>
+      ) : null}
       <div className="mt-auto flex items-center justify-between gap-3 px-5 py-3.5">
         <span className="truncate text-[12.5px] font-semibold text-foreground">
           {credential.provider}
@@ -403,7 +428,7 @@ export function Credentials() {
                         data-cursor
                         className="group mt-2 inline-flex items-center gap-1.5 text-[13px] font-semibold text-foreground hover:underline"
                       >
-                        Verify on {selected.provider}
+                        {verifyLabel(selected.verificationUrl, selected.provider)}
                         <ExternalLink
                           className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                           aria-hidden="true"
@@ -412,7 +437,7 @@ export function Credentials() {
                     </div>
                   )}
                 </>
-              ) : selected.certificateImage && !/^https?:\/\//.test(selected.certificateImage) ? (
+              ) : selected.certificateImage ? (
                 <>
                   <CertificateImage
                     key={selected.certificateImage}
@@ -428,7 +453,7 @@ export function Credentials() {
                         data-cursor
                         className="group mt-2 inline-flex items-center gap-1.5 text-[13px] font-semibold text-foreground hover:underline"
                       >
-                        Verify on {selected.provider}
+                        {verifyLabel(selected.verificationUrl, selected.provider)}
                         <ExternalLink
                           className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                           aria-hidden="true"
