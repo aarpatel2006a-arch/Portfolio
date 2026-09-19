@@ -12,7 +12,8 @@ export function Footer() {
   const prefersReduced = usePrefersReducedMotion();
 
   // Cinematic staged reveal: identity, index, contact, bottom bar —
-  // each group rises with a slight stagger and horizontal offset
+  // each group rises with a slight stagger and horizontal offset. Scrubbed,
+  // so the whole footer winds backwards when the user scrolls back up.
   useLayoutEffect(() => {
     const footer = footerRef.current;
     if (!footer || prefersReduced) return;
@@ -22,8 +23,10 @@ export function Footer() {
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: footer,
-          start: "top 88%",
-          once: true,
+          start: "top 95%",
+          end: "top 40%",
+          scrub: 0.6,
+          invalidateOnRefresh: true,
         },
       });
 

@@ -52,32 +52,32 @@ export function Contact() {
   const channelsRef = useRef<HTMLUListElement>(null);
   const prefersReduced = usePrefersReducedMotion();
 
-  // Contact channel reveal: each channel slides up with stagger
+  // Contact channel reveal — scrubbed channel by channel, so the list builds
+  // up and unwinds in both scroll directions.
   useLayoutEffect(() => {
     if (prefersReduced) return;
     const list = channelsRef.current;
     if (!list) return;
 
     const items = Array.from(list.children) as HTMLElement[];
-    const tween = gsap.fromTo(
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: list,
+        start: "top 92%",
+        end: "top 55%",
+        scrub: 0.5,
+        invalidateOnRefresh: true,
+      },
+    });
+    tl.fromTo(
       items,
       { opacity: 0, y: 20 },
-      {
-        opacity: 1,
-        y: 0,
-        duration: 0.7,
-        stagger: 0.08,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: list,
-          start: "top 85%",
-          once: true,
-        },
-      },
+      { opacity: 1, y: 0, duration: 1, stagger: 0.1, ease: "power3.out" },
     );
+
     return () => {
-      tween.scrollTrigger?.kill();
-      tween.kill();
+      tl.scrollTrigger?.kill();
+      tl.kill();
     };
   }, [prefersReduced]);
 

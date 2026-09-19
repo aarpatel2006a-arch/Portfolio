@@ -2,65 +2,103 @@ import { useLayoutEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { Section } from "./Section";
+import { TileVisual, type TileKind } from "./TileVisual";
 
-const principles = [
+const principles: {
+  title: string;
+  description: string;
+  tags: string[];
+  visual: TileKind;
+}[] = [
   {
     title: "Research",
     description: "Understand the problem before proposing the solution.",
     tags: ["Market Research", "Competitive Analysis", "Research Operations"],
+    visual: "research",
   },
   {
     title: "Analysis",
     description: "Turn information into structured insight.",
     tags: ["Financial Analysis", "Data Interpretation", "Business Reporting"],
+    visual: "finance",
   },
   {
     title: "Strategy",
     description: "Connect analysis with business decisions.",
     tags: ["Business Analysis", "Stakeholder Management", "Business AI"],
+    visual: "strategy",
   },
   {
     title: "Execution",
     description: "Translate ideas into practical action.",
     tags: ["Process Coordination", "Event Operations", "Leadership"],
+    visual: "operations",
   },
-] as const;
+];
 
 export function HowIThink() {
   const listRef = useRef<HTMLOListElement>(null);
   const prefersReduced = usePrefersReducedMotion();
 
-  // Cinematic sequential reveal: each principle slides in from the left
-  // with a progressive horizontal line, building the narrative
+  // One scrubbed window per principle: the row resolves from the top down and
+  // unwinds in exactly the same order when the scroll reverses.
   useLayoutEffect(() => {
     if (prefersReduced) return;
     const list = listRef.current;
     if (!list) return;
 
     const items = Array.from(list.children) as HTMLElement[];
-    const tweens = items.map((item) => {
-      const title = item.querySelector("h3") as HTMLElement | null;
-      const desc = item.querySelector("p:not(.eyebrow):not(.text-2xl):not(.text-3xl):not(.text-sm)") as HTMLElement | null;
-      const tags = item.querySelector("ul") as HTMLElement | null;
+    const cleanups: Array<() => void> = [];
 
-      return gsap.timeline({
+    for (const item of items) {
+      const title = item.querySelector("[data-row-title]");
+      const desc = item.querySelector("[data-row-desc]");
+      const tags = item.querySelector("[data-row-tags]");
+      const visual = item.querySelector("[data-row-visual]");
+
+      const tl = gsap.timeline({
         scrollTrigger: {
           trigger: item,
-          start: "top 86%",
-          once: true,
+          start: "top 90%",
+          end: "top 52%",
+          scrub: 0.5,
+          invalidateOnRefresh: true,
         },
-      })
-        .fromTo(item, { opacity: 0, clipPath: "inset(0% 0% 100% 0%)" }, { opacity: 1, clipPath: "inset(0% 0% 0% 0%)", duration: 0.8, ease: "power4.out" }, 0)
-        .fromTo(title, { x: -24, opacity: 0 }, { x: 0, opacity: 1, duration: 0.65, ease: "power3.out" }, 0.1)
-        .fromTo(desc, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "power2.out" }, 0.2)
-        .fromTo(tags, { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "power2.out" }, 0.3);
-    });
+      });
+      tl.fromTo(item, { opacity: 0.25 }, { opacity: 1, duration: 0.7, ease: "none" }, 0)
+        .fromTo(
+          title,
+          { x: -22 },
+          { x: 0, duration: 0.8, ease: "power3.out" },
+          0,
+        )
+        .fromTo(
+          desc,
+          { y: 14, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.7, ease: "power2.out" },
+          0.12,
+        )
+        .fromTo(
+          visual,
+          { y: 18, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.8, ease: "power3.out" },
+          0.2,
+        )
+        .fromTo(
+          tags,
+          { y: 10, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.6, ease: "power2.out" },
+          0.3,
+        );
+
+      cleanups.push(() => {
+        tl.scrollTrigger?.kill();
+        tl.kill();
+      });
+    }
 
     return () => {
-      for (const t of tweens) {
-        t.scrollTrigger?.kill();
-        t.kill();
-      }
+      for (const cleanup of cleanups) cleanup();
     };
   }, [prefersReduced]);
 
@@ -81,14 +119,32 @@ export function HowIThink() {
       <ol ref={listRef} className="border-t border-ink/10">
         {principles.map((principle) => (
           <li key={principle.title} className="group border-b border-ink/10">
-            <div className="grid items-baseline gap-4 py-10 transition-colors duration-300 md:grid-cols-12 md:gap-8 md:py-12">
-              <h3 className="text-2xl font-bold tracking-tight text-foreground transition-transform duration-300 group-hover:translate-x-1 md:col-span-5 sm:text-3xl">
+            <div className="grid items-center gap-6 py-10 md:grid-cols-12 md:gap-8 md:py-11">
+              <h3
+                data-row-title
+                className="text-2xl font-bold tracking-tight text-foreground transition-transform duration-300 group-hover:translate-x-1 md:col-span-3 sm:text-3xl"
+              >
                 {principle.title}
               </h3>
-              <p className="text-[15px] leading-relaxed text-ink-muted md:col-span-4">
+
+              <p
+                data-row-desc
+                className="max-w-md text-[15px] leading-relaxed text-ink-muted md:col-span-4"
+              >
                 {principle.description}
               </p>
-              <ul className="flex flex-wrap gap-x-6 gap-y-2.5 md:col-span-3 md:justify-end">
+
+              <div
+                data-row-visual
+                className="relative aspect-[4/3] w-full border border-ink/10 bg-card/40 md:col-span-3"
+              >
+                <TileVisual kind={principle.visual} compact inset="10%" />
+              </div>
+
+              <ul
+                data-row-tags
+                className="flex flex-wrap gap-x-6 gap-y-2.5 md:col-span-2 md:justify-end"
+              >
                 {principle.tags.map((tag) => (
                   <li
                     key={tag}

@@ -19,30 +19,40 @@ type SectionProps = {
   wide?: boolean;
 };
 
-/** IntersectionObserver-driven rule that draws across when the section enters view. */
+/** Hairline rule that draws across as the section enters — and retracts in
+ *  the same motion when the section leaves again. */
 function SectionRule() {
   const ref = useRef<HTMLDivElement>(null);
+  const prefersReduced = usePrefersReducedMotion();
+
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          el.setAttribute("data-visible", "");
-          io.disconnect();
-        }
+    if (!el || prefersReduced) return;
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: el,
+        start: "top 99%",
+        end: "top 64%",
+        scrub: 0.5,
+        invalidateOnRefresh: true,
       },
-      { threshold: 0.1 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
+    });
+    tl.fromTo(el, { scaleX: 0 }, { scaleX: 1, duration: 1, ease: "power2.out" });
+    return () => {
+      tl.scrollTrigger?.kill();
+      tl.kill();
+    };
+  }, [prefersReduced]);
+
   return (
     <div
-      ref={ref}
       aria-hidden="true"
-      className="absolute top-0 left-1/2 h-px w-[min(200px,40vw)] -translate-x-1/2 origin-center bg-ink/8 section-rule"
-    />
+      className="absolute top-0 left-1/2 h-px w-[min(200px,40vw)] -translate-x-1/2"
+    >
+      {/* animated on an inner element so GSAP never fights the centring
+          transform of the wrapper */}
+      <div ref={ref} className="h-px w-full origin-center bg-ink/8" />
+    </div>
   );
 }
 

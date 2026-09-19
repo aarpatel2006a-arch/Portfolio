@@ -25,15 +25,18 @@ function CountUp({
       el.textContent = value;
       return;
     }
+    // Scrubbed count: the figure is a direct function of scroll progress, so
+    // scrolling back up winds the number back down instead of freezing it.
     const state = { n: 0 };
     const tween = gsap.to(state, {
       n: target,
-      duration: 1.4,
-      ease: "power2.out",
+      ease: "power1.out",
       scrollTrigger: {
         trigger: el,
-        start: "top 88%",
-        once: true,
+        start: "top 92%",
+        end: "top 58%",
+        scrub: 0.6,
+        invalidateOnRefresh: true,
       },
       onUpdate: () => {
         el.textContent = decimals

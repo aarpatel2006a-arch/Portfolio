@@ -1,27 +1,31 @@
 import { createElement, useLayoutEffect, useRef, type ReactNode } from "react";
-import { gsap, ScrollTrigger, SplitText } from "@/lib/gsap";
+import { gsap, SplitText } from "@/lib/gsap";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 
 type AnimatedTextProps = {
   children: ReactNode;
   as?: "h1" | "h2" | "h3" | "h4" | "p" | "div" | "span";
   className?: string;
-  /** Delay before the reveal begins (seconds). */
+  /** Hold before the lines start rising (fraction of the scroll window). */
   delay?: number;
-  /** Stagger between masked lines (seconds). */
+  /** Stagger between masked lines (fraction of the scroll window). */
   stagger?: number;
   /** Starting vertical offset of the masked lines (percent). */
   y?: number;
   /** ScrollTrigger start position. */
   start?: string;
+  /** ScrollTrigger end position. */
+  end?: string;
 };
 
 /**
  * Reusable editorial text reveal.
  *
  * Splits the element into masked lines (GSAP SplitText) and slides each line
- * up out of its mask when the element scrolls into view. Resizes keep the
- * split correct (autoSplit re-splits and re-applies the same logic).
+ * up out of its mask as it travels through the scroll window. The tween is
+ * scrubbed, so the lines are positioned by scroll progress rather than played
+ * once: scrolling back up walks the reveal backwards through the exact same
+ * states. Resizes re-split and rebuild the tween (autoSplit).
  *
  * Accessibility: the underlying text nodes stay intact inside real headings/
  * paragraphs — animation is purely visual. Under `prefers-reduced-motion` the
@@ -34,7 +38,8 @@ export function AnimatedText({
   delay = 0,
   stagger = 0.08,
   y = 112,
-  start = "top 85%",
+  start = "top 88%",
+  end = "top 50%",
 }: AnimatedTextProps) {
   const ref = useRef<HTMLElement | null>(null);
   const prefersReduced = usePrefersReducedMotion();
@@ -45,40 +50,44 @@ export function AnimatedText({
 
     let cancelled = false;
     let split: SplitText | null = null;
-    let trigger: ScrollTrigger | null = null;
+    let timeline: gsap.core.Timeline | null = null;
+
+    const rebuild = (instance: SplitText) => {
+      timeline?.scrollTrigger?.kill();
+      timeline?.kill();
+      timeline = gsap.timeline({
+        scrollTrigger: {
+          trigger: el,
+          start,
+          end,
+          scrub: 0.5,
+          invalidateOnRefresh: true,
+        },
+      });
+      timeline.fromTo(
+        instance.lines,
+        { yPercent: y, opacity: 0 },
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 1,
+          delay,
+          stagger,
+          ease: "power4.out",
+        },
+      );
+    };
 
     const setup = () => {
       if (cancelled) return;
-      let revealed = false;
-
       split = SplitText.create(el, {
         type: "lines",
         mask: "lines",
         autoSplit: true,
-        onSplit(self) {
-          // On first split: hide lines behind their masks. On auto re-split
-          // (resize) leave already-revealed text visible.
-          if (!revealed) {
-            gsap.set(self.lines, { yPercent: y, opacity: 0 });
-          }
-        },
-      });
-
-      trigger = ScrollTrigger.create({
-        trigger: el,
-        start,
-        once: true,
-        onEnter() {
-          revealed = true;
-          gsap.to(split!.lines, {
-            yPercent: 0,
-            opacity: 1,
-            duration: 1.05,
-            delay,
-            stagger,
-            ease: "power4.out",
-            overwrite: true,
-          });
+        onSplit(instance) {
+          // Runs on first split and again after every re-split (resize,
+          // font swap) so the scrubbed tween always targets live elements.
+          rebuild(instance);
         },
       });
     };
@@ -98,17 +107,15 @@ export function AnimatedText({
 
     return () => {
       cancelled = true;
-      trigger?.kill();
+      timeline?.scrollTrigger?.kill();
+      timeline?.kill();
       if (split) {
+        const lines = split.lines;
         split.revert();
-        gsap.killTweensOf(split.lines);
+        gsap.killTweensOf(lines);
       }
     };
-  }, [prefersReduced, delay, stagger, y, start]);
+  }, [prefersReduced, delay, stagger, y, start, end]);
 
-  return createElement(
-    as,
-    { ref: ref as never, className },
-    children,
-  );
+  return createElement(as, { ref: ref as never, className }, children);
 }

@@ -5,27 +5,39 @@ import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 type RevealProps = {
   children: ReactNode;
   className?: string;
+  /**
+   * Hold, in timeline units, before the reveal begins. Used to offset
+   * siblings of a group (a value of 0.15 ≈ a 15% stagger across the window).
+   */
   delay?: number;
+  /** Starting vertical offset (px). */
   y?: number;
-  once?: boolean;
-  /** Use clip-path mask reveal instead of simple fade. */
+  /** Mask the content with an inset clip-path as it rises (default). */
   clip?: boolean;
+  /** Scroll window start (ScrollTrigger position string). */
+  start?: string;
+  /** Scroll window end (ScrollTrigger position string). */
+  end?: string;
 };
 
 /**
- * Premium editorial reveal — clip-path mask + fade + rise.
- * When `clip` is true (default), content is masked behind a tight inset
- * clip-path that expands to reveal the content from inside. This creates
- * the same editorial "page pull" effect used in Awwwards-level portfolios.
- * Under `prefers-reduced-motion` content renders untouched.
+ * Editorial reveal — mask + fade + rise, driven by scroll progress.
+ *
+ * This is scrubbed: 0% of the scroll window is the untouched state, 100% is
+ * the settled state, and every position in between maps directly to how far
+ * the element has travelled. Reverse the scroll and the reveal reverses from
+ * exactly where it was — no restart, no jump, no waiting for a re-trigger.
+ *
+ * Under `prefers-reduced-motion` content renders untouched and fully visible.
  */
 export function Reveal({
   children,
   className,
   delay = 0,
   y = 32,
-  once = true,
   clip = true,
+  start = "top 94%",
+  end = "top 62%",
 }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
   const prefersReduced = usePrefersReducedMotion();
@@ -35,31 +47,28 @@ export function Reveal({
     if (!el || prefersReduced) return;
 
     const fromVars = clip
-      ? { opacity: 0, y, clipPath: "inset(12% 0% 0% 0%)" }
+      ? { opacity: 0, y, scale: 0.97, clipPath: "inset(12% 0% 0% 0%)" }
       : { opacity: 0, y };
     const toVars = clip
-      ? { opacity: 1, y: 0, clipPath: "inset(0% 0% 0% 0%)" }
+      ? { opacity: 1, y: 0, scale: 1, clipPath: "inset(0% 0% 0% 0%)" }
       : { opacity: 1, y: 0 };
 
-    const tween = gsap.fromTo(el, fromVars, {
-      ...toVars,
-      duration: 1,
-      delay,
-      ease: "power4.out",
+    const tl = gsap.timeline({
       scrollTrigger: {
         trigger: el,
-        start: "top 88%",
-        once,
-        onLeaveBack: once ? undefined : () => gsap.to(el, { ...fromVars, duration: 0.4, overwrite: true }),
-        onEnter: once ? undefined : () => gsap.to(el, { ...toVars, duration: 1, delay, overwrite: true }),
+        start,
+        end,
+        scrub: 0.5,
+        invalidateOnRefresh: true,
       },
     });
+    tl.fromTo(el, fromVars, { ...toVars, duration: 1, ease: "power3.out" }, delay);
 
     return () => {
-      tween.scrollTrigger?.kill();
-      tween.kill();
+      tl.scrollTrigger?.kill();
+      tl.kill();
     };
-  }, [prefersReduced, delay, y, once, clip]);
+  }, [prefersReduced, delay, y, clip, start, end]);
 
   return (
     <div ref={ref} className={className}>

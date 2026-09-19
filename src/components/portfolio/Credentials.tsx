@@ -19,6 +19,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
+import { TileVisual } from "./TileVisual";
 
 /** Module-level cache for public-file reachability checks, so repeated
  *  dialog opens never re-hit the network and the gallery stays snappy on
@@ -67,7 +68,18 @@ function DocumentCover({ credential }: { credential: Credential }) {
   }, [credential.certificateImage, isExternal]);
 
   return (
-    <div className="flex aspect-[4/5] flex-col justify-between overflow-hidden border-b border-ink/10 bg-[#fdfbf5] p-5">
+    <div className="relative flex aspect-[4/5] flex-col justify-between overflow-hidden border-b border-ink/10 bg-[#fdfbf5] p-5">
+      {/* When there is no certificate scan to show, the cover becomes a
+          designed archive composition instead of empty typography — a
+          conceptual record, never a fabricated certificate. */}
+      {imgOk === false ? (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-60"
+        >
+          <TileVisual kind="credentials" inset="2%" fit="slice" interactive={false} />
+        </span>
+      ) : null}
       {imgOk ? (
         /* Show the certificate in full — like a document lying on the tile,
            never a cropped close-up. Works for both landscape certificates
@@ -85,8 +97,8 @@ function DocumentCover({ credential }: { credential: Credential }) {
         </div>
       ) : (
         <>
-          <span className="eyebrow">{credential.provider}</span>
-          <div>
+          <span className="eyebrow relative">{credential.provider}</span>
+          <div className="relative">
             <p className="font-display text-[22px] italic leading-[1.15] text-foreground">
               {credential.title}
             </p>
@@ -127,6 +139,11 @@ function CredentialCard({
       className="group relative flex h-full w-[70vw] shrink-0 snap-start flex-col border border-ink/12 bg-card text-left shadow-[0_14px_40px_-26px_rgba(36,54,77,0.3)] transition-all duration-500 hover:-translate-y-1.5 hover:shadow-[0_30px_70px_-30px_rgba(36,54,77,0.4)] sm:w-[44vw] md:w-full [transform:rotate(var(--rot))] hover:[transform:rotate(0deg)_scale(1.02)]"
       style={{ "--rot": `${rotation}deg` } as CSSProperties}
     >
+      {/* Archive binding spine — the one constant across every record tile */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 left-0 z-20 w-[3px] bg-bronze/25 transition-colors duration-500 group-hover:bg-bronze/55"
+      />
       <DocumentCover credential={credential} />
       {credential.verificationUrl ? (
         <a

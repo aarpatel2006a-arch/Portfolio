@@ -11,37 +11,38 @@ export function About() {
   const pillarsRef = useRef<HTMLOListElement>(null);
   const prefersReduced = usePrefersReducedMotion();
 
-  // Progressive pillar reveal: each pillar slides up
+  // Progressive pillar reveal — scrubbed, so the strip assembles as it
+  // travels up the viewport and disassembles again on the way back down.
   useLayoutEffect(() => {
     if (prefersReduced) return;
     const list = pillarsRef.current;
     if (!list) return;
 
     const items = Array.from(list.children) as HTMLElement[];
-    const tweens = items.map((item, i) =>
-      gsap.fromTo(
-        item,
-        { opacity: 0, y: 20 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.8,
-          delay: i * 0.1,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: item,
-            start: "top 88%",
-            once: true,
-          },
-        },
-      ),
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: list,
+        start: "top 92%",
+        end: "top 56%",
+        scrub: 0.5,
+        invalidateOnRefresh: true,
+      },
+    });
+    tl.fromTo(
+      items,
+      { opacity: 0, y: 20 },
+      {
+        opacity: 1,
+        y: 0,
+        duration: 1,
+        stagger: 0.12,
+        ease: "power3.out",
+      },
     );
 
     return () => {
-      for (const t of tweens) {
-        t.scrollTrigger?.kill();
-        t.kill();
-      }
+      tl.scrollTrigger?.kill();
+      tl.kill();
     };
   }, [prefersReduced]);
 

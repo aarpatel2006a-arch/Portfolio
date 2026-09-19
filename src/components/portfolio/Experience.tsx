@@ -1,9 +1,11 @@
 import { useLayoutEffect, useRef } from "react";
 import { journey, roles, type Role } from "@/data/experience";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
+import { TileVisual } from "./TileVisual";
 
 function RoleRow({ role }: { role: Role }) {
   const listRef = useRef<HTMLUListElement>(null);
@@ -23,8 +25,10 @@ function RoleRow({ role }: { role: Role }) {
     const tl = gsap.timeline({
       scrollTrigger: {
         trigger: article,
-        start: "top 82%",
-        once: true,
+        start: "top 90%",
+        end: "top 44%",
+        scrub: 0.5,
+        invalidateOnRefresh: true,
       },
     });
 
@@ -121,6 +125,9 @@ export function Experience() {
   const lineRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLOListElement>(null);
   const prefersReduced = usePrefersReducedMotion();
+  // The composition panel is desktop-only, so it is mounted only where it can
+  // actually be seen — no hidden, un-observable triggers.
+  const showComposition = useMediaQuery("(min-width: 1024px)");
 
   // Draw the rail as the journey scrolls into view
   useLayoutEffect(() => {
@@ -170,9 +177,16 @@ export function Experience() {
         label?.classList.toggle("text-primary", focused);
       };
 
-      // Once-only entrance: node bursts in as the item first arrives
+      // Scrubbed entrance: the node and label resolve as the entry travels
+      // up the viewport, and unwind again if the user scrolls back.
       const reveal = gsap.timeline({
-        scrollTrigger: { trigger: item, start: "top 85%", once: true },
+        scrollTrigger: {
+          trigger: item,
+          start: "top 90%",
+          end: "top 56%",
+          scrub: 0.5,
+          invalidateOnRefresh: true,
+        },
       });
       if (node) {
         reveal.fromTo(
@@ -244,7 +258,8 @@ export function Experience() {
           </p>
         </Reveal>
 
-        <div ref={railRef} className="relative pl-7 sm:pl-9">
+        <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
+        <div ref={railRef} className="relative pl-7 sm:pl-9 lg:col-span-7">
           {/* rail */}
           <div
             aria-hidden="true"
@@ -284,6 +299,20 @@ export function Experience() {
               </li>
             ))}
           </ol>
+        </div>
+
+          {/* Working-document composition — the visual story of research →
+              analysis → decision → delivery, layered and scroll-assembled */}
+          {showComposition ? (
+            <aside
+              aria-hidden="true"
+              className="lg:col-span-5 lg:self-start lg:sticky lg:top-28"
+            >
+              <div className="relative aspect-[4/3] border border-ink/10 bg-card/40">
+                <TileVisual kind="experience" inset="7%" />
+              </div>
+            </aside>
+          ) : null}
         </div>
       </div>
 
