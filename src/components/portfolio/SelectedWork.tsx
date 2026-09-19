@@ -1,9 +1,10 @@
-import { ArrowRight, ArrowUp, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUp, ArrowUpRight, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { projects, type Project } from "@/data/projects";
 import { credentials, type Credential } from "@/data/credentials";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogTitle,
@@ -189,20 +190,38 @@ function CaseStudyDialog({
   const items = project ? narrativeItems(project) : [];
   return (
     <Dialog open={project !== null} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="modal-scroll max-h-[min(86dvh,760px)] border-ink/10 bg-background sm:max-w-3xl">
+      <DialogContent
+        // Close control sits in the sticky header, so it can't be scrolled out
+        // of reach while reading a long narrative.
+        showCloseButton={false}
+        className="modal-scroll block max-h-[min(86dvh,760px)] border-ink/10 bg-background sm:max-w-3xl"
+      >
         {project && (
-          <div className="px-0.5">
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="eyebrow">{project.kind}</span>
-              <span className="rounded-full border border-ink/15 px-3 py-1 text-[11px] font-semibold text-ink-muted">
-                {project.category}
-              </span>
+          <div>
+            <div className="sticky top-0 z-10 -mx-6 -mt-6 border-b border-ink/10 bg-background px-6 pt-6 pb-4">
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="eyebrow">{project.kind}</span>
+                    <span className="rounded-full border border-ink/15 px-3 py-1 text-[11px] font-semibold text-ink-muted">
+                      {project.category}
+                    </span>
+                  </div>
+                  <DialogTitle className="mt-4 text-3xl font-bold tracking-tight text-foreground">
+                    {project.title}
+                  </DialogTitle>
+                </div>
+                <DialogClose
+                  data-cursor
+                  className="shrink-0 rounded-full border border-ink/15 p-2 text-ink-muted transition-colors hover:border-ink/35 hover:text-foreground"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                  <span className="sr-only">Close</span>
+                </DialogClose>
+              </div>
             </div>
 
-            <DialogTitle className="mt-5 text-3xl font-bold tracking-tight text-foreground">
-              {project.title}
-            </DialogTitle>
-            <DialogDescription className="mt-3 text-[14.5px] leading-relaxed text-ink-soft">
+            <DialogDescription className="mt-5 text-[14.5px] leading-relaxed text-ink-soft">
               {project.excerpt}
             </DialogDescription>
 

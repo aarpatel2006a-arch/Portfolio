@@ -1,4 +1,4 @@
-import { ArrowUpRight, BadgeCheck, ExternalLink, Loader2 } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, ExternalLink, Loader2, X } from "lucide-react";
 import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { credentials, type Credential } from "@/data/credentials";
 import { gsap } from "@/lib/gsap";
@@ -11,6 +11,7 @@ const ResumePdf = lazy(() =>
 );
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -385,8 +386,14 @@ export function Credentials() {
       {/* Detail dialog */}
       <Dialog open={selected !== null} onOpenChange={(open) => !open && closeCredential()}>
         <DialogContent
+          // The close control lives in the sticky header below, so it stays
+          // reachable however far the certificate is scrolled.
+          showCloseButton={false}
           className={cn(
-            "modal-scroll max-h-[min(86dvh,760px)] border-ink/10 bg-background",
+            // `block` keeps the dialog itself as the one and only scroll
+            // container; the header sticks to the top of it, so the title and
+            // close button never scroll away with the content.
+            "modal-scroll block max-h-[min(86dvh,760px)] space-y-4 border-ink/10 bg-background",
             selected?.certificateFile || selected?.certificateImage
               ? "sm:max-w-3xl"
               : "sm:max-w-lg",
@@ -394,35 +401,52 @@ export function Credentials() {
         >
           {selected && (
             <>
-              <DialogHeader>
-                <div className="mb-2 flex items-center gap-3">
-                  <span
-                    className={cn(
-                      "rounded-full px-3 py-1 text-[11px] font-semibold",
-                      typeTone[selected.type],
-                    )}
+              <DialogHeader className="sticky top-0 z-10 -mx-6 -mt-6 border-b border-ink/10 bg-background px-6 pt-6 pb-4 text-left">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <div className="mb-2 flex flex-wrap items-center gap-3">
+                      <span
+                        className={cn(
+                          "rounded-full px-3 py-1 text-[11px] font-semibold",
+                          typeTone[selected.type],
+                        )}
+                      >
+                        {selected.type}
+                      </span>
+                      <span className="text-xs font-medium text-ink-muted">
+                        {selected.provider}
+                        {selected.date ? (
+                          <>
+                            <span
+                              className="mx-2 text-ink/25"
+                              aria-hidden="true"
+                            >
+                              ·
+                            </span>
+                            {selected.date}
+                          </>
+                        ) : null}
+                      </span>
+                    </div>
+                    <DialogTitle className="text-2xl font-bold tracking-tight">
+                      {selected.title}
+                    </DialogTitle>
+                  </div>
+                  <DialogClose
+                    data-cursor
+                    className="shrink-0 rounded-full border border-ink/15 p-2 text-ink-muted transition-colors hover:border-ink/35 hover:text-foreground"
                   >
-                    {selected.type}
-                  </span>
-                  <span className="text-xs font-medium text-ink-muted">
-                    {selected.provider}
-                    {selected.date ? (
-                      <>
-                        <span className="mx-2 text-ink/25" aria-hidden="true">
-                          ·
-                        </span>
-                        {selected.date}
-                      </>
-                    ) : null}
-                  </span>
+                    <X className="h-4 w-4" aria-hidden="true" />
+                    <span className="sr-only">Close</span>
+                  </DialogClose>
                 </div>
-                <DialogTitle className="text-2xl font-bold tracking-tight">
-                  {selected.title}
-                </DialogTitle>
-                <DialogDescription className="pt-3 text-[14px] leading-relaxed text-ink-soft">
-                  {selected.description}
-                </DialogDescription>
               </DialogHeader>
+
+              {/* Sits in the scrolling body, not the sticky header, so a long
+                  description can't push the close control out of reach. */}
+              <DialogDescription className="text-[14px] leading-relaxed text-ink-soft">
+                {selected.description}
+              </DialogDescription>
 
               {selected.certificateFile ? (
                 <>
