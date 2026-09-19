@@ -217,6 +217,18 @@
   }
 }
 
+/* ── Modal scroll area ───────────────────────────────────────────────────────
+   The modal's own content is the element that scrolls — one scroll container,
+   never a nested one. `overscroll-behavior: contain` stops the gesture from
+   chaining into the page behind the modal once it reaches the top or bottom,
+   and `data-lenis-prevent` (set on the dialog) keeps the global smooth-scroll
+   engine from swallowing the wheel before it arrives here. */
+.modal-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
 /* ── Editorial surfaces ───────────────────────────────────────────────────── */
 @layer components {
   .glass {

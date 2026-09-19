@@ -12,6 +12,7 @@ import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { fileExists } from "@/lib/file-status";
 import { scrollToSection, scrollToTop } from "@/lib/scroll";
 import { useMediaQuery } from "@/hooks/use-media-query";
+import { useSmoothScrollLock } from "@/hooks/use-smooth-scroll-lock";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
@@ -188,7 +189,7 @@ function CaseStudyDialog({
   const items = project ? narrativeItems(project) : [];
   return (
     <Dialog open={project !== null} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[85svh] overflow-y-auto border-ink/10 bg-background sm:max-w-3xl">
+      <DialogContent className="modal-scroll max-h-[min(86dvh,760px)] border-ink/10 bg-background sm:max-w-3xl">
         {project && (
           <div className="px-0.5">
             <div className="flex flex-wrap items-center gap-3">
@@ -260,7 +261,7 @@ function FeaturedCaseStudy({
   onOpen,
 }: {
   project: Project;
-  onOpen: () => void;
+  onOpen: (trigger: HTMLElement) => void;
 }) {
   return (
     <Reveal clip>
@@ -271,7 +272,7 @@ function FeaturedCaseStudy({
             <button
               type="button"
               data-cursor
-              onClick={onOpen}
+              onClick={(event) => onOpen(event.currentTarget)}
               className="group inline-flex shrink-0 items-center gap-1.5 text-[12.5px] font-semibold text-foreground"
             >
               Read case study
@@ -322,7 +323,7 @@ function CaseStudyCard({
 }: {
   project: Project;
   index: number;
-  onOpen: () => void;
+  onOpen: (trigger: HTMLElement) => void;
 }) {
   return (
     <article
@@ -373,7 +374,7 @@ function CaseStudyCard({
         <button
           type="button"
           data-cursor
-          onClick={onOpen}
+          onClick={(event) => onOpen(event.currentTarget)}
           className="group/cta inline-flex shrink-0 items-center gap-2 text-[13px] font-semibold text-foreground"
         >
           Read case study
@@ -430,6 +431,26 @@ export function SelectedWork() {
   const featured = projects.find((p) => p.featured) ?? projects[0];
   const rest = projects.filter((p) => p.id !== featured?.id);
   const [selected, setSelected] = useState<Project | null>(null);
+
+  // The control that opened the case study, so focus returns to it on close.
+  const triggerRef = useRef<HTMLElement | null>(null);
+
+  // While a case study is open the page's smooth-scroll engine is paused:
+  // Lenis otherwise consumes the wheel before the dialog can scroll.
+  useSmoothScrollLock(selected !== null);
+
+  const openCaseStudy = (project: Project, trigger: HTMLElement) => {
+    triggerRef.current = trigger;
+    setSelected(project);
+  };
+
+  const closeCaseStudy = () => {
+    setSelected(null);
+    // preventScroll keeps the page exactly where the reader left it.
+    window.requestAnimationFrame(() =>
+      triggerRef.current?.focus({ preventScroll: true }),
+    );
+  };
 
   const prefersReduced = usePrefersReducedMotion();
   const fineDesktop = useMediaQuery("(min-width: 1024px) and (pointer: fine)");
@@ -554,7 +575,7 @@ export function SelectedWork() {
       {featured ? (
         <FeaturedCaseStudy
           project={featured}
-          onOpen={() => setSelected(featured)}
+          onOpen={(trigger) => openCaseStudy(featured, trigger)}
         />
       ) : null}
 
@@ -598,7 +619,7 @@ export function SelectedWork() {
                   key={project.id}
                   project={project}
                   index={i}
-                  onOpen={() => setSelected(project)}
+                  onOpen={(trigger) => openCaseStudy(project, trigger)}
                 />
               ))}
 
@@ -633,7 +654,9 @@ export function SelectedWork() {
                     <button
                       type="button"
                       data-cursor
-                      onClick={() => setSelected(project)}
+                      onClick={(event) =>
+                        openCaseStudy(project, event.currentTarget)
+                      }
                       className="group inline-flex shrink-0 items-center gap-1.5 text-[12.5px] font-semibold text-foreground"
                     >
                       Read case study
@@ -656,7 +679,7 @@ export function SelectedWork() {
         )}
       </div>
 
-      <CaseStudyDialog project={selected} onClose={() => setSelected(null)} />
+      <CaseStudyDialog project={selected} onClose={closeCaseStudy} />
     </Section>
   );
 }

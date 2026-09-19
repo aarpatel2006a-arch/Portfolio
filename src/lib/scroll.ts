@@ -53,6 +53,34 @@ export function scrollToTop() {
 }
 
 /**
+ * Ref count for overlays that pause the smooth-scroll engine. Lenis intercepts
+ * wheel events at the document level and calls `preventDefault()`, so while a
+ * modal is open the wheel must be released from Lenis — otherwise the modal's
+ * own scroll container never receives the gesture.
+ */
+let smoothScrollPauses = 0;
+
+/**
+ * Pauses smooth scrolling (halting any in-flight animation) without locking
+ * the document. Containers marked with `data-lenis-prevent` — every modal
+ * scroll area — are exempt from Lenis entirely, so they keep scrolling
+ * natively while the page behind them is held still.
+ *
+ * Ref counted: nesting overlays can't resume scrolling early, and repeated
+ * open/close cycles can't leave the engine stuck.
+ */
+export function pauseSmoothScroll() {
+  smoothScrollPauses += 1;
+  if (smoothScrollPauses === 1) lenis?.stop();
+}
+
+/** Releases one pause. Scrolling resumes when the last overlay closes. */
+export function resumeSmoothScroll() {
+  smoothScrollPauses = Math.max(0, smoothScrollPauses - 1);
+  if (smoothScrollPauses === 0) lenis?.start();
+}
+
+/**
  * Locks page scrolling while a full-screen overlay (e.g. the mobile menu)
  * is open. Pauses Lenis and pins the document height via
  * `html[data-scroll-lock]` so touch devices can't scroll the page behind

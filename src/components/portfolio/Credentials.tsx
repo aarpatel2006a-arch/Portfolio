@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { fileExists } from "@/lib/file-status";
+import { useSmoothScrollLock } from "@/hooks/use-smooth-scroll-lock";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
 
@@ -98,7 +99,8 @@ function CredentialCard({
 }: {
   credential: Credential;
   index: number;
-  onOpen: () => void;
+  /** Receives the card element so focus can be returned to it on close. */
+  onOpen: (trigger: HTMLElement) => void;
 }) {
   const rotations = [-1.4, 1, -0.8, 1.3, -1.2, 0.7, -1, 1.1, -0.6];
   const rotation = rotations[index % rotations.length];
@@ -107,7 +109,7 @@ function CredentialCard({
     <button
       type="button"
       data-cursor
-      onClick={onOpen}
+      onClick={(event) => onOpen(event.currentTarget)}
       aria-haspopup="dialog"
       className="group relative flex h-full w-[70vw] shrink-0 snap-start flex-col border border-ink/12 bg-card text-left shadow-[0_14px_40px_-26px_rgba(36,54,77,0.3)] transition-all duration-500 hover:-translate-y-1.5 hover:shadow-[0_30px_70px_-30px_rgba(36,54,77,0.4)] sm:w-[44vw] md:w-full [transform:rotate(var(--rot))] hover:[transform:rotate(0deg)_scale(1.02)]"
       style={{ "--rot": `${rotation}deg` } as CSSProperties}
@@ -301,6 +303,26 @@ export function Credentials() {
   const gridRef = useRef<HTMLUListElement>(null);
   const prefersReduced = usePrefersReducedMotion();
 
+  // The card that opened the dialog, so focus goes back where it came from.
+  const triggerRef = useRef<HTMLElement | null>(null);
+
+  // While a credential is open the page's smooth-scroll engine is paused:
+  // Lenis otherwise consumes the wheel before the dialog can scroll.
+  useSmoothScrollLock(selected !== null);
+
+  const openCredential = (credential: Credential, trigger: HTMLElement) => {
+    triggerRef.current = trigger;
+    setSelected(credential);
+  };
+
+  const closeCredential = () => {
+    setSelected(null);
+    // preventScroll keeps the page exactly where the reader left it.
+    window.requestAnimationFrame(() =>
+      triggerRef.current?.focus({ preventScroll: true }),
+    );
+  };
+
   // Subtle scroll-linked parallax: the credential grid shifts slightly
   // upward as it enters the viewport, creating a cinematic depth effect
   useLayoutEffect(() => {
@@ -353,7 +375,7 @@ export function Credentials() {
               <CredentialCard
                 credential={credential}
                 index={i}
-                onOpen={() => setSelected(credential)}
+                onOpen={(trigger) => openCredential(credential, trigger)}
               />
             </li>
           </Reveal>
@@ -361,10 +383,10 @@ export function Credentials() {
       </ul>
 
       {/* Detail dialog */}
-      <Dialog open={selected !== null} onOpenChange={(open) => !open && setSelected(null)}>
+      <Dialog open={selected !== null} onOpenChange={(open) => !open && closeCredential()}>
         <DialogContent
           className={cn(
-            "max-h-[min(85svh,720px)] overflow-y-auto border-ink/10 bg-background",
+            "modal-scroll max-h-[min(86dvh,760px)] border-ink/10 bg-background",
             selected?.certificateFile || selected?.certificateImage
               ? "sm:max-w-3xl"
               : "sm:max-w-lg",
