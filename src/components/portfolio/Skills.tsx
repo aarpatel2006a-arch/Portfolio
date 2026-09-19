@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { skillClusters, type SkillCluster } from "@/data/skills";
 import { Section } from "./Section";
+import { CapabilityMap } from "./TileArtwork";
 import { TileVisual } from "./TileVisual";
 
 function Row({ cluster }: { cluster: SkillCluster }) {
@@ -48,10 +49,12 @@ function Row({ cluster }: { cluster: SkillCluster }) {
 /**
  * Expertise — an interactive capability index.
  *
- * The companion panel is a capability map: four clusters wired into a central
- * hub. It assembles node by node, edge by edge, as it enters the viewport and
- * disassembles in reverse on the way back up. Hovering a row isolates that
- * cluster inside the map, so the index and the visual read as one system.
+ * The companion panel is the same index, plotted: the four clusters the rows
+ * list, each a pod of nodes wired into a central hub, captioned with their own
+ * numbers and labels. It assembles cluster by cluster as it enters the
+ * viewport and disassembles in reverse on the way back up, and hovering a row
+ * isolates that cluster inside the map — the index and the visual are one
+ * system, not two.
  *
  * Everything is rendered with real DOM/SVG — no stock imagery, no invented
  * scores. All content is readable without hover or JS.
@@ -80,12 +83,17 @@ export function Skills() {
           ))}
         </div>
 
-        {/* Capability map + professional toolkit — the visual companions to
-            the index: capability as a connected system, and the working
-            toolkit as a structured operations surface. */}
+        {/* Capability map — the index plotted, cluster by cluster */}
         <aside className="lg:sticky lg:top-28 lg:col-span-5">
           <div className="relative aspect-[4/3] overflow-hidden border border-ink/10 bg-card">
-            <TileVisual kind="capability" inset="3%" />
+            <TileVisual name="capability-map" inset="2%">
+              <CapabilityMap
+                clusters={skillClusters.map((cluster) => ({
+                  index: cluster.index,
+                  label: cluster.label,
+                }))}
+              />
+            </TileVisual>
             {/* frame ticks */}
             <span
               className="absolute top-3 left-3 h-3 w-3 border-t border-l border-ink/15"
@@ -96,14 +104,6 @@ export function Skills() {
               aria-hidden="true"
             />
           </div>
-
-          <div className="relative mt-5 aspect-[4/3] overflow-hidden border border-ink/10 bg-card">
-            <TileVisual kind="tools" inset="3%" start="top 96%" end="top 58%" />
-          </div>
-
-          <p className="mt-4 text-[11.5px] leading-relaxed text-ink-muted">
-            Abstract capability map and working toolkit — no performance scores.
-          </p>
         </aside>
       </div>
     </Section>

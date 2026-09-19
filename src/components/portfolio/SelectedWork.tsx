@@ -1,6 +1,7 @@
 import { ArrowRight, ArrowUp, ArrowUpRight } from "lucide-react";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { projects, type Project } from "@/data/projects";
+import { credentials, type Credential } from "@/data/credentials";
 import {
   Dialog,
   DialogContent,
@@ -8,31 +9,16 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { fileExists } from "@/lib/file-status";
 import { scrollToSection, scrollToTop } from "@/lib/scroll";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
-import { TileVisual, buildTileReveal, type TileKind } from "./TileVisual";
 
-/**
- * Each case study gets its own visual story, chosen for what the work is
- * actually about — finance, operations, strategy, research or systems.
- */
-const VISUALS: Record<string, TileKind> = {
-  "jpm-quant-research": "finance",
-  "goldman-operations": "operations",
-  "siemens-project-management": "operations",
-  "bcg-strategy-consulting": "strategy",
-  "mastercard-advisors": "strategy",
-  "tata-esg": "research",
-  "deloitte-data-analytics": "finance",
-  "sap-s4hana": "tools",
-  "sap-business-ai": "tools",
-};
-
-function visualFor(project: Project): TileKind {
-  return VISUALS[project.id] ?? "finance";
+/** The credential that backs a case study — the evidence for the record. */
+function evidenceFor(project: Project): Credential | undefined {
+  return credentials.find((credential) => credential.id === project.credentialId);
 }
 
 /** Builds the five-part case-study narrative from the project data. */
@@ -73,6 +59,121 @@ function CredentialLink({ onDone }: { onDone?: () => void }) {
         aria-hidden="true"
       />
     </a>
+  );
+}
+
+/**
+ * The evidence plate: the case study's own certificate, shown as a document
+ * lying on the tile, captioned with what it is and who issued it. If the file
+ * isn't reachable the plate falls back to the record's own metadata rather
+ * than to decoration.
+ *
+ * `reveal="card"` leaves the animation to the surrounding horizontal card;
+ * `reveal="self"` builds a scrubbed reveal from the plate's own position.
+ */
+function EvidencePlate({
+  project,
+  reveal = "self",
+}: {
+  project: Project;
+  reveal?: "self" | "card";
+}) {
+  const credential = evidenceFor(project);
+  const src = credential?.certificateImage ?? credential?.badgeImage;
+  const [available, setAvailable] = useState<boolean | null>(src ? null : false);
+  const plateRef = useRef<HTMLDivElement>(null);
+  const prefersReduced = usePrefersReducedMotion();
+
+  useEffect(() => {
+    if (!src) return;
+    let cancelled = false;
+    fileExists(src).then((exists) => {
+      if (!cancelled) setAvailable(exists);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [src]);
+
+  useLayoutEffect(() => {
+    if (reveal !== "self" || prefersReduced) return;
+    const plate = plateRef.current;
+    if (!plate) return;
+
+    const image = plate.querySelector("[data-plate-image]");
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: plate,
+        start: "top 94%",
+        end: "top 62%",
+        scrub: 0.5,
+        invalidateOnRefresh: true,
+      },
+    });
+    tl.fromTo(
+      plate,
+      { opacity: 0, scale: 0.97, clipPath: "inset(10% 0% 0% 0%)" },
+      {
+        opacity: 1,
+        scale: 1,
+        clipPath: "inset(0% 0% 0% 0%)",
+        duration: 1,
+        ease: "power3.out",
+      },
+      0,
+    );
+    if (image) {
+      // The document settles inside the plate — a whisper of depth, no more
+      tl.fromTo(image, { scale: 1.05 }, { scale: 1, duration: 1.2, ease: "power3.out" }, 0);
+    }
+
+    return () => {
+      tl.scrollTrigger?.kill();
+      tl.kill();
+    };
+  }, [prefersReduced, reveal, src]);
+
+  return (
+    <div
+      ref={plateRef}
+      data-card-plate
+      className="relative flex aspect-[4/3] w-full flex-col overflow-hidden border border-ink/10 bg-card/40"
+    >
+      {available ? (
+        <div
+          className="flex min-h-0 flex-1 items-center justify-center p-3 sm:p-4"
+          data-plate-image
+        >
+          <img
+            src={src}
+            alt={`${credential?.title ?? project.title} certificate`}
+            loading="lazy"
+            onError={() => setAvailable(false)}
+            className="max-h-full max-w-full object-contain shadow-[0_14px_28px_-14px_rgba(36,54,77,0.4)]"
+          />
+        </div>
+      ) : (
+        /* No scan reachable — the record describes itself instead */
+        <div className="flex min-h-0 flex-1 flex-col justify-between p-4">
+          <span className="eyebrow">{project.kind}</span>
+          <div>
+            <p className="text-[14px] font-semibold leading-snug text-foreground">
+              {credential?.provider ?? project.category}
+            </p>
+            <p className="mt-1 text-[12px] leading-relaxed text-ink-muted">
+              {credential?.title ?? project.title}
+            </p>
+          </div>
+        </div>
+      )}
+
+      <div className="flex shrink-0 items-center justify-between gap-3 border-t border-ink/10 bg-card/70 px-3 py-2">
+        <span className="eyebrow">Certificate</span>
+        <span className="truncate text-[11px] font-medium text-ink-muted">
+          {credential?.provider ?? project.category}
+        </span>
+      </div>
+    </div>
   );
 }
 
@@ -151,8 +252,8 @@ function CaseStudyDialog({
 }
 
 /**
- * The featured case study — an editorial row: the record on the left, and the
- * analytical composition it belongs to on the right.
+ * The featured case study — editorial copy on the left, the certificate that
+ * backs it on the right.
  */
 function FeaturedCaseStudy({
   project,
@@ -202,39 +303,25 @@ function FeaturedCaseStudy({
           ) : null}
         </div>
 
-        {/* Analytical composition for the featured record */}
         <div className="md:col-span-5">
-          <div className="relative aspect-[4/3] border border-ink/10 bg-card/40">
-            <TileVisual kind={visualFor(project)} inset="5%" />
-            <span
-              className="absolute top-3 left-3 h-3 w-3 border-t border-l border-ink/15"
-              aria-hidden="true"
-            />
-            <span
-              className="absolute right-3 bottom-3 h-3 w-3 border-r border-b border-ink/15"
-              aria-hidden="true"
-            />
-          </div>
+          <EvidencePlate project={project} />
         </div>
       </article>
     </Reveal>
   );
 }
 
-/** A case-study card: record at the top, composition in the middle, CTA at the base. */
+/**
+ * A case-study card: the record at the top, its certificate in the middle,
+ * tools + CTA at the base.
+ */
 function CaseStudyCard({
   project,
   index,
-  animated,
   onOpen,
 }: {
   project: Project;
   index: number;
-  /**
-   * Let the tile run its own scroll reveal. False inside the pinned
-   * horizontal gallery, where the card timeline drives the layers instead.
-   */
-  animated: boolean;
   onOpen: () => void;
 }) {
   return (
@@ -261,20 +348,10 @@ function CaseStudyCard({
         </p>
       </div>
 
-      {/* The composition occupies the middle of the tile — never dead space.
-          The plate is sized from the available height so the artwork always
-          lands at its native 4:3 and never letterboxes. */}
+      {/* The certificate fills the middle of the tile — never dead space */}
       <div className="my-6 flex min-h-0 flex-1 items-center justify-center">
-        <div
-          data-card-visual
-          className="relative aspect-[4/3] h-full max-h-full w-auto max-w-full border border-ink/10 bg-card/40"
-        >
-          <TileVisual
-            kind={visualFor(project)}
-            animate={animated}
-            inset="4%"
-            interactive={animated}
-          />
+        <div className="aspect-[4/3] h-full max-h-full w-auto max-w-full">
+          <EvidencePlate project={project} reveal="card" />
         </div>
       </div>
 
@@ -309,11 +386,12 @@ function CaseStudyCard({
 
 /** Builds the reversible internal motion for one horizontal card. */
 function buildCardTimeline(card: HTMLElement) {
-  const visual = card.querySelector<HTMLElement>("[data-card-visual]");
   const tl = gsap.timeline();
   const head = card.querySelector("[data-card-part='head']");
   const title = card.querySelector("h3");
   const excerpt = card.querySelector("p");
+  const plate = card.querySelector("[data-card-plate]");
+  const image = card.querySelector("[data-plate-image]");
   const foot = card.querySelector("[data-card-part='foot']");
 
   if (head) {
@@ -325,11 +403,25 @@ function buildCardTimeline(card: HTMLElement) {
   if (excerpt) {
     tl.fromTo(excerpt, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.7, ease: "power2.out" }, 0.16);
   }
-  if (foot) {
-    tl.fromTo(foot, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 0.34);
+  if (plate) {
+    tl.fromTo(
+      plate,
+      { opacity: 0, scale: 0.97, clipPath: "inset(10% 0% 0% 0%)" },
+      {
+        opacity: 1,
+        scale: 1,
+        clipPath: "inset(0% 0% 0% 0%)",
+        duration: 0.9,
+        ease: "power3.out",
+      },
+      0.12,
+    );
   }
-  if (visual) {
-    tl.add(buildTileReveal(visual), 0.12);
+  if (image) {
+    tl.fromTo(image, { scale: 1.05 }, { scale: 1, duration: 1.1, ease: "power3.out" }, 0.12);
+  }
+  if (foot) {
+    tl.fromTo(foot, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 0.32);
   }
   return tl;
 }
@@ -427,7 +519,7 @@ export function SelectedWork() {
 
     setup();
 
-    // Recalculate once fonts and layout have settled (and again after images).
+    // Recalculate once fonts and layout have settled.
     const refresh = window.setTimeout(() => ScrollTrigger.refresh(), 400);
     const fonts = typeof document !== "undefined" ? document.fonts : null;
     fonts?.ready
@@ -506,7 +598,6 @@ export function SelectedWork() {
                   key={project.id}
                   project={project}
                   index={i}
-                  animated={false}
                   onOpen={() => setSelected(project)}
                 />
               ))}
@@ -555,12 +646,8 @@ export function SelectedWork() {
                   <p className="mt-3 max-w-xl text-[13.5px] leading-relaxed text-ink-muted">
                     {project.excerpt}
                   </p>
-                  <div className="relative mt-6 aspect-[4/3] w-full max-w-[460px] border border-ink/10 bg-card/40">
-                    <TileVisual
-                      kind={visualFor(project)}
-                      inset="4%"
-                      interactive={false}
-                    />
+                  <div className="mt-6 max-w-[460px]">
+                    <EvidencePlate project={project} />
                   </div>
                 </li>
               </Reveal>

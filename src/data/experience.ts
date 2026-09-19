@@ -75,6 +75,12 @@ export type JourneyEntry = {
   label: string;
   description: string;
   category: "academic" | "research" | "analysis" | "leadership";
+  /**
+   * The same date range as `period`, expressed as decimal years so it can be
+   * plotted on the journey chart next to the list. Presentational only — it
+   * plots the facts already stated in `period`, it never adds new ones.
+   */
+  span: [number, number];
 };
 
 export const journey: JourneyEntry[] = [
@@ -85,6 +91,7 @@ export const journey: JourneyEntry[] = [
     description:
       "Began a Bachelor of Business Administration in Banking & Financial Support Services at SAGE University Indore — building the analytical and financial base.",
     category: "academic",
+    span: [2023, 2026.5],
   },
   {
     id: "research",
@@ -93,6 +100,7 @@ export const journey: JourneyEntry[] = [
     description:
       "Research intern at the Indian Council of Social Science Research — systematic data collection, validation, documentation and database integrity.",
     category: "research",
+    span: [2025.25, 2025.75],
   },
   {
     id: "analysis",
@@ -101,6 +109,7 @@ export const journey: JourneyEntry[] = [
     description:
       "Business Analyst at Investvia — market and competitive research, financial trend analysis, Excel-based tracking models and data-driven reporting.",
     category: "analysis",
+    span: [2025.92, 2026.17],
   },
   {
     id: "leadership",
@@ -109,5 +118,6 @@ export const journey: JourneyEntry[] = [
     description:
       "Event Coordinator at SAGE University — six major events, end-to-end logistics, vendor coordination and team leadership.",
     category: "leadership",
+    span: [2023, 2026.5],
   },
 ];

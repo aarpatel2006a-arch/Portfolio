@@ -17,25 +17,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { fileExists } from "@/lib/file-status";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
-import { TileVisual } from "./TileVisual";
-
-/** Module-level cache for public-file reachability checks, so repeated
- *  dialog opens never re-hit the network and the gallery stays snappy on
- *  slow mobile connections. */
-const fileStatusCache = new Map<string, Promise<boolean>>();
-
-function fileExists(url: string): Promise<boolean> {
-  let cached = fileStatusCache.get(url);
-  if (!cached) {
-    cached = fetch(url, { method: "HEAD" })
-      .then((res) => res.ok)
-      .catch(() => false);
-    fileStatusCache.set(url, cached);
-  }
-  return cached;
-}
 
 /** Human label for a verification link — names Credly explicitly when the
  *  badge lives there (as requested for the McKinsey Forward badge). */
@@ -69,17 +53,6 @@ function DocumentCover({ credential }: { credential: Credential }) {
 
   return (
     <div className="relative flex aspect-[4/5] flex-col justify-between overflow-hidden border-b border-ink/10 bg-[#fdfbf5] p-5">
-      {/* When there is no certificate scan to show, the cover becomes a
-          designed archive composition instead of empty typography — a
-          conceptual record, never a fabricated certificate. */}
-      {imgOk === false ? (
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-60"
-        >
-          <TileVisual kind="credentials" inset="2%" fit="slice" interactive={false} />
-        </span>
-      ) : null}
       {imgOk ? (
         /* Show the certificate in full — like a document lying on the tile,
            never a cropped close-up. Works for both landscape certificates

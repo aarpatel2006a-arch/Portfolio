@@ -1,10 +1,11 @@
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { journey, roles, type Role } from "@/data/experience";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
+import { JourneyChart } from "./TileArtwork";
 import { TileVisual } from "./TileVisual";
 
 function RoleRow({ role }: { role: Role }) {
@@ -125,9 +126,12 @@ export function Experience() {
   const lineRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLOListElement>(null);
   const prefersReduced = usePrefersReducedMotion();
-  // The composition panel is desktop-only, so it is mounted only where it can
+  // The chart panel is desktop-only, so it is mounted only where it can
   // actually be seen — no hidden, un-observable triggers.
-  const showComposition = useMediaQuery("(min-width: 1024px)");
+  const showChart = useMediaQuery("(min-width: 1024px)");
+  // Hovering a journey entry isolates its bar in the chart, so the narrative
+  // list and the plotted record stay locked together.
+  const [activeEntry, setActiveEntry] = useState<string | null>(null);
 
   // Draw the rail as the journey scrolls into view
   useLayoutEffect(() => {
@@ -274,7 +278,13 @@ export function Experience() {
 
           <ol ref={listRef} className="space-y-14">
             {journey.map((entry) => (
-              <li key={entry.id} className="relative">
+              <li
+                key={entry.id}
+                data-journey-id={entry.id}
+                className="relative"
+                onMouseEnter={() => setActiveEntry(entry.id)}
+                onMouseLeave={() => setActiveEntry(null)}
+              >
                 <span
                   data-node
                   aria-hidden="true"
@@ -301,15 +311,14 @@ export function Experience() {
           </ol>
         </div>
 
-          {/* Working-document composition — the visual story of research →
-              analysis → decision → delivery, layered and scroll-assembled */}
-          {showComposition ? (
-            <aside
-              aria-hidden="true"
-              className="lg:col-span-5 lg:self-start lg:sticky lg:top-28"
-            >
+          {/* The same journey, plotted: each entry's real date span on a year
+              axis, labelled with the entries the list shows. */}
+          {showChart ? (
+            <aside className="lg:col-span-5 lg:self-start lg:sticky lg:top-28">
               <div className="relative aspect-[4/3] border border-ink/10 bg-card/40">
-                <TileVisual kind="experience" inset="7%" />
+                <TileVisual name="journey-chart" inset="3%" interactive={false}>
+                  <JourneyChart entries={journey} activeId={activeEntry} />
+                </TileVisual>
               </div>
             </aside>
           ) : null}

@@ -415,23 +415,25 @@
   .expertise-area:has([data-expert-row="04"]:hover) [data-map-cluster="04"] .viz-line-soft {
     stroke: color-mix(in srgb, var(--bronze) 55%, transparent);
   }
+  .expertise-area:has([data-expert-row="01"]:hover) [data-map-cluster="01"] .viz-text,
+  .expertise-area:has([data-expert-row="02"]:hover) [data-map-cluster="02"] .viz-text,
+  .expertise-area:has([data-expert-row="03"]:hover) [data-map-cluster="03"] .viz-text,
+  .expertise-area:has([data-expert-row="04"]:hover) [data-map-cluster="04"] .viz-text {
+    fill: var(--bronze);
+  }
 }
 
-/* SVG drawing helpers for the tile compositions and abstract marks */
+/* ── Tile visual language ──────────────────────────────────────────────────
+   One shared set of strokes, nodes, text and fills, used only by the two
+   data-driven compositions (the capability map and the journey chart). */
 .viz-line-soft {
   stroke: color-mix(in srgb, var(--ink) 12%, transparent);
 }
 .viz-line {
   stroke: color-mix(in srgb, var(--ink) 30%, transparent);
 }
-.viz-line-strong {
-  stroke: var(--ink);
-}
 .viz-accent {
   stroke: var(--bronze);
-}
-.viz-accent-fill {
-  fill: color-mix(in srgb, var(--bronze) 16%, transparent);
 }
 .viz-node {
   fill: var(--card);
@@ -441,28 +443,65 @@
   fill: var(--bronze);
   stroke: var(--bronze);
 }
-
-/* Tile visual language — one shared set of surfaces, fills and textures so
-   every tile reads as part of the same editorial system. */
 .viz-dot {
   fill: color-mix(in srgb, var(--ink) 16%, transparent);
-}
-.viz-panel {
-  fill: var(--card);
-  stroke: color-mix(in srgb, var(--ink) 14%, transparent);
-}
-.viz-panel-soft {
-  fill: color-mix(in srgb, var(--card) 58%, transparent);
-  stroke: color-mix(in srgb, var(--ink) 10%, transparent);
-}
-.viz-band {
-  fill: color-mix(in srgb, var(--ink) 9%, transparent);
 }
 .viz-hatch {
   fill: color-mix(in srgb, var(--ink) 7%, transparent);
 }
-.viz-fill-soft {
-  fill: color-mix(in srgb, var(--bronze) 7%, transparent);
+
+/* Labels inside a plotted composition — every one of them repeats text that
+   exists in the surrounding section, so they stay inside the aria-hidden
+   artwork rather than introducing new content. */
+.viz-text,
+.viz-text-sm,
+.viz-text-ink,
+.viz-text-strong,
+.viz-text-accent {
+  font-family: var(--font-sans);
+  letter-spacing: 0.01em;
+}
+.viz-text {
+  font-size: 8px;
+  font-weight: 500;
+  fill: var(--ink-muted);
+}
+.viz-text-sm {
+  font-size: 7px;
+  font-weight: 500;
+  fill: var(--ink-muted);
+}
+.viz-text-ink {
+  font-size: 8px;
+  font-weight: 600;
+  fill: var(--ink-soft);
+}
+.viz-text-strong {
+  font-size: 8px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.viz-text-accent {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 9px;
+  fill: var(--bronze);
+}
+
+/* Journey chart — a hovered entry's bar picks up the accent */
+.journey-bar {
+  transition: fill 0.35s ease;
+}
+.journey-bar-active {
+  fill: color-mix(in srgb, var(--bronze) 45%, transparent);
+}
+
+/* Step numerals in the "how I think" sequence */
+.step-index {
+  transition: color 0.35s ease;
+}
+.step-index-active {
+  color: var(--bronze);
 }
 
 /* ── Experience timeline ────────────────────────────────────────────────── */

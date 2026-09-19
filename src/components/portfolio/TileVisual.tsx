@@ -1,34 +1,29 @@
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
-import { TileArtwork, type TileKind } from "./TileArtwork";
 
-export type { TileKind };
-
-type LayerKey = "grid" | "struct" | "data" | "primary" | "fore";
+type LayerKey = "grid" | "struct" | "data" | "bars" | "primary" | "fore";
 
 /** Cursor-proximity depth per layer (x in px, y as a percentage of layer). */
 const DEPTH: Record<LayerKey, { x: number; y: number }> = {
   grid: { x: 2, y: 0.4 },
   struct: { x: 3, y: 0.6 },
   data: { x: 4.5, y: 0.9 },
+  bars: { x: 5.5, y: 1.1 },
   primary: { x: 6.5, y: 1.3 },
   fore: { x: 8.5, y: 1.7 },
 };
 
-/**
- * Collects the five layers of a tile. Exported so composable callers (for
- * example the horizontal case-study gallery, where scroll is horizontal) can
- * drive the very same reveal from their own ScrollTrigger.
- */
-export function tileLayerTargets(root: HTMLElement | SVGElement) {
+/** Collects the animation layers of a tile, in reading order. */
+function tileLayerTargets(root: HTMLElement | SVGElement) {
   const q = (selector: string) =>
     Array.from(root.querySelectorAll<SVGElement>(selector));
   return {
     grid: q('[data-tv="grid"]'),
     struct: q('[data-tv="struct"] > *'),
     data: q('[data-tv="data"] > *'),
+    bars: q("[data-tv-bar]"),
     primary: q('[data-tv="primary"]'),
     fore: q('[data-tv="fore"]'),
     draws: q("[data-tv-draw]"),
@@ -36,15 +31,15 @@ export function tileLayerTargets(root: HTMLElement | SVGElement) {
 }
 
 /**
- * The tile reveal: background appears, structure resolves, information
- * populates, the primary object settles, then foreground detail arrives.
+ * The tile reveal: background appears, structure resolves, measured values
+ * populate, the primary object settles, then foreground detail arrives.
  *
- * Returns a plain timeline with no scroll trigger of its own — the caller
- * decides what drives it. Because every value is written by a scrubbed
- * timeline, progress is a pure function of scroll position in both
- * directions: reverse the scroll and the layers disassemble in exact reverse.
+ * Returns a plain timeline with no scroll trigger of its own — `TileVisual`
+ * attaches one. Because every value is written by a scrubbed timeline,
+ * progress is a pure function of scroll position in both directions: reverse
+ * the scroll and the layers disassemble in exact reverse.
  */
-export function buildTileReveal(
+function buildTileReveal(
   root: HTMLElement | SVGElement,
   { compact = false }: { compact?: boolean } = {},
 ) {
@@ -76,12 +71,13 @@ export function buildTileReveal(
       0.2,
     );
   }
-  if (t.primary.length) {
+  if (t.bars.length) {
+    // Measured values grow out of their own starting point.
     tl.fromTo(
-      t.primary,
-      { opacity: 0, y: 16 * s, scale: 0.99 },
-      { opacity: 1, y: 0, scale: 1, duration: 0.9, ease: "power3.out" },
-      0.34,
+      t.bars,
+      { scaleX: 0, opacity: 0.35, transformOrigin: "0% 50%" },
+      { scaleX: 1, opacity: 1, duration: 0.9, ease: "power3.out", stagger: 0.09 },
+      0.28,
     );
   }
   if (t.draws.length) {
@@ -98,12 +94,20 @@ export function buildTileReveal(
       0.3,
     );
   }
+  if (t.primary.length) {
+    tl.fromTo(
+      t.primary,
+      { opacity: 0, y: 16 * s, scale: 0.99 },
+      { opacity: 1, y: 0, scale: 1, duration: 0.9, ease: "power3.out" },
+      0.4,
+    );
+  }
   if (t.fore.length) {
     tl.fromTo(
       t.fore,
       { opacity: 0, y: 6 * s },
       { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" },
-      0.62,
+      0.66,
     );
   }
 
@@ -111,7 +115,10 @@ export function buildTileReveal(
 }
 
 type TileVisualProps = {
-  kind: TileKind;
+  /** The artwork: SVG content laid out in `data-tv-*` layers. */
+  children: ReactNode;
+  /** Identifier for the tile root (data attribute only). */
+  name: string;
   className?: string;
   /** Drive the layer reveal from this tile's own scroll position. */
   animate?: boolean;
@@ -123,23 +130,20 @@ type TileVisualProps = {
   end?: string;
   /** Inset the artwork from the tile edges. */
   inset?: string;
-  /**
-   * How the composition meets a tile that isn't 4:3 — `meet` letterboxes,
-   * `slice` fills and crops the margins.
-   */
-  fit?: "meet" | "slice";
 };
 
 /**
- * A tile visual — a designed, layered composition with a scroll-linked,
- * fully reversible internal animation and near-imperceptible pointer depth.
+ * A tile visual — a designed, layered composition with a scroll-linked, fully
+ * reversible internal animation and near-imperceptible pointer depth.
  *
- * Purely decorative: `aria-hidden`, and it never carries content. Tiles are
+ * Purely decorative: `aria-hidden`, and it never carries information that
+ * isn't also available as real text elsewhere on the page. Tiles are
  * progressively enhanced — with reduced motion or without JS the artwork
  * simply renders complete.
  */
 export function TileVisual({
-  kind,
+  children,
+  name,
   className,
   animate = true,
   compact = false,
@@ -147,7 +151,6 @@ export function TileVisual({
   start = "top 92%",
   end = "top 48%",
   inset = "6%",
-  fit = "meet",
 }: TileVisualProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const prefersReduced = usePrefersReducedMotion();
@@ -262,12 +265,12 @@ export function TileVisual({
     return () => {
       for (const cleanup of cleanups) cleanup();
     };
-  }, [kind, animate, compact, interactive, start, end, prefersReduced]);
+  }, [name, animate, compact, interactive, start, end, prefersReduced]);
 
   return (
     <div
       ref={rootRef}
-      data-tile-visual={kind}
+      data-tile-visual={name}
       aria-hidden="true"
       className={cn(
         "pointer-events-none relative h-full w-full overflow-hidden",
@@ -277,10 +280,10 @@ export function TileVisual({
       <div className="absolute" style={{ inset }}>
         <svg
           viewBox="0 0 400 300"
-          preserveAspectRatio={fit === "slice" ? "xMidYMid slice" : "xMidYMid meet"}
+          preserveAspectRatio="xMidYMid meet"
           className="h-full w-full"
         >
-          <TileArtwork kind={kind} />
+          {children}
         </svg>
       </div>
     </div>
