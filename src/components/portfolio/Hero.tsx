@@ -2,6 +2,7 @@ import { ArrowDown, ArrowUpRight, FileDown, Linkedin, Mail } from "lucide-react"
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { contact, heroSummary, site } from "@/data/personal";
 import { gsap } from "@/lib/gsap";
+import { SCRUB_FLOW, SCRUB_HEAVY } from "@/lib/motion";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { scrollToSection } from "@/lib/scroll";
 import { Magnetic } from "./Magnetic";
@@ -117,6 +118,64 @@ export function Hero({ ready }: { ready: boolean }) {
     };
   }, [ready, prefersReduced]);
 
+  // Layered pointer depth (05 — hero visual behaviour): the portrait is a
+  // small multi-layer system — the frame shifts a few px toward the cursor
+  // while the photo itself shifts slightly more (parallax between layers),
+  // so the figure feels embedded in the page rather than pasted on it.
+  // rAF-throttled, fine pointer + motion OK only, CSS-variable driven so no
+  // React state updates per frame.
+  useLayoutEffect(() => {
+    if (prefersReduced) return;
+    const visual = rootRef.current?.querySelector<HTMLElement>("[data-hero-part='visual']");
+    if (!visual) return;
+    if (!window.matchMedia("(pointer: fine)").matches) return;
+
+    const frame = visual.querySelector<HTMLElement>("[data-portrait-frame]");
+    const photo = visual.querySelector<HTMLElement>("[data-portrait-photo]");
+    if (!frame || !photo) return;
+
+    let raf = 0;
+    let px = 0;
+    let py = 0;
+    let tx = 0;
+    let ty = 0;
+
+    const tick = () => {
+      px += (tx - px) * 0.12;
+      py += (ty - py) * 0.12;
+      frame.style.setProperty("--depth-x", px.toFixed(2));
+      frame.style.setProperty("--depth-y", py.toFixed(2));
+      photo.style.setProperty("--depth-x", (px * 1.6).toFixed(2));
+      photo.style.setProperty("--depth-y", (py * 1.6).toFixed(2));
+      raf = Math.abs(tx - px) > 0.01 || Math.abs(ty - py) > 0.01 ? requestAnimationFrame(tick) : 0;
+    };
+
+    const onMove = (e: PointerEvent) => {
+      const rect = frame.getBoundingClientRect();
+      // Bounded displacement: ±6px on the frame, ±9.6px on the photo.
+      tx = gsap.utils.clamp(-6, 6, ((e.clientX - (rect.left + rect.width / 2)) / rect.width) * 24);
+      ty = gsap.utils.clamp(-6, 6, ((e.clientY - (rect.top + rect.height / 2)) / rect.height) * 24);
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    const onLeave = () => {
+      tx = 0;
+      ty = 0;
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+
+    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointerleave", onLeave);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerleave", onLeave);
+      if (raf) cancelAnimationFrame(raf);
+      frame.style.removeProperty("--depth-x");
+      frame.style.removeProperty("--depth-y");
+      photo.style.removeProperty("--depth-x");
+      photo.style.removeProperty("--depth-y");
+    };
+  }, [prefersReduced]);
+
   // Scroll-linked exit — typographic drift only. Opacity is NOT touched by
   // scroll anywhere in this component, so the description can never end up
   // faint at any scroll position, in either direction.
@@ -152,9 +211,26 @@ export function Hero({ ready }: { ready: boolean }) {
           trigger: root,
           start: "top top",
           end: "bottom top",
-          scrub: 1,
+          scrub: SCRUB_HEAVY,
         },
       });
+      // The photo sits INSIDE its masked frame and drifts at a different
+      // rate than the frame — layered depth (45 — image parallax), bounded,
+      // reversed by the scrub.
+      gsap.fromTo(
+        () => rootRef.current?.querySelector("[data-portrait-photo]") ?? null,
+        { yPercent: -4 },
+        {
+          yPercent: 4,
+          ease: "none",
+          scrollTrigger: {
+            trigger: root,
+            start: "top top",
+            end: "bottom top",
+            scrub: SCRUB_HEAVY,
+          },
+        },
+      );
       // The description drifts vertically only — opacity stays 1.
       gsap.to(copyRef.current, {
         y: 44,
@@ -163,7 +239,7 @@ export function Hero({ ready }: { ready: boolean }) {
           trigger: root,
           start: "top top",
           end: "bottom top",
-          scrub: 0.7,
+          scrub: SCRUB_FLOW,
         },
       });
       gsap.to(cueRef.current, {
@@ -346,12 +422,22 @@ export function Hero({ ready }: { ready: boolean }) {
             <figure>
               <div
                 ref={portraitMaskRef}
+                data-portrait-frame
                 className="aspect-[4/5] overflow-hidden rounded-sm border border-ink/15 shadow-[0_34px_90px_-34px_rgba(36,54,77,0.4)] will-change-[clip-path]"
+                style={{ transform: "translate3d(var(--depth-x, 0), var(--depth-y, 0), 0)" }}
               >
-                <Portrait
-                  alt={`Portrait of ${site.name}`}
-                  className="h-full w-full object-cover"
-                />
+                <div
+                  data-portrait-photo
+                  className="h-full w-full will-change-transform"
+                  style={{
+                    transform: "translate3d(var(--depth-x, 0), var(--depth-y, 0), 0) scale(1.06)",
+                  }}
+                >
+                  <Portrait
+                    alt={`Portrait of ${site.name}`}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
               </div>
               <figcaption className="mt-4 flex items-baseline justify-between gap-4">
                 <p className="text-[13px] font-semibold text-foreground">

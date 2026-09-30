@@ -10,6 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { SCRUB_FINE, SCRUB_FLOW } from "@/lib/motion";
 import { fileExists } from "@/lib/file-status";
 import { scrollToSection, scrollToTop } from "@/lib/scroll";
 import { useMediaQuery } from "@/hooks/use-media-query";
@@ -143,7 +144,7 @@ function EvidencePlate({
     >
       {available ? (
         <div
-          className="flex min-h-0 flex-1 items-center justify-center p-3 sm:p-4"
+          className="work-parallax flex min-h-0 flex-1 items-center justify-center p-3 sm:p-4"
           data-plate-image
         >
           <img
@@ -402,6 +403,10 @@ function buildCardTimeline(card: HTMLElement) {
  * Work archive — a compact index of every entry in the run above: number,
  * category, title and a jump that reopens the full case study. Lets a reader
  * see the whole record at a glance without re-traversing the large tiles.
+ *
+ * Phase 2: while the pinned run is on screen, the entry matching the active
+ * card carries `data-active` (set in the scrubbed onUpdate — never React
+ * state), so the archive mirrors the sequence and reverses with it.
  */
 function WorkArchive({
   ordered,
@@ -418,9 +423,9 @@ function WorkArchive({
           Index
         </p>
       </Reveal>
-      <ul className="border-t border-ink/10">
+      <ul className="archive-list border-t border-ink/10">
         {ordered.map((project, i) => (
-          <li key={project.id} className="border-b border-ink/10">
+          <li key={project.id} className="archive-item border-b border-ink/10" data-active="false">
             <button
               type="button"
               data-cursor
@@ -429,12 +434,12 @@ function WorkArchive({
             >
               <span
                 aria-hidden="true"
-                className="font-display text-[15px] italic leading-none text-bronze/60"
+                className="archive-index font-display text-[15px] italic leading-none text-bronze/60"
               >
                 {String(i + 1).padStart(2, "0")}
               </span>
               <span className="min-w-0">
-                <span className="block truncate text-[14.5px] font-semibold tracking-tight text-foreground">
+                <span className="archive-title block truncate text-[14.5px] font-semibold tracking-tight text-foreground">
                   {project.title}
                 </span>
                 <span className="mt-0.5 block text-[12px] text-ink-muted">
@@ -442,7 +447,7 @@ function WorkArchive({
                 </span>
               </span>
               <ArrowUpRight
-                className="h-3.5 w-3.5 shrink-0 self-center text-ink/30 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
+                className="archive-arrow h-3.5 w-3.5 shrink-0 self-center text-ink/30 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
                 aria-hidden="true"
               />
             </button>
@@ -495,6 +500,8 @@ export function SelectedWork() {
   const trackRef = useRef<HTMLDivElement>(null);
   const counterRef = useRef<HTMLSpanElement>(null);
   const indicatorRef = useRef<HTMLDivElement>(null);
+  const dotsRef = useRef<HTMLDivElement>(null);
+  const archiveRef = useRef<HTMLElement>(null);
   const hintRef = useRef<HTMLParagraphElement>(null);
 
   useLayoutEffect(() => {
@@ -521,7 +528,7 @@ export function SelectedWork() {
           start: "top top",
           end: () => "+=" + distance(),
           pin: true,
-          scrub: 0.6,
+          scrub: SCRUB_FLOW,
           anticipatePin: 1,
           invalidateOnRefresh: true,
           onUpdate(self) {
@@ -533,6 +540,29 @@ export function SelectedWork() {
             }
             if (indicatorRef.current) {
               indicatorRef.current.style.transform = `scaleX(${progress})`;
+            }
+            if (dotsRef.current) {
+              // Dataset-derived progress dots — the active mark follows the
+              // real item boundary, reversing exactly with scroll.
+              const children = dotsRef.current.children;
+              for (let d = 0; d < children.length; d++) {
+                children[d].setAttribute(
+                  "data-active",
+                  d === current - 1 ? "true" : "false",
+                );
+              }
+            }
+            if (archiveRef.current) {
+              // Mirror the active entry into the archive (24). The archive
+              // sits below the pinned viewport, so this only matters while
+              // the pin is actually engaged.
+              const items = archiveRef.current.querySelectorAll<HTMLElement>(".archive-item");
+              items.forEach((item, d) => {
+                item.setAttribute(
+                  "data-active",
+                  d === current - 1 ? "true" : "false",
+                );
+              });
             }
             if (hintRef.current) {
               hintRef.current.style.opacity = String(
@@ -560,7 +590,7 @@ export function SelectedWork() {
           containerAnimation: tween,
           start: "left 95%",
           end: "left 45%",
-          scrub: 0.5,
+          scrub: SCRUB_FINE,
           animation: tl,
           invalidateOnRefresh: true,
         });
@@ -568,6 +598,33 @@ export function SelectedWork() {
           trigger.kill();
           tl.kill();
         });
+
+        // Layered depth inside the evidence plate (17): the document drifts
+        // a few px within its frame as the card crosses the viewport —
+        // bounded, scrubbed, fully reversible.
+        const parallax = card.querySelector("[data-plate-image]");
+        if (parallax) {
+          const depth = gsap.fromTo(
+            parallax,
+            { xPercent: 2.5 },
+            {
+              xPercent: -2.5,
+              ease: "none",
+              scrollTrigger: {
+                trigger: card,
+                containerAnimation: tween,
+                start: "left right",
+                end: "right left",
+                scrub: SCRUB_FINE,
+                invalidateOnRefresh: true,
+              },
+            },
+          );
+          cleanups.push(() => {
+            depth.scrollTrigger?.kill();
+            depth.kill();
+          });
+        }
       }
     };
 
@@ -632,6 +689,20 @@ export function SelectedWork() {
               <ArrowUpRight className="h-3.5 w-3.5 rotate-90 text-bronze" aria-hidden="true" />
               Scroll to move through the record
             </p>
+            {/* Progress dots — one per dataset entry, active follows scroll */}
+            <div
+              ref={dotsRef}
+              aria-hidden="true"
+              className="absolute bottom-[1.85rem] left-1/2 z-10 flex -translate-x-1/2 items-center gap-2"
+            >
+              {ordered.map((project) => (
+                <span
+                  key={project.id}
+                  data-active="false"
+                  className="work-dot h-1 w-1 rounded-full bg-ink/20 transition-[background-color,width] duration-300"
+                />
+              ))}
+            </div>
             <div
               ref={indicatorRef}
               className="absolute bottom-0 left-0 h-px w-full origin-left bg-primary/25"
@@ -719,7 +790,9 @@ export function SelectedWork() {
       </div>
 
       {/* Compact index of the full record — number, title, kind, jump-in */}
-      <WorkArchive ordered={ordered} onOpen={openCaseStudy} />
+      <div ref={archiveRef as React.RefObject<HTMLDivElement>}>
+        <WorkArchive ordered={ordered} onOpen={openCaseStudy} />
+      </div>
 
       <CaseStudyDialog project={selected} onClose={closeCaseStudy} />
     </Section>

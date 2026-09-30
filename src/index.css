@@ -579,6 +579,56 @@ li.tool-cell:focus-within .tool-cell-rule {
   stroke: color-mix(in srgb, var(--bronze) 55%, transparent);
 }
 
+/* ── Phase 2 — work visual depth & progress state ────────────────────────
+   The evidence document drifts inside its frame (work-parallax, GSAP-driven)
+   and lifts slightly when its card is active on a fine pointer. The base
+   transform is always translate3d(x%,0,0) so GSAP's xPercent tween and the
+   hover scale never fight each other. */
+.work-parallax {
+  will-change: transform;
+  transition: scale 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-work]:hover .work-parallax {
+    scale: 1.025;
+  }
+  [data-work]:hover [data-work-index] {
+    color: color-mix(in srgb, var(--bronze) 55%, transparent);
+  }
+}
+
+/* Progress dots — the active mark widens into a small rule. Reverses with
+   scroll because state is set inside the scrubbed onUpdate. */
+.work-dot {
+  transition: background-color 0.3s ease, width 0.3s ease;
+}
+.work-dot[data-active="true"] {
+  width: 1.25rem;
+  background: var(--bronze);
+}
+
+/* Archive sync — the entry matching the active work card shifts slightly
+   toward its index and warms the numeral. State is attribute-driven, so it
+   follows the same scrubbed source as the dots and reverses identically. */
+@media (hover: hover) and (pointer: fine) {
+  .archive-item {
+    transition: background-color 0.3s ease;
+  }
+  .archive-item[data-active="true"] {
+    background: color-mix(in srgb, var(--ink) 3%, transparent);
+  }
+  .archive-item[data-active="true"] .archive-index {
+    color: var(--bronze);
+  }
+  .archive-item[data-active="true"] .archive-title {
+    transform: translateX(4px);
+  }
+  .archive-title {
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
 /* ── Experience timeline ────────────────────────────────────────────────── */
 .journey-node-active {
   background: var(--color-primary) !important;
