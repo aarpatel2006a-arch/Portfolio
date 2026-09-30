@@ -53,6 +53,47 @@ export function scrollToTop() {
 }
 
 /**
+ * The page's current scroll position, taken from the smooth-scroll engine when
+ * it is running so callers never read a value the engine is about to change.
+ */
+export function getScrollY() {
+  return lenis ? lenis.animatedScroll : window.scrollY;
+}
+
+/**
+ * Places the page at an exact scroll position with no animation. Used by the
+ * pinned work run while the reader is dragging, so the horizontal track is
+ * driven by the same page scroll as everything else on the site — one source
+ * of truth, no second animation loop.
+ */
+export function setScrollY(y: number) {
+  if (lenis) {
+    lenis.scrollTo(y, { immediate: true, force: true });
+  } else {
+    window.scrollTo(0, y);
+  }
+}
+
+/**
+ * Animates the page to a scroll position (e.g. a measured card focal point in
+ * Selected Work). Falls back to native smooth scrolling when the engine is not
+ * running, and to an instant jump under reduced motion.
+ */
+export function scrollToY(y: number, duration = 0.8) {
+  if (lenis) {
+    lenis.scrollTo(y, {
+      duration: prefersReducedMotion() ? 0 : duration,
+      easing: (t: number) => 1 - Math.pow(1 - t, 4),
+    });
+  } else {
+    window.scrollTo({
+      top: y,
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+    });
+  }
+}
+
+/**
  * Ref count for overlays that pause the smooth-scroll engine. Lenis intercepts
  * wheel events at the document level and calls `preventDefault()`, so while a
  * modal is open the wheel must be released from Lenis — otherwise the modal's

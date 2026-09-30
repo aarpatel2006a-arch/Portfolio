@@ -405,7 +405,7 @@ export function Preloader({ onDone }: { onDone: () => void }) {
         className="absolute inset-0 h-full will-change-transform"
         style={{ width: "150vw" }}
       >
-        <div className="relative h-full w-full bg-[#efece4]">
+        <div className="relative h-full w-full bg-secondary">
           <div className="grid-lines absolute inset-0 opacity-60" />
 
           {/* editorial label on the wall face */}

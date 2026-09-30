@@ -44,55 +44,79 @@
   --color-ink-soft: var(--ink-soft);
   --color-ink-muted: var(--ink-muted);
   --color-bronze: var(--bronze);
+  --color-interaction: var(--interaction);
 }
 
 /* ── Design tokens ───────────────────────────────────────────────────────────
-   Editorial Swiss-minimal palette — warm ivory canvas, deep navy ink,
-   restrained bronze accent. Flat surfaces, hairline borders, typography-led. */
+   Controlled editorial palette. The identity is unchanged in character — warm
+   ivory canvas, deep ink typography, restrained bronze accent — but the values
+   are now a single declared system, and CONTENT colour is kept strictly
+   separate from INTERACTION colour:
+
+     content     warm ivory #F3F0E8 · deep ink #18263B · slate #667080
+                 bronze #B58A55 · light surface #F8F6F0
+     interaction electric blue #5577FF — cursors, hover, active states, the
+                 selected-work indicator and focus. Sparingly, never as a
+                 background, a headline or a large field.
+
+   Two rules protect the identity: bronze is the only accent allowed to carry
+   editorial weight, and the interaction blue is capped at small, thin,
+   high-frequency marks (see .interaction-mark) so the page never reads as
+   neon. */
 :root {
   --radius: 0.5rem;
-  --background: #f7f4ee;
-  --foreground: #24364d;
-  --card: #fbf9f3;
-  --card-foreground: #24364d;
-  --popover: #fbf9f3;
-  --popover-foreground: #24364d;
-  --primary: #24364d;
-  --primary-foreground: #f7f4ee;
-  --secondary: #efece4;
-  --secondary-foreground: #34465c;
-  --muted: #f1eee7;
-  --muted-foreground: #667085;
-  --accent: #efe7d4;
-  --accent-foreground: #8a6a3f;
-  --destructive: #b3372a;
-  --border: rgba(36, 54, 77, 0.14);
-  --input: rgba(36, 54, 77, 0.14);
-  --ring: #24364d;
-  --chart-1: #24364d;
-  --chart-2: #8a6a3f;
-  --chart-3: #667085;
-  --chart-4: #b08d57;
-  --chart-5: #34465c;
-  --sidebar: #f1eee7;
-  --sidebar-foreground: #24364d;
-  --sidebar-primary: #24364d;
-  --sidebar-primary-foreground: #f7f4ee;
-  --sidebar-accent: #efe7d4;
-  --sidebar-accent-foreground: #8a6a3f;
-  --sidebar-border: rgba(36, 54, 77, 0.12);
-  --sidebar-ring: #24364d;
+
+  /* ── content palette ── */
+  --background: #f3f0e8; /* warm ivory canvas */
+  --foreground: #18263b; /* deep ink */
+  --card: #f8f6f0; /* light surface */
+  --card-foreground: #18263b;
+  --popover: #f8f6f0;
+  --popover-foreground: #18263b;
+  --primary: #18263b; /* dark surface = ink */
+  --primary-foreground: #f3f0e8;
+  --secondary: #ece8de;
+  --secondary-foreground: #26364c;
+  --muted: #ece8de;
+  --muted-foreground: #667080; /* slate */
+  --accent: #f0ead9;
+  --accent-foreground: #7d6134;
+  --destructive: #a8352a;
+  --border: rgba(24, 38, 59, 0.14);
+  --input: rgba(24, 38, 59, 0.14);
+  --ring: #5577ff; /* focus follows interaction colour */
+  --chart-1: #18263b;
+  --chart-2: #b58a55;
+  --chart-3: #667080;
+  --chart-4: #c9a677;
+  --chart-5: #26364c;
+  --sidebar: #ece8de;
+  --sidebar-foreground: #18263b;
+  --sidebar-primary: #18263b;
+  --sidebar-primary-foreground: #f3f0e8;
+  --sidebar-accent: #f0ead9;
+  --sidebar-accent-foreground: #7d6134;
+  --sidebar-border: rgba(24, 38, 59, 0.12);
+  --sidebar-ring: #5577ff;
 
   /* extra brand tokens */
-  --ink: #24364d;
-  --ink-soft: #34465c;
-  --ink-muted: #667085;
-  --bronze: #8a6a3f;
-  --glass-bg: rgba(251, 249, 243, 0.78);
-  --glass-border: rgba(36, 54, 77, 0.1);
+  --ink: #18263b; /* primary ink */
+  --ink-soft: #667080; /* secondary text */
+  --ink-muted: color-mix(in srgb, #667080 76%, #f3f0e8); /* supporting info */
+  --bronze: #b58a55; /* editorial bronze */
+  --dark-surface: #18263b;
+
+  /* ── interaction palette ──
+     Reserved for state that responds to the visitor: cursor, hover, active
+     navigation, the selected-work mark, focus. Never a large fill. */
+  --interaction: #5577ff;
+  --interaction-soft: color-mix(in srgb, #5577ff 12%, transparent);
+
+  --glass-bg: rgba(248, 246, 240, 0.8);
+  --glass-border: rgba(24, 38, 59, 0.1);
   --glass-highlight: rgba(255, 255, 255, 0.55);
-  --shadow-soft: 0 18px 44px -24px rgba(36, 54, 77, 0.18);
-  --shadow-lift: 0 28px 70px -28px rgba(36, 54, 77, 0.24);
+  --shadow-soft: 0 18px 44px -24px rgba(24, 38, 59, 0.18);
+  --shadow-lift: 0 28px 70px -28px rgba(24, 38, 59, 0.24);
 }
 
 .dark {
@@ -188,8 +212,8 @@
   }
 
   ::selection {
-    background: rgba(138, 106, 63, 0.2);
-    color: #24364d;
+    background: rgba(181, 138, 85, 0.22);
+    color: #18263b;
   }
 
   /* Strong, consistent keyboard focus — never remove it */
@@ -208,12 +232,12 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: rgba(36, 54, 77, 0.18);
+    background: rgba(24, 38, 59, 0.18);
     border-radius: 999px;
     border: 3px solid var(--background);
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(36, 54, 77, 0.3);
+    background: rgba(24, 38, 59, 0.3);
   }
 }
 
@@ -306,8 +330,16 @@
 @layer utilities {
   .grid-lines {
     background-image:
-      linear-gradient(to right, rgba(36, 54, 77, 0.045) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(36, 54, 77, 0.045) 1px, transparent 1px);
+      linear-gradient(
+        to right,
+        color-mix(in srgb, var(--ink) 4.5%, transparent) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--ink) 4.5%, transparent) 1px,
+        transparent 1px
+      );
     background-size: 72px 72px;
     mask-image: radial-gradient(
       ellipse 90% 70% at 50% 30%,
@@ -325,7 +357,7 @@
     background: linear-gradient(
       to right,
       transparent,
-      rgba(36, 54, 77, 0.14),
+      color-mix(in srgb, var(--ink) 14%, transparent),
       transparent
     );
     height: 1px;
@@ -334,6 +366,40 @@
   /* Restrained bronze accent for editorial serif italic highlights. */
   .text-cool {
     color: var(--bronze);
+  }
+
+  /* ── Interaction colour discipline ────────────────────────────────────
+     `.interaction-mark` is the only sanctioned way to use the electric blue.
+     It is deliberately built from thin, small, high-frequency elements (a
+     1px rule, a 5px dot, a 2px underline) so the page reads as warm ivory +
+     deep ink + bronze, with blue appearing only where the visitor acts. */
+  .interaction-mark {
+    color: var(--interaction);
+  }
+
+  /* Controlled editorial crop for oversized typography (hero → next section).
+     `overflow-x: clip` contains the oversized type WITHOUT creating a scroll
+     container — sticky/fixed children and scroll anchoring keep working, and
+     the document never gains a horizontal scrollbar. */
+  .editorial-crop {
+    overflow-x: clip;
+    overflow-y: visible;
+    /* The crop is authored, not accidental: type enters and leaves through a
+       soft edge instead of being cut by a hard line. */
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 8%,
+      #000 92%,
+      transparent
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 8%,
+      #000 92%,
+      transparent
+    );
   }
 }
 
@@ -598,14 +664,108 @@ li.tool-cell:focus-within .tool-cell-rule {
   }
 }
 
-/* Progress dots — the active mark widens into a small rule. Reverses with
-   scroll because state is set inside the scrubbed onUpdate. */
+/* Progress marks — one per dataset entry, clickable. The active mark widens
+   into a short bronze rule (the editorial identity); the interactive hover
+   state is the one place the electric blue appears here, and only as a 5px
+   dot. State is set from measured geometry inside the scrubbed update, so it
+   reverses exactly with scroll. */
 .work-dot {
-  transition: background-color 0.3s ease, width 0.3s ease;
+  transition:
+    background-color 0.3s ease,
+    width 0.3s ease,
+    transform 0.3s ease;
 }
 .work-dot[data-active="true"] {
   width: 1.25rem;
   background: var(--bronze);
+}
+@media (hover: hover) and (pointer: fine) {
+  .work-dot-button:hover .work-dot:not([data-active="true"]) {
+    background: var(--interaction);
+    transform: scale(1.35);
+  }
+  .work-dot-button:hover .work-dot[data-active="true"] {
+    background: color-mix(in srgb, var(--interaction) 30%, var(--bronze));
+  }
+  .work-dot-button:focus-visible {
+    outline: 2px solid var(--interaction);
+    outline-offset: 4px;
+    border-radius: 999px;
+  }
+}
+
+/* ── The custom cursor — the interaction layer's only home for the blue ────
+   The dot is deep ink at rest, warms toward the electric blue on anything
+   actionable, and goes fully blue while a section is being dragged. The ring
+   only changes size and edge: no glow, no scale theatre, never a badge. */
+.cursor-dot {
+  background: var(--ink);
+}
+.cursor-dot[data-state="link"] {
+  background: color-mix(in srgb, var(--interaction) 45%, var(--ink));
+}
+.cursor-dot[data-state="image"],
+.cursor-dot[data-state="project"] {
+  background: color-mix(in srgb, var(--interaction) 28%, var(--ink));
+}
+.cursor-dot[data-state="work"] {
+  background: color-mix(in srgb, var(--interaction) 58%, var(--ink));
+}
+.cursor-dot[data-state="drag"] {
+  background: var(--interaction);
+}
+
+.cursor-ring {
+  border-color: color-mix(in srgb, var(--ink) 25%, transparent);
+}
+.cursor-ring[data-state="link"] {
+  border-color: color-mix(in srgb, var(--interaction) 44%, transparent);
+}
+.cursor-ring[data-state="image"],
+.cursor-ring[data-state="project"] {
+  border-color: color-mix(in srgb, var(--interaction) 30%, transparent);
+}
+.cursor-ring[data-state="text"] {
+  border-color: color-mix(in srgb, var(--ink) 30%, transparent);
+}
+.cursor-ring[data-state="editable"] {
+  border-color: color-mix(in srgb, var(--ink) 45%, transparent);
+}
+.cursor-ring[data-state="modal"] {
+  border-color: color-mix(in srgb, var(--ink) 20%, transparent);
+}
+/* Inside the work run the ring opens up a little: "this moves" */
+.cursor-ring[data-state="work"] {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-color: color-mix(in srgb, var(--interaction) 46%, transparent);
+}
+/* While it is actually moving, the blue firms up and the ring tightens */
+.cursor-ring[data-state="drag"] {
+  width: 3.25rem;
+  height: 3.25rem;
+  border-color: var(--interaction);
+  background: color-mix(in srgb, var(--interaction) 8%, transparent);
+}
+
+.cursor-label {
+  color: color-mix(in srgb, var(--interaction) 62%, var(--ink));
+}
+.cursor-label[data-state="work"],
+.cursor-label[data-state="drag"] {
+  opacity: 1;
+}
+
+/* The horizontal run is draggable on a fine pointer — the viewport says so by
+   dimming its own edges and tightening the cursor. */
+[data-work-viewport] {
+  cursor: grab;
+  touch-action: pan-y;
+}
+[data-work-viewport][data-dragging="true"] {
+  cursor: grabbing;
+  /* A press that is about to move must not start a text selection. */
+  user-select: none;
 }
 
 /* Ghost numeral activation (Scene 09/16) — the active card's oversized
@@ -620,8 +780,14 @@ li.tool-cell:focus-within .tool-cell-rule {
     transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .work-ghost[data-active="true"] {
-  color: color-mix(in srgb, var(--bronze) 16%, transparent);
+  color: color-mix(in srgb, var(--bronze) 18%, transparent);
   transform: translateY(-4px);
+}
+
+/* While the reader is dragging, active content stays in the editorial palette —
+   the blue is the cursor's job, not the content's. */
+[data-work-viewport][data-dragging="true"] .work-ghost[data-active="true"] {
+  color: color-mix(in srgb, var(--bronze) 12%, transparent);
 }
 
 /* Archive sync — the entry matching the active work card shifts slightly

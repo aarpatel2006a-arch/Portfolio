@@ -84,7 +84,12 @@ export function Marquee({ className }: { className?: string }) {
       ref={rootRef}
       aria-hidden="true"
       className={cn(
-        "pointer-events-none relative select-none overflow-hidden py-10 md:py-14",
+        // `.editorial-crop` contains the oversized type with `overflow-x: clip`
+        // — a controlled editorial crop that never creates a scroll container,
+        // never expands the document and never shows a horizontal scrollbar.
+        // The soft edge mask makes the crop read as deliberate: words enter and
+        // leave through a fade rather than being sliced by a hard edge.
+        "editorial-crop pointer-events-none relative select-none py-10 md:py-14",
         className,
       )}
     >

@@ -27,123 +27,274 @@ export function Hero({ ready }: { ready: boolean }) {
     };
   }, [ready]);
   const rootRef = useRef<HTMLElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const indexRef = useRef<HTMLUListElement>(null);
   const copyRef = useRef<HTMLDivElement>(null);
+  const statementRef = useRef<HTMLDivElement>(null);
   const ctaRef = useRef<HTMLDivElement>(null);
   const portraitRef = useRef<HTMLDivElement>(null);
   const portraitMaskRef = useRef<HTMLDivElement>(null);
   const cueRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const eyebrowRef = useRef<HTMLParagraphElement>(null);
+  const wallRef = useRef<HTMLDivElement>(null);
 
-  // ── SCENE 03/04 — NAME ASSEMBLY ─────────────────────────────────────────
-  // The identity is CONSTRUCTED, never faded: each name word is split into
-  // fragments (one per letter) that sit displaced inside their masks —
-  // sheared, shifted, uneven tracking — then align: fragments settle,
-  // tracking tightens, shear resolves, and the word locks into place.
-  // AARYAN first, PATEL answering from below, then a deliberate PAUSE
-  // (identity lock) before the disciplines, statement, portrait, nav and
-  // scroll invitation are allowed in. Every tween RESOLVES at opacity 1.
+  // ── THE OPENING — ONE CONTINUOUS TIMELINE ────────────────────────────────
+  // The preloader is the push: a person braced against a heavy wall, the wall
+  // resisting, then moving. This timeline is what the push costs the page. The
+  // wall keeps travelling across the frame, and the portfolio is revealed
+  // BEHIND it — nothing fades up on its own, every element becomes visible
+  // because the wall moved past it. Authored in seven bands:
+  //
+  //   00–15  ENVIRONMENT  the page grid draws itself, the wall crosses in
+  //   15–30  PREPARE      the wall reaches the name, the opening reaches the
+  //                      left column, the type is still in its masks
+  //   30–45  CONTACT      the wall resists — 4vw of travel in half a second
+  //   45–60  PUSH         the wall leans, the column takes the strain
+  //   60–75  BREAKTHROUGH the wall gives way and AARYAN PATEL comes out of
+  //                      the opening behind it
+  //   75–90  REVEAL       the wall crosses the portrait column and uncovers it
+  //   90–100 SETTLE       the room comes to rest — a whisper of overshoot
+  //
+  // Under reduced motion the wall is never rendered and every element keeps
+  // its natural, fully visible CSS state.
   useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root) return;
     if (!ready || prefersReduced) return;
 
-    const fragments = Array.from(
-      root.querySelectorAll<HTMLElement>("[data-name-fragment]"),
-    );
-    const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
+    const T = 3.6;
+    /** Band boundary — the timeline is authored in the same seven bands. */
+    const band = (n: number) => (T * n) / 7;
 
-    // fragments rise into their word masks — displaced, sheared, apart
-    tl.fromTo(
-      fragments,
-      {
-        yPercent: (i) => 70 + ((i * 37) % 45),
-        xPercent: (i) => ((i % 2 === 0 ? -1 : 1) * (8 + ((i * 13) % 22))),
-        rotate: (i) => ((i % 2 === 0 ? -1 : 1) * (4 + ((i * 7) % 9))),
-        opacity: 0.4,
-      },
-      {
-        yPercent: 0,
-        xPercent: 0,
-        rotate: 0,
-        opacity: 1,
-        duration: 0.9,
-        ease: "power4.out",
-        stagger: { each: 0.055, from: "start" },
-      },
-      0.05,
-    )
-      // alignment pass — the whole name line tightens into place
-      .to(titleRef.current, { letterSpacing: "-0.05em", duration: 0.7, ease: "power3.inOut" }, 0.75)
-      // the eyebrow tag confirms the name
-      .fromTo(
+    const fragmentsFor = (word: string) =>
+      Array.from(
+        root.querySelectorAll<HTMLElement>(
+          `[data-name-word='${word}'] [data-name-fragment]`,
+        ),
+      );
+    const aaryan = fragmentsFor("Aaryan");
+    const patel = fragmentsFor("Patel");
+    const frameLines = Array.from(
+      root.querySelectorAll<HTMLElement>("[data-hero-frame] > span"),
+    );
+    const eyebrowRule = eyebrowRef.current?.querySelector<HTMLElement>("span");
+    const disciplines = Array.from(indexRef.current?.children ?? []);
+    const wall = wallRef.current;
+
+    // The wall's leading edge, expressed as its left edge in viewport widths.
+    // 28vw is its own width, so it starts offscreen and exits offscreen.
+    const wallAt = (leftVw: number) => ((leftVw + 28) / 28) * 100;
+    // …and the opening it leaves behind it. The composition is revealed by
+    // ONE clip on the same container that tracks the wall's leading edge, so
+    // nothing can ever be seen before the wall uncovers it — the causal chain
+    // is structural, not hand-timed. The clip is expressed in the container's
+    // own percentages, which can only ever lag the wall's edge, never lead it.
+    const revealAt = (leftVw: number) =>
+      `inset(0 ${Math.max(0, Math.round((100 - leftVw) * 100) / 100)}% 0 0)`;
+
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline();
+      /** Moves the wall and the opening it leaves in one step. */
+      const wallTo = (
+        leftVw: number,
+        duration: number,
+        ease: string,
+        at: number,
+      ) => {
+        if (wall) tl.to(wall, { xPercent: wallAt(leftVw), duration, ease }, at);
+        tl.to(
+          contentRef.current,
+          { clipPath: revealAt(leftVw), duration, ease },
+          at,
+        );
+      };
+
+      /* ── 00–15 · ENVIRONMENT ESTABLISH ────────────────────────────────
+         The page the wall was hiding: hairline frame drawn, eyebrow rule
+         extended, and the wall itself entering from the left. Nothing is
+         revealed yet — the opening it leaves is still closed. */
+      if (wall) {
+        tl.fromTo(
+          wall,
+          { xPercent: wallAt(-28) },
+          { xPercent: wallAt(-6), duration: band(1), ease: "power2.in" },
+          0,
+        );
+      }
+      if (contentRef.current) {
+        tl.fromTo(
+          contentRef.current,
+          { clipPath: revealAt(-28) },
+          { clipPath: revealAt(-6), duration: band(1), ease: "power2.in" },
+          0,
+        );
+      }
+      if (frameLines.length) {
+        tl.fromTo(
+          frameLines,
+          { scaleY: 0, opacity: 0 },
+          {
+            scaleY: 1,
+            opacity: 1,
+            duration: 0.55,
+            stagger: 0.07,
+            ease: "power2.out",
+          },
+          0,
+        );
+      }
+      tl.fromTo(
         eyebrowRef.current,
         { opacity: 0, y: 10 },
         { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" },
-        0.9,
-      )
-      // ── IDENTITY LOCK — a deliberate pause; nothing else moves yet ──
-      .add("settled", 1.5)
-      // discipline index answers the name
-      .fromTo(
-        indexRef.current?.children ?? [],
-        { opacity: 0, x: 24 },
-        { opacity: 1, x: 0, duration: 0.6, stagger: 0.07, ease: "power3.out" },
-        "settled+=0.1",
-      )
-      .fromTo(
-        portraitRef.current,
-        { opacity: 0, scale: 0.98 },
-        { opacity: 1, scale: 1, duration: 0.8, ease: "power3.out" },
-        "settled+=0.15",
-      )
-      .fromTo(
-        portraitMaskRef.current,
-        { clipPath: "inset(16% 10% 16% 10%)" },
-        { clipPath: "inset(0% 0% 0% 0%)", duration: 0.9, ease: "power3.inOut" },
-        "settled+=0.15",
-      )
-      // The description's ONLY opacity tween — and it ends at 1, full stop.
-      .fromTo(
-        copyRef.current,
-        { opacity: 0, y: 26 },
-        { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" },
-        "settled+=0.32",
-      )
-      .fromTo(
-        ctaRef.current,
-        { opacity: 0, y: 16 },
-        { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" },
-        "settled+=0.5",
-      )
-      // scroll invitation last — the scene's final beat
-      .fromTo(
-        cueRef.current,
-        { opacity: 0 },
-        { opacity: 1, duration: 0.5, ease: "power2.out" },
-        "settled+=0.7",
+        band(3) + 0.08,
+      );
+      if (eyebrowRule) {
+        tl.fromTo(
+          eyebrowRule,
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.6, ease: "power2.out" },
+          band(3) - 0.09,
+        );
+      }
+
+      /* ── 15–30 · PREPARE ─────────────────────────────────────────────
+         The wall arrives at the name and the opening reaches the left
+         column. Nothing is legible yet — the type is still in its masks,
+         waiting on the wall. */
+      wallTo(6, band(2) - band(1), "power2.out", band(1));
+
+      /* ── 30–45 · CONTACT / RESISTANCE ─────────────────────────────────
+         Applied, and the wall does not move: four viewport widths in half
+         a second, decelerating. Nothing behind it changes. */
+      wallTo(10, band(3) - band(2), "sine.inOut", band(2));
+
+      /* ── 45–60 · PUSH ─────────────────────────────────────────────────
+         The wall leans into it. The composition takes the strain — the whole
+         column compresses a few pixels and eases back. */
+      wallTo(24, band(4) - band(3), "power1.inOut", band(3));
+      tl.fromTo(
+        contentRef.current,
+        { x: 0 },
+        { x: -5, duration: 0.24, ease: "power2.in", yoyo: true, repeat: 1 },
+        band(3) + 0.08,
       );
 
-    return () => {
-      tl.kill();
-      // Interrupted run (StrictMode / fast unmount) → elements fall back to
-      // their natural, fully visible CSS state. Refs are snapshotted once.
-      const touched = [
-        eyebrowRef.current,
+      /* ── 60–75 · BREAKTHROUGH ─────────────────────────────────────────
+         The wall gives way and moves decisively — and the opening it leaves
+         is the name. AARYAN and PATEL come up out of their masks as the
+         edge crosses them, one typographic system rather than a dozen
+         letters flying apart, and the tracking tightens into the finished
+         name. The statement and the actions are uncovered behind them. */
+      wallTo(74, band(5) - band(4), "power3.in", band(4));
+      tl.fromTo(
+        aaryan,
+        { yPercent: 104, xPercent: -3, opacity: 0.3 },
+        {
+          yPercent: 0,
+          xPercent: 0,
+          opacity: 1,
+          duration: 0.66,
+          stagger: 0.028,
+          ease: "power3.out",
+        },
+        band(3) + 0.06,
+      );
+      tl.fromTo(
+        patel,
+        { yPercent: 104, xPercent: -3, opacity: 0.3 },
+        {
+          yPercent: 0,
+          xPercent: 0,
+          opacity: 1,
+          duration: 0.6,
+          stagger: 0.026,
+          ease: "power4.out",
+        },
+        band(3) + 0.31,
+      );
+      // The smallest possible overshoot — a letter's worth, then still.
+      tl.to(
+        patel,
+        { yPercent: -2.5, duration: 0.2, ease: "power2.out", yoyo: true, repeat: 1 },
+        band(3) + 1.05,
+      );
+      tl.fromTo(
         titleRef.current,
-        indexRef.current,
-        copyRef.current,
-        portraitRef.current,
-        portraitMaskRef.current,
+        { letterSpacing: "-0.08em" },
+        { letterSpacing: "-0.05em", duration: 0.95, ease: "power2.inOut" },
+        band(3) + 0.12,
+      );
+      tl.fromTo(
+        statementRef.current,
+        { clipPath: "inset(0% 0% 100% 0%)", y: 16 },
+        {
+          clipPath: "inset(0% 0% 0% 0%)",
+          y: 0,
+          duration: 0.7,
+          ease: "power3.out",
+        },
+        band(3) + 0.55,
+      );
+      tl.fromTo(
         ctaRef.current,
+        { clipPath: "inset(0% 0% 100% 0%)", y: 12 },
+        {
+          clipPath: "inset(0% 0% 0% 0%)",
+          y: 0,
+          duration: 0.6,
+          ease: "power3.out",
+        },
+        band(3) + 0.75,
+      );
+
+      /* ── 75–90 · REVEAL ───────────────────────────────────────────────
+         The wall crosses the right of the frame, and everything standing
+         in the portrait column is revealed by it: the frame's mask parts,
+         the disciplines slide in from the right. */
+      wallTo(132, band(6) - band(5), "power2.out", band(5));
+      tl.fromTo(
+        portraitMaskRef.current,
+        { clipPath: "inset(18% 12% 18% 12%)" },
+        { clipPath: "inset(0% 0% 0% 0%)", duration: 0.9, ease: "power2.inOut" },
+        band(4) + 0.56,
+      );
+      tl.fromTo(
+        portraitRef.current,
+        { opacity: 0, scale: 0.985 },
+        { opacity: 1, scale: 1, duration: 0.85, ease: "power3.out" },
+        band(4) + 0.56,
+      );
+      tl.fromTo(
+        disciplines,
+        { opacity: 0, x: 26 },
+        { opacity: 1, x: 0, duration: 0.62, stagger: 0.08, ease: "power3.out" },
+        band(4) + 0.79,
+      );
+
+      /* ── 90–100 · SETTLEMENT ──────────────────────────────────────────
+         The scroll invitation arrives last, the portrait settles a
+         fraction, and the wall is guaranteed gone. Nothing keeps moving
+         after this — the final frame is calm and still. */
+      tl.fromTo(
         cueRef.current,
-        ...fragments,
-      ];
-      touched.forEach((el) => {
-        if (el) gsap.set(el, { clearProps: "all" });
-      });
-    };
+        { opacity: 0 },
+        { opacity: 1, duration: 0.45, ease: "power2.out" },
+        band(6) + 0.04,
+      );
+      tl.fromTo(
+        portraitRef.current,
+        { y: 3 },
+        { y: 0, duration: 0.4, ease: "power2.out" },
+        band(6) + 0.08,
+      );
+      if (wall) {
+        tl.to(wall, { opacity: 0, duration: 0.3, ease: "power1.out" }, band(6) + 0.2);
+      }
+    }, root);
+
+    return () => ctx.revert();
   }, [ready, prefersReduced]);
 
   // Layered pointer depth (05 — hero visual behaviour): the portrait is a
@@ -317,22 +468,65 @@ export function Hero({ ready }: { ready: boolean }) {
       {/* Hairline frame — an editorial page grid the composition hangs from */}
       <div
         aria-hidden="true"
+        data-hero-frame
         className="pointer-events-none absolute inset-x-0 top-24 bottom-24 hidden justify-between px-5 sm:px-8 lg:flex"
       >
-        <span className="w-px bg-ink/[0.06]" />
-        <span className="w-px bg-ink/[0.06]" />
-        <span className="w-px bg-ink/[0.06]" />
-        <span className="w-px bg-ink/[0.06]" />
+        <span className="w-px origin-top bg-ink/[0.06]" />
+        <span className="w-px origin-top bg-ink/[0.06]" />
+        <span className="w-px origin-top bg-ink/[0.06]" />
+        <span className="w-px origin-top bg-ink/[0.06]" />
       </div>
 
-      <div className="relative mx-auto w-full max-w-[1240px] px-5 sm:px-8">
-        {/* ── Eyebrow ── (data-hero-part: eyebrow — Phase 2 hooks) ── */}
+      {/* ══ THE WALL ══
+          The preloader pushed it; here it finishes its travel across the
+          frame, receding BEHIND the composition it was hiding. Same stone
+          tone as the loading wall, same coursed face, a real leading edge
+          and a cast shadow, so it reads as the object it is and not a
+          graphic wipe. It is painted behind the type deliberately: the
+          portfolio is never covered a second time, it is only uncovered.
+          Never rendered under reduced motion. */}
+      {!prefersReduced && (
+        <div
+          ref={wallRef}
+          aria-hidden="true"
+          data-hero-wall
+          className="pointer-events-none absolute inset-y-0 -left-[28vw] w-[28vw] will-change-transform"
+        >
+          <div className="absolute inset-0 bg-secondary" />
+          <div
+            className="absolute inset-0 opacity-70"
+            style={{
+              backgroundImage:
+                "repeating-linear-gradient(to bottom, transparent 0 43px, color-mix(in srgb, var(--ink) 7%, transparent) 43px 44px)",
+            }}
+          />
+          {/* leading edge + the shadow it casts into the room */}
+          <div className="absolute inset-y-0 right-0 w-px bg-ink/15" />
+          <div
+            className="absolute inset-y-0 right-0 w-20"
+            style={{
+              backgroundImage:
+                "linear-gradient(to right, transparent, color-mix(in srgb, var(--ink) 11%, transparent))",
+            }}
+          />
+        </div>
+      )}
+
+      {/* ══ THE OPENING ══
+          The composition below is revealed by one clip that tracks the wall's
+          leading edge (see the timeline), so nothing is ever visible before
+          the wall has uncovered it. */}
+      <div
+        ref={contentRef}
+        className="relative mx-auto w-full max-w-[1240px] px-5 sm:px-8"
+      >
+        {/* ── Eyebrow ── (data-hero-part: eyebrow) ── */}
         <p
           ref={eyebrowRef}
           data-hero-part="eyebrow"
           className="eyebrow flex items-center gap-3"
         >
-          <span className="inline-block h-px w-10 bg-ink/25" aria-hidden="true" />
+          <span className="inline-block h-px w-10 origin-left bg-ink/25" aria-hidden="true" />
           {site.eyebrow}
         </p>
 
@@ -345,7 +539,11 @@ export function Hero({ ready }: { ready: boolean }) {
           className="relative z-10 mt-6 text-[clamp(3.6rem,13.5vw,11.5rem)] leading-[0.86] font-bold tracking-[-0.08em] text-foreground uppercase will-change-[letter-spacing]"
         >
           {["Aaryan", "Patel"].map((word) => (
-            <span key={word} className="block overflow-hidden pb-[0.06em]">
+            <span
+              key={word}
+              data-name-word={word}
+              className="block overflow-hidden pb-[0.06em]"
+            >
               {word.split("").map((letter, i) => (
                 <span
                   key={`${word}-${i}`}
@@ -403,7 +601,7 @@ export function Hero({ ready }: { ready: boolean }) {
             data-hero-part="statement"
             className="lg:col-span-5 lg:col-start-1"
           >
-            <div className="flex gap-5">
+            <div ref={statementRef} className="flex gap-5">
               <span
                 aria-hidden="true"
                 className="mt-[0.35rem] w-px shrink-0 self-stretch bg-bronze/70"

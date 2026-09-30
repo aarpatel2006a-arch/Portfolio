@@ -10,9 +10,15 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
-import { SCRUB_FINE, SCRUB_FLOW } from "@/lib/motion";
+import { SCRUB_FLOW } from "@/lib/motion";
 import { fileExists } from "@/lib/file-status";
-import { scrollToSection, scrollToTop } from "@/lib/scroll";
+import {
+  getScrollY,
+  scrollToSection,
+  scrollToTop,
+  scrollToY,
+  setScrollY,
+} from "@/lib/scroll";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useSmoothScrollLock } from "@/hooks/use-smooth-scroll-lock";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
@@ -43,6 +49,39 @@ function narrativeItems(project: Project) {
     { label: "What I took away", paras: [project.learnings].filter(Boolean) as string[] },
   ].filter((item) => item.paras.length > 0);
 }
+
+/* ═══ THE RUN'S SHAPE ═══════════════════════════════════════════════════════
+ * Half of the pinned run is spent HOLDING one card at its focal point and
+ * half is spent moving between two of them. The shape is fixed, so a resize
+ * can never restructure the sequence; every position inside it is a pure
+ * function of the measured geometry. Scroll progress is the only input — the
+ * single source of truth that makes the whole run reverse exactly.
+ */
+const HOLD_SHARE = 0.5;
+/** Drag resistance: the track answers 90% of the pointer's travel. */
+const DRAG_RESISTANCE = 0.9;
+/** A short, restrained throw on release — never a runaway inertia. */
+const RELEASE_THROW = 190;
+
+const holdFor = (total: number) => HOLD_SHARE / (total + 1);
+const moveFor = (total: number) => (1 - HOLD_SHARE) / total;
+
+/** Scroll progress at which card `i` sits dead centre in its hold. */
+const focalProgress = (total: number, i: number) =>
+  i * (holdFor(total) + moveFor(total)) + holdFor(total) / 2;
+
+const clamp01 = (value: number) => (value < 0 ? 0 : value > 1 ? 1 : value);
+
+/**
+ * `scrubDuration()` is the run's own switch between scroll-scrub easing and a
+ * 1:1 response. It exists on the instance at runtime; the published typings
+ * predate it.
+ */
+type ScrubbableTrigger = ScrollTrigger & {
+  scrubDuration: (value: number | false) => void;
+};
+/** Physical easing inside a move: leaves the mark slowly, settles into place. */
+const smoothstep = (t: number) => t * t * (3 - 2 * t);
 
 function CredentialLink({ onDone }: { onDone?: () => void }) {
   return (
@@ -152,7 +191,7 @@ function EvidencePlate({
             alt={`${credential?.title ?? project.title} certificate`}
             loading="lazy"
             onError={() => setAvailable(false)}
-            className="max-h-full max-w-full object-contain shadow-[0_14px_28px_-14px_rgba(36,54,77,0.4)]"
+            className="max-h-full max-w-full object-contain shadow-[0_14px_28px_-14px_rgba(24,38,59,0.4)]"
           />
         </div>
       ) : (
@@ -296,8 +335,8 @@ function CaseStudyCard({
       className="group relative flex h-full w-[min(82vw,720px)] shrink-0 flex-col overflow-hidden border-l border-ink/10 px-8 pt-9 pb-9 sm:px-11"
     >
       {/* Oversized serif index — chapter marker behind the record. It
-          carries data-work-ghost so the scrubbed run can warm the active
-          card's numeral and recede the others (Scene 09/16). */}
+          carries data-work-ghost so the run can warm the active card's
+          numeral and recede the others. */}
       <span
         aria-hidden="true"
         data-work-ghost
@@ -361,9 +400,13 @@ function CaseStudyCard({
   );
 }
 
-/** Builds the reversible internal motion for one horizontal card. */
+/**
+ * Builds the reversible internal motion for one horizontal card. Progress is
+ * set by the run from the card's measured position, so it always agrees with
+ * where the card actually is and reverses with it.
+ */
 function buildCardTimeline(card: HTMLElement) {
-  const tl = gsap.timeline();
+  const tl = gsap.timeline({ paused: true });
   const head = card.querySelector("[data-work-head]");
   const title = card.querySelector("h3");
   const excerpt = card.querySelector("p");
@@ -408,9 +451,9 @@ function buildCardTimeline(card: HTMLElement) {
  * category, title and a jump that reopens the full case study. Lets a reader
  * see the whole record at a glance without re-traversing the large tiles.
  *
- * Phase 2: while the pinned run is on screen, the entry matching the active
- * card carries `data-active` (set in the scrubbed onUpdate — never React
- * state), so the archive mirrors the sequence and reverses with it.
+ * While the pinned run is on screen, the entry matching the active card
+ * carries `data-active` (set in the scrubbed render — never React state), so
+ * the archive mirrors the sequence and reverses with it.
  */
 function WorkArchive({
   ordered,
@@ -434,7 +477,7 @@ function WorkArchive({
               type="button"
               data-cursor
               onClick={(event) => onOpen(project, event.currentTarget)}
-              className="group grid w-full grid-cols-[auto_1fr_auto] items-baseline gap-x-5 py-4 text-left transition-colors duration-300 hover:bg-[rgba(36,54,77,0.03)] sm:gap-x-8"
+              className="group grid w-full grid-cols-[auto_1fr_auto] items-baseline gap-x-5 py-4 text-left transition-colors duration-300 hover:bg-[rgba(24,38,59,0.03)] sm:gap-x-8"
             >
               <span
                 aria-hidden="true"
@@ -508,6 +551,21 @@ export function SelectedWork() {
   const archiveRef = useRef<HTMLElement>(null);
   const counterWrapRef = useRef<HTMLDivElement>(null);
   const hintRef = useRef<HTMLParagraphElement>(null);
+  // The pin's own trigger — the scroll positions the progress marks navigate to.
+  const runTriggerRef = useRef<ScrollTrigger | null>(null);
+
+  /** Progress marks navigate to a real measured focal point, never a guess. */
+  const goToCard = (index: number) => {
+    const trigger = runTriggerRef.current;
+    if (!trigger) return;
+    const total = ordered.length;
+    const target =
+      index >= total
+        ? trigger.end - (trigger.end - trigger.start) * holdFor(total) * 0.5
+        : trigger.start +
+          (trigger.end - trigger.start) * focalProgress(total, index);
+    scrollToY(target, 0.8);
+  };
 
   useLayoutEffect(() => {
     if (!pinned) return;
@@ -515,178 +573,336 @@ export function SelectedWork() {
     const track = trackRef.current;
     if (!pin || !track) return;
 
-    let cancelled = false;
-    const cleanups: Array<() => void> = [];
+    const total = ordered.length;
+    if (total === 0) return;
 
-    const setup = () => {
-      if (cancelled) return;
-      // Distance is measured from the real track, so the pin lasts exactly as
-      // long as there is horizontal content — and releases the moment the
-      // final card arrives. Vertical scroll drives it forward and backward.
-      const distance = () => Math.max(0, track.scrollWidth - pin.clientWidth);
+    /* ── MEASURED GEOMETRY ────────────────────────────────────────────────
+       Cached, and only ever read in a batched pass: on mount, on every
+       ScrollTrigger refresh (which covers load, resize and orientation
+       change) and once fonts are ready. Nothing in the frame loop below
+       touches scrollWidth, offsetWidth or getBoundingClientRect. */
+    const cardEls = Array.from(track.querySelectorAll<HTMLElement>("[data-work]"));
+    const ghostEls = Array.from(
+      track.querySelectorAll<HTMLElement>("[data-work-ghost]"),
+    );
+    const dotEls = dotsRef.current
+      ? Array.from(dotsRef.current.querySelectorAll<HTMLElement>(".work-dot"))
+      : [];
+    const archiveEls = archiveRef.current
+      ? Array.from(archiveRef.current.querySelectorAll<HTMLElement>(".archive-item"))
+      : [];
 
-      const tween = gsap.to(track, {
-        x: () => -distance(),
-        ease: "none",
-        scrollTrigger: {
-          trigger: pin,
-          start: "top top",
-          end: () => "+=" + distance(),
-          pin: true,
-          scrub: SCRUB_FLOW,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-          onUpdate(self) {
-            const progress = self.progress;
-            const total = ordered.length;
-            const current = Math.min(Math.floor(progress * total) + 1, total);
-            // SCENE 08 — the counter is a ROLLING NUMBER: when the active
-            // index changes, both digit columns shift on a masked rail, so
-            // 01 visibly becomes 02 (and reverses) instead of swapping text.
-            if (counterRef.current) {
-              const previous = Number(counterRef.current.dataset.current ?? "1");
-              if (previous !== current) {
-                counterRef.current.dataset.current = String(current);
-                const tens = counterRef.current.querySelector<HTMLElement>("[data-digit-tens]");
-                const ones = counterRef.current.querySelector<HTMLElement>("[data-digit-ones]");
-                if (tens && ones) {
-                  gsap.to(tens, {
-                    yPercent: -10 * Math.floor((current - 1) / 10),
-                    duration: 0.45,
-                    ease: "power3.inOut",
-                    overwrite: "auto",
-                  });
-                  gsap.to(ones, {
-                    yPercent: -10 * ((current - 1) % 10),
-                    duration: 0.45,
-                    ease: "power3.inOut",
-                    overwrite: "auto",
-                  });
-                }
-              }
-            }
-            if (indicatorRef.current) {
-              indicatorRef.current.style.transform = `scaleX(${progress})`;
-            }
-            if (dotsRef.current) {
-              // Dataset-derived progress dots — the active mark follows the
-              // real item boundary, reversing exactly with scroll.
-              const children = dotsRef.current.children;
-              for (let d = 0; d < children.length; d++) {
-                children[d].setAttribute(
-                  "data-active",
-                  d === current - 1 ? "true" : "false",
-                );
-              }
-            }
-            if (archiveRef.current) {
-              // Mirror the active entry into the archive (24). The archive
-              // sits below the pinned viewport, so this only matters while
-              // the pin is actually engaged.
-              const items = archiveRef.current.querySelectorAll<HTMLElement>(".archive-item");
-              items.forEach((item, d) => {
-                item.setAttribute(
-                  "data-active",
-                  d === current - 1 ? "true" : "false",
-                );
-              });
-            }
-            if (hintRef.current) {
-              hintRef.current.style.opacity = String(
-                Math.max(0, Math.min(1, 1 - progress * 7)),
-              );
-            }
-            // SCENE 09/21 — the oversized ghost numeral on the ACTIVE card
-            // warms and settles while earlier cards' numerals recede. Pure
-            // attribute work inside the scrubbed update — reverses exactly.
-            const ghosts = track.querySelectorAll<HTMLElement>("[data-work-ghost]");
-            ghosts.forEach((ghost, d) => {
-              ghost.setAttribute(
-                "data-active",
-                d === current - 1 ? "true" : "false",
-              );
-            });
-            // final resolve: as the run completes, the counter and hint
-            // settle so the archive takes over as the concluding note.
-            if (counterWrapRef.current) {
-              counterWrapRef.current.style.opacity = String(
-                Math.max(0, Math.min(1, 1.6 - progress * 2.6)),
-              );
-            }
-          },
-        },
-      });
-      cleanups.push(() => {
-        tween.scrollTrigger?.kill();
-        tween.kill();
-      });
+    const starts = new Float64Array(total);
+    const widths = new Float64Array(total);
+    let viewport = 0;
+    let travel = 0;
+    let trackWidth = 1;
 
-      // Inside the horizontal container the cards are animated with
-      // containerAnimation, so each card's internal progress follows the
-      // pointer-visible position of that card — and reverses identically.
-      const cards = Array.from(
-        track.querySelectorAll<HTMLElement>("[data-work]"),
-      );
-      for (const card of cards) {
-        const tl = buildCardTimeline(card);
-        const trigger = ScrollTrigger.create({
-          trigger: card,
-          containerAnimation: tween,
-          start: "left 95%",
-          end: "left 45%",
-          scrub: SCRUB_FINE,
-          animation: tl,
-          invalidateOnRefresh: true,
-        });
-        cleanups.push(() => {
-          trigger.kill();
-          tl.kill();
-        });
-
-        // Layered depth inside the evidence plate (17): the document drifts
-        // a few px within its frame as the card crosses the viewport —
-        // bounded, scrubbed, fully reversible.
-        const parallax = card.querySelector("[data-plate-image]");
-        if (parallax) {
-          const depth = gsap.fromTo(
-            parallax,
-            { xPercent: 2.5 },
-            {
-              xPercent: -2.5,
-              ease: "none",
-              scrollTrigger: {
-                trigger: card,
-                containerAnimation: tween,
-                start: "left right",
-                end: "right left",
-                scrub: SCRUB_FINE,
-                invalidateOnRefresh: true,
-              },
-            },
-          );
-          cleanups.push(() => {
-            depth.scrollTrigger?.kill();
-            depth.kill();
-          });
-        }
+    const measure = () => {
+      const trackRect = track.getBoundingClientRect();
+      viewport = pin.clientWidth;
+      trackWidth = Math.max(1, track.scrollWidth);
+      travel = Math.max(0, trackWidth - viewport);
+      for (let i = 0; i < cardEls.length; i++) {
+        const rect = cardEls[i].getBoundingClientRect();
+        // Relative to the track, so a live transform cancels itself out.
+        starts[i] = rect.left - trackRect.left;
+        widths[i] = rect.width;
       }
     };
 
-    setup();
+    /* ── PROGRESS → TRACK POSITION ───────────────────────────────────────
+       The focal point of a card is its left edge aligned with the section's
+       own left column — a deliberate position, not a fraction of the travel.
+       The card is always fully inside the viewport there, so the ACTIVE
+       title, description, evidence plate, metadata and CTA can never be
+       cropped; neighbours are free to bleed in from either side. */
+    const focalX = (i: number) => -Math.min(starts[i] ?? 0, travel);
+
+    const xAt = (p: number) => {
+      if (p <= 0) return 0;
+      if (p >= 1) return -travel;
+      const step = p / (holdFor(total) + moveFor(total));
+      const i = Math.min(Math.floor(step), total - 1);
+      const local = (step - i) * (holdFor(total) + moveFor(total));
+      if (local <= holdFor(total)) return focalX(i);
+      const t = clamp01((local - holdFor(total)) / moveFor(total));
+      const from = focalX(i);
+      const to = i + 1 < total ? focalX(i + 1) : -travel;
+      return from + (to - from) * smoothstep(t);
+    };
+
+    // The active item is the one whose focal point the track is nearest —
+    // a continuous function of position, so it reverses exactly and the
+    // counter, the marks, the archive and the ghost numerals can never
+    // disagree with what is actually on screen.
+    const activeFromX = (x: number) => {
+      let best = 0;
+      let bestDistance = Infinity;
+      for (let i = 0; i < total; i++) {
+        const distance = Math.abs(x - focalX(i));
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          best = i;
+        }
+      }
+      return best;
+    };
+
+    const cardTls = cardEls.map((card) => buildCardTimeline(card));
+    const depthSetters = cardEls.map((card) => {
+      const layer = card.querySelector<HTMLElement>("[data-plate-image]");
+      return layer ? gsap.quickSetter(layer, "xPercent") : null;
+    });
+    const lastReveal = new Float32Array(total).fill(-1);
+    const lastActive = { value: -1 };
+
+    /* ── ONE RENDER, ONE SOURCE ──────────────────────────────────────────
+       Everything on screen — the track, every card's internal state, the
+       layered evidence parallax, the counter, the progress marks, the
+       archive, the ghost numerals, the cue — is a pure function of this one
+       progress value. */
+    const render = (p: number) => {
+      const x = xAt(p);
+      gsap.set(track, { x });
+
+      for (let i = 0; i < total; i++) {
+        const left = (starts[i] ?? 0) + x; // the card's left edge, in viewport px
+        const width = widths[i] || 0;
+        // A card assembles as it arrives and is complete by the time it
+        // reaches its focal point.
+        const reveal = clamp01((viewport - left) / (viewport || 1));
+        if (Math.abs(reveal - lastReveal[i]) > 0.002) {
+          lastReveal[i] = reveal;
+          cardTls[i]?.progress(reveal);
+        }
+        // Layered depth: the document drifts a few px inside its frame as
+        // the card crosses the viewport. Bounded, and reversed by the same
+        // progress value.
+        const depth = depthSetters[i];
+        if (depth) {
+          depth(2.5 - 5 * clamp01((viewport - left) / ((viewport || 1) + width)));
+        }
+      }
+
+      const active = activeFromX(x);
+
+      // The counter is a ROLLING NUMBER: when the active index changes both
+      // digit columns shift on a masked rail, so 01 visibly becomes 02.
+      if (counterRef.current && active !== lastActive.value) {
+        lastActive.value = active;
+        const current = active + 1;
+        counterRef.current.dataset.current = String(current);
+        const tens = counterRef.current.querySelector<HTMLElement>("[data-digit-tens]");
+        const ones = counterRef.current.querySelector<HTMLElement>("[data-digit-ones]");
+        if (tens && ones) {
+          gsap.to(tens, {
+            yPercent: -10 * Math.floor((current - 1) / 10),
+            duration: 0.45,
+            ease: "power3.inOut",
+            overwrite: "auto",
+          });
+          gsap.to(ones, {
+            yPercent: -10 * ((current - 1) % 10),
+            duration: 0.45,
+            ease: "power3.inOut",
+            overwrite: "auto",
+          });
+        }
+      }
+
+      if (indicatorRef.current) {
+        indicatorRef.current.style.transform = `scaleX(${p})`;
+      }
+
+      // One mark per dataset entry; exactly one carries the active state,
+      // and it is the project that is actually in focus.
+      for (let d = 0; d < dotEls.length; d++) {
+        dotEls[d].dataset.active = d === active ? "true" : "false";
+        dotEls[d].parentElement?.setAttribute(
+          "aria-current",
+          d === active ? "true" : "false",
+        );
+      }
+
+      // The archive mirrors the run, so the reader always knows where the
+      // sequence is even when the tiles have moved on.
+      for (let a = 0; a < archiveEls.length; a++) {
+        archiveEls[a].dataset.active = a === active ? "true" : "false";
+      }
+
+      // The active card's oversized numeral warms; the rest recede.
+      for (let g = 0; g < ghostEls.length; g++) {
+        ghostEls[g].dataset.active = g === active ? "true" : "false";
+      }
+
+      if (hintRef.current) {
+        hintRef.current.style.opacity = String(clamp01(1 - p * 7));
+      }
+      // As the run completes the counter settles and the archive takes over
+      // as the concluding note.
+      if (counterWrapRef.current) {
+        counterWrapRef.current.style.opacity = String(clamp01(1.6 - p * 2.6));
+      }
+    };
+
+    measure();
+
+    const proxy = { p: 0 };
+    const tween = gsap.to(proxy, {
+      p: 1,
+      ease: "none",
+      onUpdate: () => render(proxy.p),
+      scrollTrigger: {
+        trigger: pin,
+        start: "top top",
+        end: () => "+=" + travel,
+        pin: true,
+        scrub: SCRUB_FLOW,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+      },
+    });
+    runTriggerRef.current = tween.scrollTrigger ?? null;
+    // Paint the resting state immediately: the run's own first frame is the
+    // authored one, whether or not the visitor has scrolled at all.
+    render(proxy.p);
+
+    // Re-measure before every refresh recalculates positions — that covers
+    // load, resize, orientation change and any layout shift.
+    const onRefreshInit = () => {
+      measure();
+    };
+    ScrollTrigger.addEventListener("refreshInit", onRefreshInit);
+
+    /* ── POINTER DRAG ────────────────────────────────────────────────────
+       The track itself answers the pointer. The gesture is converted into
+       page scroll — the same value the wheel, the keyboard and the progress
+       marks use — so nothing on screen has a second, private position. */
+    const trigger = tween.scrollTrigger as ScrubbableTrigger | undefined;
+    const clampScroll = (y: number) =>
+      trigger
+        ? gsap.utils.clamp(trigger.start, trigger.end, y)
+        : y;
+
+    let dragging = false;
+    let dragPointer = -1;
+    let dragStartX = 0;
+    let dragStartScroll = 0;
+    let lastMoveX = 0;
+    let lastMoveT = 0;
+    let velocity = 0;
+    let settle: gsap.core.Tween | null = null;
+
+    const restoreScrub = () => trigger?.scrubDuration(SCRUB_FLOW);
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.button !== 0 || !trigger) return;
+      // Real controls inside the run keep their own behaviour.
+      const target = event.target as Element | null;
+      if (target?.closest("a,button,[role='button'],input,textarea")) return;
+
+      settle?.kill();
+      settle = null;
+      dragging = true;
+      dragPointer = event.pointerId;
+      dragStartX = event.clientX;
+      dragStartScroll = getScrollY();
+      lastMoveX = event.clientX;
+      lastMoveT = event.timeStamp;
+      velocity = 0;
+      try {
+        pin.setPointerCapture(event.pointerId);
+      } catch {
+        /* capture unsupported — the window listeners still track the drag */
+      }
+      pin.setAttribute("data-dragging", "true");
+      // While the pointer is held the run tracks it 1:1; the scroll-scrub
+      // easing is restored the moment it is released.
+      trigger.scrubDuration(false);
+      event.preventDefault();
+    };
+
+    const onPointerMove = (event: PointerEvent) => {
+      if (!dragging || event.pointerId !== dragPointer) return;
+      const dx = event.clientX - dragStartX;
+      setScrollY(clampScroll(dragStartScroll - dx * DRAG_RESISTANCE));
+      const dt = Math.max(1, event.timeStamp - lastMoveT);
+      const instant = (event.clientX - lastMoveX) / dt;
+      velocity = velocity * 0.55 + instant * 0.45;
+      lastMoveX = event.clientX;
+      lastMoveT = event.timeStamp;
+    };
+
+    const onPointerUp = (event: PointerEvent) => {
+      if (!dragging || event.pointerId !== dragPointer || !trigger) return;
+      dragging = false;
+      dragPointer = -1;
+      pin.removeAttribute("data-dragging");
+      try {
+        pin.releasePointerCapture(event.pointerId);
+      } catch {
+        /* already released */
+      }
+
+      // A short, restrained throw — then the run settles on the nearest
+      // measured focal point, so it can never stop mid-title.
+      const span = trigger.end - trigger.start;
+      const current = getScrollY();
+      const projected = current - gsap.utils.clamp(-1.6, 1.6, velocity) * RELEASE_THROW;
+      const at = clamp01(span > 0 ? (projected - trigger.start) / span : 0);
+      let targetProgress = 0;
+      let best = Infinity;
+      for (let i = 0; i <= total; i++) {
+        const candidate =
+          i < total ? focalProgress(total, i) : 1 - holdFor(total) * 0.5;
+        const distance = Math.abs(candidate - at);
+        if (distance < best) {
+          best = distance;
+          targetProgress = candidate;
+        }
+      }
+
+      const travelTo = { y: current };
+      settle = gsap.to(travelTo, {
+        y: trigger.start + span * targetProgress,
+        duration: 0.55,
+        ease: "power2.out",
+        onUpdate: () => setScrollY(travelTo.y),
+        onComplete: () => {
+          settle = null;
+          restoreScrub();
+        },
+      });
+    };
+
+    pin.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerup", onPointerUp, { passive: true });
+    window.addEventListener("pointercancel", onPointerUp, { passive: true });
 
     // Recalculate once fonts and layout have settled.
-    const refresh = window.setTimeout(() => ScrollTrigger.refresh(), 400);
-    const fonts = typeof document !== "undefined" ? document.fonts : null;
-    fonts?.ready
-      .then(() => {
-        if (!cancelled) ScrollTrigger.refresh();
-      })
+    const settleTimer = window.setTimeout(() => ScrollTrigger.refresh(), 400);
+    document.fonts?.ready
+      .then(() => ScrollTrigger.refresh())
       .catch(() => {});
 
     return () => {
-      cancelled = true;
-      window.clearTimeout(refresh);
-      for (const cleanup of cleanups) cleanup();
+      window.clearTimeout(settleTimer);
+      settle?.kill();
+      // A drag in flight must never leave the run with its scrub disabled.
+      restoreScrub();
+      pin.removeAttribute("data-dragging");
+      pin.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
+      ScrollTrigger.removeEventListener("refreshInit", onRefreshInit);
+      runTriggerRef.current = null;
+      tween.scrollTrigger?.kill();
+      tween.kill();
+      for (const tl of cardTls) tl.kill();
+      gsap.set(track, { clearProps: "transform" });
     };
   }, [pinned, ordered.length]);
 
@@ -711,10 +927,11 @@ export function SelectedWork() {
           <div
             ref={pinRef}
             data-work-viewport
+            data-dragging="false"
             className="relative flex h-[100svh] items-center overflow-hidden"
           >
             {/* Project counter — a rolling number: each digit is a masked
-                rail of 0–9, shifted by the scrubbed onUpdate. Reverses with
+                rail of 0–9, shifted by the run's own progress. Reverses with
                 scroll because position is a pure function of progress. */}
             <div
               ref={counterWrapRef}
@@ -759,20 +976,33 @@ export function SelectedWork() {
               className="absolute bottom-7 left-8 z-10 flex items-center gap-3 text-[10.5px] font-semibold uppercase tracking-[0.26em] text-ink-muted"
             >
               <ArrowUpRight className="h-3.5 w-3.5 rotate-90 text-bronze" aria-hidden="true" />
-              Scroll to move through the record
+              Scroll or drag to move through the record
             </p>
-            {/* Progress dots — one per dataset entry, active follows scroll */}
+            {/* Progress marks — one per dataset entry, each a real jump to
+                that project's measured focal point. The active mark follows
+                the run itself, so it can never drift from the content. */}
             <div
               ref={dotsRef}
-              aria-hidden="true"
-              className="absolute bottom-[1.85rem] left-1/2 z-10 flex -translate-x-1/2 items-center gap-2"
+              role="group"
+              aria-label="Project progress"
+              className="absolute bottom-[1.75rem] left-1/2 z-10 flex -translate-x-1/2 items-center"
             >
-              {ordered.map((project) => (
-                <span
+              {ordered.map((project, i) => (
+                <button
                   key={project.id}
-                  data-active="false"
-                  className="work-dot h-1 w-1 rounded-full bg-ink/20 transition-[background-color,width] duration-300"
-                />
+                  type="button"
+                  data-cursor
+                  data-work-dot-button
+                  aria-current="false"
+                  aria-label={`Go to project ${i + 1} of ${ordered.length}: ${project.title}`}
+                  onClick={() => goToCard(i)}
+                  className="work-dot-button -my-3 flex h-7 w-4 items-center justify-center"
+                >
+                  <span
+                    data-active="false"
+                    className="work-dot block h-1 w-1 rounded-full bg-ink/20"
+                  />
+                </button>
               ))}
             </div>
             <div
@@ -813,7 +1043,9 @@ export function SelectedWork() {
           </div>
         ) : (
           /* Stacked record — every screen where a pinned horizontal run
-             would be awkward: touch devices, narrow widths, reduced motion. */
+             would be awkward: touch devices, narrow widths, reduced motion.
+             Same hierarchy, no horizontal geometry, so it cannot inherit the
+             run's clipping. */
           <ul className="border-t border-ink/10">
             {ordered.map((project, i) => (
               <Reveal key={project.id} delay={i * 0.04} clip>
@@ -842,7 +1074,7 @@ export function SelectedWork() {
                       className="group inline-flex shrink-0 items-center gap-1.5 text-[12.5px] font-semibold text-foreground"
                     >
                       Read case study
-                      <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                      <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                     </button>
                   </div>
                   <h3 className="mt-4 text-xl font-bold tracking-tight text-foreground">
