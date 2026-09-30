@@ -58,10 +58,22 @@ function narrativeItems(project: Project) {
  * single source of truth that makes the whole run reverse exactly.
  */
 const HOLD_SHARE = 0.5;
+/**
+ * Where the ACTIVE card comes to rest: its left edge this far into the run's
+ * viewport. Far enough in that the card keeps clear air on the right for its
+ * number, category, title, description, evidence plate, metadata and CTA, and
+ * so the next item can be seen entering. Always measured against the real
+ * viewport and then clamped so the card's full width always fits inside it.
+ */
+const FOCAL_SHARE = 0.36;
+/** Air kept between the active card's right edge and the viewport edge. */
+const FOCAL_GUTTER = 40;
 /** Drag resistance: the track answers 90% of the pointer's travel. */
 const DRAG_RESISTANCE = 0.9;
 /** A short, restrained throw on release — never a runaway inertia. */
 const RELEASE_THROW = 190;
+/** Closer than this (px of track travel) and the run is already settled. */
+const SETTLE_EPSILON = 2;
 
 const holdFor = (total: number) => HOLD_SHARE / (total + 1);
 const moveFor = (total: number) => (1 - HOLD_SHARE) / total;
@@ -69,6 +81,28 @@ const moveFor = (total: number) => (1 - HOLD_SHARE) / total;
 /** Scroll progress at which card `i` sits dead centre in its hold. */
 const focalProgress = (total: number, i: number) =>
   i * (holdFor(total) + moveFor(total)) + holdFor(total) / 2;
+
+/**
+ * THE ONLY PLACE "WHERE SHOULD THE RUN REST" IS DECIDED. Scrolling, drag
+ * release and the progress marks all resolve through this, so the run can
+ * never come to rest between two projects — never mid-title, never mid-CTA.
+ */
+function nearestFocal(total: number, at: number) {
+  const p = at < 0 ? 0 : at > 1 ? 1 : at;
+  let best = 0;
+  let bestDistance = Infinity;
+  for (let i = 0; i <= total; i++) {
+    // The closing panel is the last stop, and it holds too.
+    const candidate =
+      i < total ? focalProgress(total, i) : 1 - holdFor(total) * 0.5;
+    const distance = Math.abs(candidate - p);
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      best = candidate;
+    }
+  }
+  return best;
+}
 
 const clamp01 = (value: number) => (value < 0 ? 0 : value > 1 ? 1 : value);
 
@@ -332,7 +366,7 @@ function CaseStudyCard({
       data-work-id={project.id}
       data-work-index={number}
       data-cursor-project
-      className="group relative flex h-full w-[min(82vw,720px)] shrink-0 flex-col overflow-hidden border-l border-ink/10 px-8 pt-9 pb-9 sm:px-11"
+      className="group relative flex h-full w-[min(76vw,620px)] shrink-0 flex-col overflow-hidden border-l border-ink/10 px-8 pt-9 pb-9 sm:px-11 lg:w-[min(82vw,720px)]"
     >
       {/* Oversized serif index — chapter marker behind the record. It
           carries data-work-ghost so the run can warm the active card's
@@ -376,7 +410,7 @@ function CaseStudyCard({
         className="relative flex items-end justify-between gap-4 border-t border-ink/10 pt-5"
       >
         {project.tools && project.tools.length > 0 ? (
-          <ul className="flex flex-wrap gap-x-5 gap-y-2">
+          <ul className="flex min-w-0 flex-wrap gap-x-5 gap-y-2">
             {project.tools.map((tool) => (
               <li key={tool} className="text-[12px] font-medium text-ink-muted">
                 {tool}
@@ -390,7 +424,7 @@ function CaseStudyCard({
           type="button"
           data-cursor
           onClick={(event) => onOpen(event.currentTarget)}
-          className="group/cta inline-flex shrink-0 items-center gap-2 text-[13px] font-semibold text-foreground"
+          className="group/cta inline-flex shrink-0 items-center gap-2 text-[13px] font-semibold whitespace-nowrap text-foreground"
         >
           Read case study
           <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover/cta:-translate-y-0.5 group-hover/cta:translate-x-0.5" />
@@ -414,6 +448,10 @@ function buildCardTimeline(card: HTMLElement) {
   const image = card.querySelector("[data-plate-image]");
   const foot = card.querySelector("[data-work-foot]");
 
+  // The whole record arrives as ONE object: a card that is still entering is
+  // quieter than the card in focus, so a partially visible neighbour never
+  // reads as a broken layout — it reads as the next project arriving.
+  tl.fromTo(card, { opacity: 0.35 }, { opacity: 1, duration: 0.55, ease: "power2.out" }, 0);
   if (head) {
     tl.fromTo(head, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0);
   }
@@ -559,12 +597,11 @@ export function SelectedWork() {
     const trigger = runTriggerRef.current;
     if (!trigger) return;
     const total = ordered.length;
-    const target =
-      index >= total
-        ? trigger.end - (trigger.end - trigger.start) * holdFor(total) * 0.5
-        : trigger.start +
-          (trigger.end - trigger.start) * focalProgress(total, index);
-    scrollToY(target, 0.8);
+    scrollToY(
+      trigger.start +
+        (trigger.end - trigger.start) * focalProgress(total, index),
+      0.8,
+    );
   };
 
   useLayoutEffect(() => {
@@ -594,6 +631,7 @@ export function SelectedWork() {
 
     const starts = new Float64Array(total);
     const widths = new Float64Array(total);
+    const focals = new Float64Array(total);
     let viewport = 0;
     let travel = 0;
     let trackWidth = 1;
@@ -603,21 +641,41 @@ export function SelectedWork() {
       viewport = pin.clientWidth;
       trackWidth = Math.max(1, track.scrollWidth);
       travel = Math.max(0, trackWidth - viewport);
+      let previous = 0;
       for (let i = 0; i < cardEls.length; i++) {
         const rect = cardEls[i].getBoundingClientRect();
         // Relative to the track, so a live transform cancels itself out.
         starts[i] = rect.left - trackRect.left;
         widths[i] = rect.width;
+        // Where this card's left edge comes to REST, in viewport px: the
+        // measured focal share, never further right than the viewport can
+        // hold the card's real width plus a gutter.
+        const rest =
+          Math.min(
+            FOCAL_SHARE * viewport,
+            Math.max(0, viewport - widths[i] - FOCAL_GUTTER),
+          );
+        // …converted to the track position that puts it there, clamped to the
+        // valid range [−travel, 0] and forced monotonic so the run can never
+        // double back. The very first card rests at the section's own left
+        // column, which is the run's natural starting position.
+        const x = gsap.utils.clamp(
+          rest - starts[i],
+          -travel,
+          0,
+        );
+        focals[i] = Math.min(previous, x);
+        previous = focals[i];
       }
     };
 
     /* ── PROGRESS → TRACK POSITION ───────────────────────────────────────
-       The focal point of a card is its left edge aligned with the section's
-       own left column — a deliberate position, not a fraction of the travel.
-       The card is always fully inside the viewport there, so the ACTIVE
-       title, description, evidence plate, metadata and CTA can never be
-       cropped; neighbours are free to bleed in from either side. */
-    const focalX = (i: number) => -Math.min(starts[i] ?? 0, travel);
+       One measured focal position per card (its own real width, its own
+       measured start), held for half the run and moved between for the
+       other half. The ACTIVE card is therefore always fully inside the
+       viewport at its stop — title, description, evidence plate, metadata
+       and CTA included — while neighbours are free to bleed in. */
+    const focalX = (i: number) => focals[Math.max(0, Math.min(total - 1, i))];
 
     const xAt = (p: number) => {
       if (p <= 0) return 0;
@@ -669,9 +727,12 @@ export function SelectedWork() {
       for (let i = 0; i < total; i++) {
         const left = (starts[i] ?? 0) + x; // the card's left edge, in viewport px
         const width = widths[i] || 0;
-        // A card assembles as it arrives and is complete by the time it
-        // reaches its focal point.
-        const reveal = clamp01((viewport - left) / (viewport || 1));
+        const restLeft = (starts[i] ?? 0) + focalX(i);
+        // A card assembles as it arrives and is COMPLETE by the time it
+        // reaches its focal point, where it is also fully inside the viewport.
+        const reveal = clamp01(
+          (viewport - left) / Math.max(1, viewport - restLeft),
+        );
         if (Math.abs(reveal - lastReveal[i]) > 0.002) {
           lastReveal[i] = reveal;
           cardTls[i]?.progress(reveal);
@@ -749,6 +810,9 @@ export function SelectedWork() {
     measure();
 
     const proxy = { p: 0 };
+    // The two callbacks below close over the drag helpers further down this
+    // effect. ScrollTrigger defers its first refresh to the next frame, so
+    // they are always defined by the time either one can run.
     const tween = gsap.to(proxy, {
       p: 1,
       ease: "none",
@@ -761,6 +825,28 @@ export function SelectedWork() {
         scrub: SCRUB_FLOW,
         anticipatePin: 1,
         invalidateOnRefresh: true,
+        // The run always comes to rest on a real card. Fires when the reader
+        // stops scrolling — not during a drag, never between two projects, and
+        // never at the two ends of the run, where pulling the page back would
+        // trap the visitor: at either end the run is already at rest, and normal
+        // page scrolling carries on untouched.
+        onScrubComplete: () => {
+          const self = tween.scrollTrigger;
+          if (dragging || settle || !self) return;
+          if (self.progress <= holdFor(total) || self.progress >= 1 - holdFor(total)) {
+            restoreScrub();
+            return;
+          }
+          settleToFocal();
+        },
+        onUpdate: () => {
+          // A hand back on the wheel or a second drag cancels the settle.
+          if (settle && !settleWriting) {
+            settle.kill();
+            settle = null;
+            restoreScrub();
+          }
+        },
       },
     });
     runTriggerRef.current = tween.scrollTrigger ?? null;
@@ -793,8 +879,61 @@ export function SelectedWork() {
     let lastMoveT = 0;
     let velocity = 0;
     let settle: gsap.core.Tween | null = null;
+    // True only while the settle is writing the scroll itself, so a hand back
+    // on the wheel is never mistaken for the settle fighting the reader.
+    let settleWriting = false;
+    // Whether the run is currently tracking the scroll 1:1 (a drag, or a
+    // settle in flight) instead of through its scrub easing.
+    let scrubOff = false;
+    const setScrub = (on: boolean) => {
+      scrubOff = !on;
+      trigger?.scrubDuration(on ? SCRUB_FLOW : false);
+    };
+    const restoreScrub = () => {
+      if (scrubOff) setScrub(true);
+    };
 
-    const restoreScrub = () => trigger?.scrubDuration(SCRUB_FLOW);
+    /**
+     * THE SETTLE. From wherever the run is, find the nearest measured focal
+     * position, clamp it to the run's valid bounds and ease there. Used by the
+     * drag release and by the end of a scroll, so the two can never disagree.
+     */
+    const settleToFocal = (throwVelocity = 0) => {
+      if (!trigger) return;
+      const span = trigger.end - trigger.start;
+      if (span <= 0) return;
+      const current = getScrollY();
+      const projected =
+        current - gsap.utils.clamp(-1.6, 1.6, throwVelocity) * RELEASE_THROW;
+      const at = clamp01((projected - trigger.start) / span);
+      const targetProgress = nearestFocal(total, at);
+      const targetY = trigger.start + span * targetProgress;
+
+      settle?.kill();
+      settle = null;
+      // Already resting on a card: touch nothing, so the run can never talk
+      // itself into a loop of re-settling.
+      if (Math.abs(targetY - current) < SETTLE_EPSILON) {
+        restoreScrub();
+        return;
+      }
+      setScrub(false);
+      const travelTo = { y: current };
+      settle = gsap.to(travelTo, {
+        y: targetY,
+        duration: 0.5,
+        ease: "power2.out",
+        onUpdate: () => {
+          settleWriting = true;
+          setScrollY(travelTo.y);
+          settleWriting = false;
+        },
+        onComplete: () => {
+          settle = null;
+          restoreScrub();
+        },
+      });
+    };
 
     const onPointerDown = (event: PointerEvent) => {
       if (event.button !== 0 || !trigger) return;
@@ -819,7 +958,7 @@ export function SelectedWork() {
       pin.setAttribute("data-dragging", "true");
       // While the pointer is held the run tracks it 1:1; the scroll-scrub
       // easing is restored the moment it is released.
-      trigger.scrubDuration(false);
+      setScrub(false);
       event.preventDefault();
     };
 
@@ -844,36 +983,9 @@ export function SelectedWork() {
       } catch {
         /* already released */
       }
-
       // A short, restrained throw — then the run settles on the nearest
-      // measured focal point, so it can never stop mid-title.
-      const span = trigger.end - trigger.start;
-      const current = getScrollY();
-      const projected = current - gsap.utils.clamp(-1.6, 1.6, velocity) * RELEASE_THROW;
-      const at = clamp01(span > 0 ? (projected - trigger.start) / span : 0);
-      let targetProgress = 0;
-      let best = Infinity;
-      for (let i = 0; i <= total; i++) {
-        const candidate =
-          i < total ? focalProgress(total, i) : 1 - holdFor(total) * 0.5;
-        const distance = Math.abs(candidate - at);
-        if (distance < best) {
-          best = distance;
-          targetProgress = candidate;
-        }
-      }
-
-      const travelTo = { y: current };
-      settle = gsap.to(travelTo, {
-        y: trigger.start + span * targetProgress,
-        duration: 0.55,
-        ease: "power2.out",
-        onUpdate: () => setScrollY(travelTo.y),
-        onComplete: () => {
-          settle = null;
-          restoreScrub();
-        },
-      });
+      // measured focal point, so it can never stop mid-title or mid-CTA.
+      settleToFocal(velocity);
     };
 
     pin.addEventListener("pointerdown", onPointerDown);
@@ -1010,34 +1122,39 @@ export function SelectedWork() {
               className="absolute bottom-0 left-0 h-px w-full origin-left bg-primary/25"
               aria-hidden="true"
             />
-            <div
-              ref={trackRef}
-              data-work-track
-              className="flex h-[74vh] w-max items-stretch will-change-transform"
-            >
-              {ordered.map((project, i) => (
-                <CaseStudyCard
-                  key={project.id}
-                  project={project}
-                  index={i}
-                  onOpen={(trigger) => openCaseStudy(project, trigger)}
-                />
-              ))}
+            {/* The run — masked at both edges so a card that is only half in
+                the viewport dissolves at the edge instead of being sliced
+                through its own content. The crop is authored, not accidental. */}
+            <div className="work-run-mask relative flex w-full min-w-0 items-center self-stretch">
+              <div
+                ref={trackRef}
+                data-work-track
+                className="flex h-[74vh] w-max items-stretch will-change-transform"
+              >
+                {ordered.map((project, i) => (
+                  <CaseStudyCard
+                    key={project.id}
+                    project={project}
+                    index={i}
+                    onOpen={(trigger) => openCaseStudy(project, trigger)}
+                  />
+                ))}
 
-              {/* tail panel */}
-              <div className="flex w-[min(64vw,560px)] shrink-0 flex-col justify-center border-l border-ink/10 pl-8 sm:pl-12">
-                <p className="font-display text-5xl italic leading-tight text-foreground">
-                  That&apos;s the record.
-                </p>
-                <button
-                  type="button"
-                  data-cursor
-                  onClick={() => scrollToTop()}
-                  className="group mt-8 inline-flex items-center gap-2 text-[13px] font-semibold text-foreground"
-                >
-                  Back to the beginning
-                  <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5" />
-                </button>
+                {/* tail panel */}
+                <div className="flex w-[min(64vw,560px)] shrink-0 flex-col justify-center border-l border-ink/10 pl-8 sm:pl-12">
+                  <p className="font-display text-5xl italic leading-tight text-foreground">
+                    That&apos;s the record.
+                  </p>
+                  <button
+                    type="button"
+                    data-cursor
+                    onClick={() => scrollToTop()}
+                    className="group mt-8 inline-flex items-center gap-2 text-[13px] font-semibold text-foreground"
+                  >
+                    Back to the beginning
+                    <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5" />
+                  </button>
+                </div>
               </div>
             </div>
           </div>

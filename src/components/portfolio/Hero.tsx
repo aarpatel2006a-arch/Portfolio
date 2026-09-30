@@ -16,6 +16,8 @@ const disciplines = [
   { index: "04", label: "Operations" },
 ] as const;
 
+const clamp01 = (value: number) => (value < 0 ? 0 : value > 1 ? 1 : value);
+
 export function Hero({ ready }: { ready: boolean }) {
   const prefersReduced = usePrefersReducedMotion();
   // Phase 2 will drive the hero from its data-hero-part hooks; this effect
@@ -56,6 +58,15 @@ export function Hero({ ready }: { ready: boolean }) {
   //   75–90  REVEAL       the wall crosses the portrait column and uncovers it
   //   90–100 SETTLE       the room comes to rest — a whisper of overshoot
   //
+  // ONE timeline, TWO continuous drivers, no second animation:
+  //   • it plays itself on load, so the opening is never missed, and
+  //   • it is scrubbed by the hero's own scroll range, so scrolling back up
+  //     replays the same opening in reverse — the wall comes back, the opening
+  //     closes, the name returns to its mask. No `once`, no toggleActions, no
+  //     separate reverse: the timeline's playhead is simply driven both ways.
+  // The effective playhead is the SMALLER of the two, so the entrance can
+  // never be ahead of the reader and never jumps.
+  //
   // Under reduced motion the wall is never rendered and every element keeps
   // its natural, fully visible CSS state.
   useLayoutEffect(() => {
@@ -94,7 +105,7 @@ export function Hero({ ready }: { ready: boolean }) {
       `inset(0 ${Math.max(0, Math.round((100 - leftVw) * 100) / 100)}% 0 0)`;
 
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline();
+      const tl = gsap.timeline({ paused: true });
       /** Moves the wall and the opening it leaves in one step. */
       const wallTo = (
         leftVw: number,
@@ -111,9 +122,9 @@ export function Hero({ ready }: { ready: boolean }) {
       };
 
       /* ── 00–15 · ENVIRONMENT ESTABLISH ────────────────────────────────
-         The page the wall was hiding: hairline frame drawn, eyebrow rule
-         extended, and the wall itself entering from the left. Nothing is
-         revealed yet — the opening it leaves is still closed. */
+         The page the wall was hiding: the hairline frame draws itself and the
+         wall enters from the left. Nothing is revealed yet — the opening it
+         leaves behind it is still closed. */
       if (wall) {
         tl.fromTo(
           wall,
@@ -292,6 +303,40 @@ export function Hero({ ready }: { ready: boolean }) {
       if (wall) {
         tl.to(wall, { opacity: 0, duration: 0.3, ease: "power1.out" }, band(6) + 0.2);
       }
+
+      /* ── THE TWO DRIVERS ──────────────────────────────────────────────
+         `load` plays the opening once so nobody misses it; `scrollRaw` is the
+         hero's own travel. The playhead is the smaller of the two, which makes
+         the whole sequence scrubbable in both directions with no second
+         animation and nothing to reset: scroll back up and the identical
+         timeline runs backwards. */
+      const OPEN_SHARE = 0.78;
+      const load = { p: 0 };
+      const scrollRaw = { p: 0 };
+      let applied = -1;
+      const apply = () => {
+        const scrollP =
+          1 - clamp01((scrollRaw.p - OPEN_SHARE) / (1 - OPEN_SHARE));
+        const next = Math.min(load.p, scrollP);
+        if (Math.abs(next - applied) < 0.0004) return;
+        applied = next;
+        tl.progress(next);
+      };
+
+      gsap.to(load, { p: 1, duration: T, ease: "none", onUpdate: apply });
+      gsap.to(scrollRaw, {
+        p: 1,
+        ease: "none",
+        onUpdate: apply,
+        scrollTrigger: {
+          trigger: root,
+          start: "top top",
+          end: "bottom top",
+          scrub: SCRUB_FLOW,
+          invalidateOnRefresh: true,
+        },
+      });
+      apply();
     }, root);
 
     return () => ctx.revert();
@@ -355,9 +400,9 @@ export function Hero({ ready }: { ready: boolean }) {
     };
   }, [prefersReduced]);
 
-  // Scroll-linked exit — typographic drift only. Opacity is NOT touched by
-  // scroll anywhere in this component, so the description can never end up
-  // faint at any scroll position, in either direction.
+  // Scroll-linked exit — typographic drift only, on transforms. Opacity is NOT
+  // touched by this effect, so the description can never end up faint at any
+  // scroll position, in either direction.
   useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root || prefersReduced) return;
@@ -421,38 +466,10 @@ export function Hero({ ready }: { ready: boolean }) {
           scrub: SCRUB_FLOW,
         },
       });
-      gsap.to(cueRef.current, {
-        opacity: 0,
-        ease: "none",
-        scrollTrigger: {
-          trigger: root,
-          start: "top top",
-          end: "12% top",
-          scrub: 0.3,
-        },
-      });
-
-      // SCENE 07 — the name DISMANTLES as the hero is pushed out: the same
-      // fragments that assembled on load scatter back apart (per-fragment
-      // shear/drift, clipped by their word masks), so scrolling back down
-      // reassembles the name. One geometry, two directions — scrub progress
-      // is the single source of truth; there is no separate "reverse".
-      const fragments = root.querySelectorAll<HTMLElement>("[data-name-fragment]");
-      if (fragments.length) {
-        gsap.to(fragments, {
-          yPercent: (i) => -30 - ((i * 23) % 40),
-          xPercent: (i) => ((i % 2 === 0 ? -1 : 1) * (6 + ((i * 11) % 18))),
-          rotate: (i) => ((i % 2 === 0 ? -1 : 1) * (3 + ((i * 5) % 7))),
-          opacity: 0.25,
-          ease: "none",
-          scrollTrigger: {
-            trigger: root,
-            start: "20% top",
-            end: "80% top",
-            scrub: 0.6,
-          },
-        });
-      }
+      // The name fragments and the scroll cue are NOT animated here: the
+      // opening timeline above owns them, so the sequence that plays on load
+      // and the one that reverses on scroll-up are literally the same motion,
+      // not two motions that have to be kept in agreement.
     }, root);
 
     return () => ctx.revert();

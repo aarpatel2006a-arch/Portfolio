@@ -756,6 +756,29 @@ li.tool-cell:focus-within .tool-cell-rule {
   opacity: 1;
 }
 
+/* The horizontal run. Cards travel edge to edge, so the entering edge is
+   masked: a card that is only half inside the viewport dissolves into the
+   paper instead of being sliced through its own title or CTA. The leaving
+   edge gets only the shortest possible fade, so the run's opening card still
+   reads at full strength against the section's left column. This is what
+   makes the crop look art-directed rather than like a layout fault. */
+.work-run-mask {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 2%,
+    #000 94%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 2%,
+    #000 94%,
+    transparent
+  );
+}
+
 /* The horizontal run is draggable on a fine pointer — the viewport says so by
    dimming its own edges and tightening the cursor. */
 [data-work-viewport] {
