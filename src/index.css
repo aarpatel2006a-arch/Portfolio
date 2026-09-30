@@ -608,6 +608,22 @@ li.tool-cell:focus-within .tool-cell-rule {
   background: var(--bronze);
 }
 
+/* Ghost numeral activation (Scene 09/16) — the active card's oversized
+   index warms toward bronze and lifts slightly; the rest recede further
+   into the paper. Attribute-driven, so the scrubbed run owns the state and
+   reversing scroll reverses the emphasis exactly. */
+.work-ghost {
+  color: color-mix(in srgb, var(--ink) 4%, transparent);
+  transform: translateY(0);
+  transition:
+    color 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.work-ghost[data-active="true"] {
+  color: color-mix(in srgb, var(--bronze) 16%, transparent);
+  transform: translateY(-4px);
+}
+
 /* Archive sync — the entry matching the active work card shifts slightly
    toward its index and warms the numeral. State is attribute-driven, so it
    follows the same scrubbed source as the dots and reverses identically. */

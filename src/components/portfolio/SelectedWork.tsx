@@ -295,10 +295,14 @@ function CaseStudyCard({
       data-cursor-project
       className="group relative flex h-full w-[min(82vw,720px)] shrink-0 flex-col overflow-hidden border-l border-ink/10 px-8 pt-9 pb-9 sm:px-11"
     >
-      {/* Oversized serif index — chapter marker behind the record */}
+      {/* Oversized serif index — chapter marker behind the record. It
+          carries data-work-ghost so the scrubbed run can warm the active
+          card's numeral and recede the others (Scene 09/16). */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute -top-3 right-4 font-display text-[clamp(4.5rem,8vw,8rem)] italic leading-none text-ink/[0.05] select-none sm:right-8"
+        data-work-ghost
+        data-active="false"
+        className="work-ghost pointer-events-none absolute -top-3 right-4 font-display text-[clamp(4.5rem,8vw,8rem)] italic leading-none select-none sm:right-8"
       >
         {number}
       </span>
@@ -502,6 +506,7 @@ export function SelectedWork() {
   const indicatorRef = useRef<HTMLDivElement>(null);
   const dotsRef = useRef<HTMLDivElement>(null);
   const archiveRef = useRef<HTMLElement>(null);
+  const counterWrapRef = useRef<HTMLDivElement>(null);
   const hintRef = useRef<HTMLParagraphElement>(null);
 
   useLayoutEffect(() => {
@@ -589,6 +594,23 @@ export function SelectedWork() {
             if (hintRef.current) {
               hintRef.current.style.opacity = String(
                 Math.max(0, Math.min(1, 1 - progress * 7)),
+              );
+            }
+            // SCENE 09/21 — the oversized ghost numeral on the ACTIVE card
+            // warms and settles while earlier cards' numerals recede. Pure
+            // attribute work inside the scrubbed update — reverses exactly.
+            const ghosts = track.querySelectorAll<HTMLElement>("[data-work-ghost]");
+            ghosts.forEach((ghost, d) => {
+              ghost.setAttribute(
+                "data-active",
+                d === current - 1 ? "true" : "false",
+              );
+            });
+            // final resolve: as the run completes, the counter and hint
+            // settle so the archive takes over as the concluding note.
+            if (counterWrapRef.current) {
+              counterWrapRef.current.style.opacity = String(
+                Math.max(0, Math.min(1, 1.6 - progress * 2.6)),
               );
             }
           },
@@ -694,7 +716,10 @@ export function SelectedWork() {
             {/* Project counter — a rolling number: each digit is a masked
                 rail of 0–9, shifted by the scrubbed onUpdate. Reverses with
                 scroll because position is a pure function of progress. */}
-            <div className="absolute top-8 right-8 z-10 flex items-baseline gap-3">
+            <div
+              ref={counterWrapRef}
+              className="absolute top-8 right-8 z-10 flex items-baseline gap-3"
+            >
               <span
                 ref={counterRef}
                 data-current="1"

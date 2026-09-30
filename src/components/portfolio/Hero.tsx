@@ -280,6 +280,28 @@ export function Hero({ ready }: { ready: boolean }) {
           scrub: 0.3,
         },
       });
+
+      // SCENE 07 — the name DISMANTLES as the hero is pushed out: the same
+      // fragments that assembled on load scatter back apart (per-fragment
+      // shear/drift, clipped by their word masks), so scrolling back down
+      // reassembles the name. One geometry, two directions — scrub progress
+      // is the single source of truth; there is no separate "reverse".
+      const fragments = root.querySelectorAll<HTMLElement>("[data-name-fragment]");
+      if (fragments.length) {
+        gsap.to(fragments, {
+          yPercent: (i) => -30 - ((i * 23) % 40),
+          xPercent: (i) => ((i % 2 === 0 ? -1 : 1) * (6 + ((i * 11) % 18))),
+          rotate: (i) => ((i % 2 === 0 ? -1 : 1) * (3 + ((i * 5) % 7))),
+          opacity: 0.25,
+          ease: "none",
+          scrollTrigger: {
+            trigger: root,
+            start: "20% top",
+            end: "80% top",
+            scrub: 0.6,
+          },
+        });
+      }
     }, root);
 
     return () => ctx.revert();
