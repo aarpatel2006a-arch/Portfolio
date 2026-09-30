@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowUpRight, FileDown, Linkedin, Mail } from "lucide-react";
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { contact, heroSummary, site } from "@/data/personal";
 import { gsap } from "@/lib/gsap";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
@@ -17,6 +17,14 @@ const disciplines = [
 
 export function Hero({ ready }: { ready: boolean }) {
   const prefersReduced = usePrefersReducedMotion();
+  // Phase 2 will drive the hero from its data-hero-part hooks; this effect
+  // only marks the hero as hydrated for external observers.
+  useEffect(() => {
+    document.documentElement.dataset.heroReady = ready ? "true" : "false";
+    return () => {
+      delete document.documentElement.dataset.heroReady;
+    };
+  }, [ready]);
   const rootRef = useRef<HTMLElement>(null);
   const nameRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const indexRef = useRef<HTMLUListElement>(null);
@@ -177,6 +185,7 @@ export function Hero({ ready }: { ready: boolean }) {
     <section
       ref={rootRef}
       id="home"
+      data-section="hero"
       className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden pt-32 pb-16 sm:pb-20"
     >
       {/* Hairline frame — an editorial page grid the composition hangs from */}
@@ -191,8 +200,12 @@ export function Hero({ ready }: { ready: boolean }) {
       </div>
 
       <div className="relative mx-auto w-full max-w-[1240px] px-5 sm:px-8">
-        {/* ── Eyebrow ── */}
-        <p ref={eyebrowRef} className="eyebrow flex items-center gap-3">
+        {/* ── Eyebrow ── (data-hero-part: eyebrow — Phase 2 hooks) ── */}
+        <p
+          ref={eyebrowRef}
+          data-hero-part="eyebrow"
+          className="eyebrow flex items-center gap-3"
+        >
           <span className="inline-block h-px w-10 bg-ink/25" aria-hidden="true" />
           {site.eyebrow}
         </p>
@@ -200,6 +213,7 @@ export function Hero({ ready }: { ready: boolean }) {
         {/* ── The name — dominant, stacked, masked ── */}
         <h1
           ref={titleRef}
+          data-hero-part="name"
           className="relative z-10 mt-6 text-[clamp(3.6rem,13.5vw,11.5rem)] leading-[0.86] font-bold tracking-[-0.05em] text-foreground uppercase"
         >
           <span className="block overflow-hidden pb-[0.05em]">
@@ -226,6 +240,7 @@ export function Hero({ ready }: { ready: boolean }) {
         {/* ── Discipline index — right-aligned typographic column ── */}
         <ul
           ref={indexRef}
+          data-hero-part="positioning"
           className="mt-10 space-y-2.5 text-right lg:absolute lg:top-24 lg:right-8 lg:mt-0 lg:w-56 xl:right-12"
           aria-label="Disciplines"
         >
@@ -252,6 +267,7 @@ export function Hero({ ready }: { ready: boolean }) {
           {/* Description — deliberate secondary position, strong contrast */}
           <div
             ref={copyRef}
+            data-hero-part="statement"
             className="lg:col-span-5 lg:col-start-1"
           >
             <div className="flex gap-5">
@@ -264,8 +280,8 @@ export function Hero({ ready }: { ready: boolean }) {
               </p>
             </div>
 
-            {/* ── CTAs + direct line ── */}
-            <div ref={ctaRef}>
+            {/* ── CTAs + direct line ── (data-hero-part: actions) ── */}
+            <div ref={ctaRef} data-hero-part="actions">
               <div className="mt-8 flex flex-wrap items-center gap-3.5">
                 <Magnetic>
                   <a
@@ -324,6 +340,7 @@ export function Hero({ ready }: { ready: boolean }) {
           {/* Portrait — supplied photograph, offset against the statement */}
           <div
             ref={portraitRef}
+            data-hero-part="visual"
             className="max-w-[300px] self-end lg:col-span-4 lg:col-start-9 lg:max-w-none"
           >
             <figure>
@@ -349,9 +366,10 @@ export function Hero({ ready }: { ready: boolean }) {
         </div>
       </div>
 
-      {/* scroll cue */}
+      {/* scroll invitation (data-hero-part: scroll-invitation — Phase 2 hook) */}
       <div
         ref={cueRef}
+        data-hero-part="scroll-invitation"
         className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2.5 md:flex"
       >
         <span className="text-[10px] font-semibold uppercase tracking-[0.3em] text-ink-muted">

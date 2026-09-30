@@ -1,22 +1,20 @@
 import { useLayoutEffect, useRef } from "react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
+import { interests, site } from "@/data/personal";
 import { cn } from "@/lib/utils";
 
 /**
- * Oversized editorial marquee — words drawn only from the site's existing
- * content (positioning + principles). The strip loops on a GPU-friendly CSS
- * transform; a GSAP ScrollTrigger adds a subtle skew + drift that reacts to
- * scroll velocity on fine pointers. Decorative (aria-hidden, pointer-events
- * none); disabled under reduced motion.
+ * Oversized editorial marquee — the vocabulary is DERIVED from the site's own
+ * content data (the positioning line + the verified interest areas), so the
+ * strip can never drift away from what the record actually says. The strip
+ * loops on a GPU-friendly CSS transform; a GSAP ScrollTrigger adds a subtle
+ * skew + drift that reacts to scroll velocity on fine pointers. Decorative
+ * (aria-hidden, pointer-events none); disabled under reduced motion.
  */
 const WORDS = [
-  "Business",
-  "Analysis",
-  "Strategy",
-  "Finance",
-  "Research",
-  "Execution",
+  ...site.positioning.split(" • "),
+  ...interests.filter((interest) => !site.positioning.includes(interest)),
 ] as const;
 
 const SEP = "·";

@@ -13,6 +13,10 @@ export type Role = {
   type: string;
   summary: string;
   responsibilities: string[];
+  /** Capabilities this role developed — drawn from the same verified
+   *  responsibilities; nothing invented. Rendered as the role's "what it
+   *  built" line so the timeline reads as growth, not just duties. */
+  skills: string[];
 };
 
 export const roles: Role[] = [
@@ -32,6 +36,13 @@ export const roles: Role[] = [
       "Built Excel-based tracking models for business reporting and opportunity evaluation.",
       "Collaborated across sales, operations and business development.",
     ],
+    skills: [
+      "Market Research",
+      "Competitive Analysis",
+      "Financial Analysis",
+      "Data-driven Reporting",
+      "Strategic Decision Support",
+    ],
   },
   {
     id: "icssr",
@@ -49,6 +60,13 @@ export const roles: Role[] = [
       "Maintained the research database with consistent quality checks.",
       "Supported methodology and timeline coordination.",
     ],
+    skills: [
+      "Data Collection",
+      "Data Validation",
+      "Documentation",
+      "Research Coordination",
+      "Quality Checks",
+    ],
   },
   {
     id: "sage-university",
@@ -64,6 +82,13 @@ export const roles: Role[] = [
       "Managed event logistics and vendor communication.",
       "Led team collaboration and organizational management.",
       "Applied leadership, problem solving and organizational discipline.",
+    ],
+    skills: [
+      "Event Coordination",
+      "Logistics & Vendors",
+      "Team Leadership",
+      "Problem Solving",
+      "Operational Discipline",
     ],
   },
 ];

@@ -12,6 +12,58 @@ export type SkillCluster = {
   skills: string[];
 };
 
+/**
+ * Tools mapped to the capabilities they serve — the explicit link between
+ * the working toolkit (cluster 03) and what each tool is actually used for.
+ * Everything here is derived from the verified skill clusters above and the
+ * responsibilities in experience.ts; no tool claims capabilities the record
+ * doesn't support.
+ */
+export type ToolLink = {
+  tool: string;
+  /** Stable id matching the SVG fragment key used by the tools grid. */
+  id: "excel" | "sap" | "cloud" | "ai" | "slides" | "workspace" | "data";
+  serves: string[];
+};
+
+export const toolLinks: ToolLink[] = [
+  {
+    tool: "Microsoft Excel",
+    id: "excel",
+    serves: ["Financial Analysis", "Data Interpretation", "Business Reporting"],
+  },
+  {
+    tool: "SAP ERP",
+    id: "sap",
+    serves: ["Enterprise Processes", "Process Improvement"],
+  },
+  {
+    tool: "SAP S/4HANA Cloud",
+    id: "cloud",
+    serves: ["Finance Processes", "System Configuration"],
+  },
+  {
+    tool: "SAP Business AI",
+    id: "ai",
+    serves: ["AI-assisted Analysis", "Finance Automation"],
+  },
+  {
+    tool: "Microsoft PowerPoint",
+    id: "slides",
+    serves: ["Corporate Communications", "Business Reporting"],
+  },
+  {
+    tool: "Google Workspace",
+    id: "workspace",
+    serves: ["Collaboration", "Documentation"],
+  },
+  {
+    tool: "Data Management Systems",
+    id: "data",
+    serves: ["Data Validation", "Research Operations"],
+  },
+];
+
 export const skillClusters: SkillCluster[] = [
   {
     id: "business-analysis",

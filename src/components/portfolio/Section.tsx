@@ -116,6 +116,7 @@ export function Section({
     <section
       ref={sectionRef}
       id={id}
+      data-section={id}
       className={cn(
         "relative scroll-mt-20 overflow-x-clip",
         sub ? "py-14 md:py-16" : "py-24 md:py-32",

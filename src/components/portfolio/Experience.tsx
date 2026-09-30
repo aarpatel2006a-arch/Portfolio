@@ -116,6 +116,22 @@ function RoleRow({ role, index }: { role: Role; index: number }) {
             ))}
           </ul>
         </div>
+
+        {/* What the role built — the capabilities it developed (verified
+            against the responsibilities above) */}
+        <div className="mt-7 border-t border-ink/10 pt-5">
+          <p className="eyebrow mb-3">What it built</p>
+          <ul className="flex flex-wrap gap-x-5 gap-y-2">
+            {role.skills.map((skill) => (
+              <li
+                key={skill}
+                className="text-[12.5px] font-medium text-ink-soft"
+              >
+                <span className="link-underline cursor-default">{skill}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </article>
   );

@@ -3,6 +3,7 @@ import {
   FileDown,
   Linkedin,
   Mail,
+  Phone,
   type LucideIcon,
 } from "lucide-react";
 import { useLayoutEffect, useRef } from "react";
@@ -26,6 +27,12 @@ const channels: Channel[] = [
     label: "Email",
     value: contact.email,
     href: `mailto:${contact.email}`,
+  },
+  {
+    icon: Phone,
+    label: "Phone",
+    value: contact.phone,
+    href: contact.phoneHref,
   },
   {
     icon: Linkedin,

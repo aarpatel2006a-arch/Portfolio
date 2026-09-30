@@ -1,6 +1,9 @@
 import { useLayoutEffect, useRef } from "react";
-import { skillClusters, type SkillCluster } from "@/data/skills";
+import { skillClusters, toolLinks, type SkillCluster } from "@/data/skills";
 import { gsap } from "@/lib/gsap";
+import { useMediaQuery } from "@/hooks/use-media-query";
+import { CapabilityMap } from "./TileArtwork";
+import { TileVisual } from "./TileVisual";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
 
@@ -202,6 +205,7 @@ const FRAGMENTS: Record<string, () => React.ReactElement> = {
 /** The tools index — typographic, interface-native, no screenshots. */
 function ToolsIndex() {
   const gridRef = useRef<HTMLUListElement>(null);
+  const showMap = useMediaQuery("(min-width: 1024px)");
 
   // Staggered reveal of the tools, scrubbed so it reverses on scroll-back.
   useLayoutEffect(() => {
@@ -243,7 +247,7 @@ function ToolsIndex() {
       <Reveal>
         <p className="eyebrow mb-10 flex items-center gap-3">
           <span className="inline-block h-px w-8 bg-ink/25" aria-hidden="true" />
-          Tools
+          Tools &amp; systems
         </p>
       </Reveal>
       <ul
@@ -253,6 +257,7 @@ function ToolsIndex() {
       >
         {tools.map((tool, i) => {
           const Fragment = FRAGMENTS[tool.frag];
+          const link = toolLinks.find((l) => l.id === tool.frag);
           return (
             <li
               key={tool.name}
@@ -270,6 +275,12 @@ function ToolsIndex() {
               <p className="mt-5 text-[14.5px] font-semibold leading-snug tracking-tight text-foreground transition-transform duration-300 group-hover:translate-x-0.5">
                 {tool.name}
               </p>
+              {/* what the tool serves — the capability link (verified pairings) */}
+              {link ? (
+                <p className="mt-2 text-[12px] leading-relaxed text-ink-muted">
+                  {link.serves.join(" · ")}
+                </p>
+              ) : null}
               {/* cell rule — a quiet hairline that fills on hover */}
               <div
                 aria-hidden="true"
@@ -279,6 +290,39 @@ function ToolsIndex() {
           );
         })}
       </ul>
+
+      {/* Capability map — the clusters above, plotted as a relationship
+          system (nodes + links). Desktop only; the index remains the
+          accessible source of truth. */}
+      {showMap ? (
+        <div className="mt-14">
+          <Reveal>
+            <p className="eyebrow mb-6 flex items-center gap-3">
+              <span className="inline-block h-px w-8 bg-ink/25" aria-hidden="true" />
+              How the capabilities connect
+            </p>
+          </Reveal>
+          <div className="relative mx-auto aspect-[4/3] max-w-[760px] overflow-hidden border border-ink/10 bg-card">
+            <TileVisual name="capability-map" inset="2%">
+              <CapabilityMap
+                clusters={skillClusters.map((cluster) => ({
+                  index: cluster.index,
+                  label: cluster.label,
+                }))}
+              />
+            </TileVisual>
+            {/* frame ticks */}
+            <span
+              className="absolute top-3 left-3 h-3 w-3 border-t border-l border-ink/15"
+              aria-hidden="true"
+            />
+            <span
+              className="absolute right-3 bottom-3 h-3 w-3 border-r border-b border-ink/15"
+              aria-hidden="true"
+            />
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

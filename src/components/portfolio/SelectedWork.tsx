@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUp, ArrowUpRight, X } from "lucide-react";
+import { ArrowUpRight, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { projects, type Project } from "@/data/projects";
 import { credentials, type Credential } from "@/data/credentials";
@@ -138,7 +138,7 @@ function EvidencePlate({
   return (
     <div
       ref={plateRef}
-      data-card-plate
+      data-plate
       className="relative flex aspect-[4/3] w-full flex-col overflow-hidden border border-ink/10 bg-card/40"
     >
       {available ? (
@@ -273,7 +273,8 @@ function CaseStudyDialog({
 
 /**
  * A case-study entry in the horizontal run: the record at the top, its
- * certificate in the middle, tags + CTA at the base.
+ * certificate in the middle, tags + CTA at the base. The index is derived
+ * from the dataset position — never duplicated by hand.
  */
 function CaseStudyCard({
   project,
@@ -284,9 +285,12 @@ function CaseStudyCard({
   index: number;
   onOpen: (trigger: HTMLElement) => void;
 }) {
+  const number = String(index + 1).padStart(2, "0");
   return (
     <article
-      data-case-card
+      data-work
+      data-work-id={project.id}
+      data-work-index={number}
       data-cursor-project
       className="group relative flex h-full w-[min(82vw,720px)] shrink-0 flex-col overflow-hidden border-l border-ink/10 px-8 pt-9 pb-9 sm:px-11"
     >
@@ -295,16 +299,16 @@ function CaseStudyCard({
         aria-hidden="true"
         className="pointer-events-none absolute -top-3 right-4 font-display text-[clamp(4.5rem,8vw,8rem)] italic leading-none text-ink/[0.05] select-none sm:right-8"
       >
-        {String(index + 2).padStart(2, "0")}
+        {number}
       </span>
 
-      <div data-card-part="head" className="relative">
+      <div data-work-head className="relative">
         <div className="flex items-center gap-4">
           <span
             aria-hidden="true"
             className="font-display text-[2.25rem] italic leading-none text-bronze/30"
           >
-            {String(index + 2).padStart(2, "0")}
+            {number}
           </span>
           <span className="eyebrow">{project.category}</span>
         </div>
@@ -324,7 +328,7 @@ function CaseStudyCard({
       </div>
 
       <div
-        data-card-part="foot"
+        data-work-foot
         className="relative flex items-end justify-between gap-4 border-t border-ink/10 pt-5"
       >
         {project.tools && project.tools.length > 0 ? (
@@ -355,12 +359,12 @@ function CaseStudyCard({
 /** Builds the reversible internal motion for one horizontal card. */
 function buildCardTimeline(card: HTMLElement) {
   const tl = gsap.timeline();
-  const head = card.querySelector("[data-card-part='head']");
+  const head = card.querySelector("[data-work-head]");
   const title = card.querySelector("h3");
   const excerpt = card.querySelector("p");
-  const plate = card.querySelector("[data-card-plate]");
+  const plate = card.querySelector("[data-plate]");
   const image = card.querySelector("[data-plate-image]");
-  const foot = card.querySelector("[data-card-part='foot']");
+  const foot = card.querySelector("[data-work-foot]");
 
   if (head) {
     tl.fromTo(head, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0);
@@ -392,6 +396,61 @@ function buildCardTimeline(card: HTMLElement) {
     tl.fromTo(foot, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 0.32);
   }
   return tl;
+}
+
+/**
+ * Work archive — a compact index of every entry in the run above: number,
+ * category, title and a jump that reopens the full case study. Lets a reader
+ * see the whole record at a glance without re-traversing the large tiles.
+ */
+function WorkArchive({
+  ordered,
+  onOpen,
+}: {
+  ordered: Project[];
+  onOpen: (project: Project, trigger: HTMLElement) => void;
+}) {
+  return (
+    <nav data-work-archive aria-label="Work archive" className="mt-16 md:mt-20">
+      <Reveal>
+        <p className="eyebrow mb-6 flex items-center gap-3">
+          <span className="inline-block h-px w-8 bg-ink/25" aria-hidden="true" />
+          Index
+        </p>
+      </Reveal>
+      <ul className="border-t border-ink/10">
+        {ordered.map((project, i) => (
+          <li key={project.id} className="border-b border-ink/10">
+            <button
+              type="button"
+              data-cursor
+              onClick={(event) => onOpen(project, event.currentTarget)}
+              className="group grid w-full grid-cols-[auto_1fr_auto] items-baseline gap-x-5 py-4 text-left transition-colors duration-300 hover:bg-[rgba(36,54,77,0.03)] sm:gap-x-8"
+            >
+              <span
+                aria-hidden="true"
+                className="font-display text-[15px] italic leading-none text-bronze/60"
+              >
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate text-[14.5px] font-semibold tracking-tight text-foreground">
+                  {project.title}
+                </span>
+                <span className="mt-0.5 block text-[12px] text-ink-muted">
+                  {project.kind} · {project.category}
+                </span>
+              </span>
+              <ArrowUpRight
+                className="h-3.5 w-3.5 shrink-0 self-center text-ink/30 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
+                aria-hidden="true"
+              />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
 }
 
 export function SelectedWork() {
@@ -492,7 +551,7 @@ export function SelectedWork() {
       // containerAnimation, so each card's internal progress follows the
       // pointer-visible position of that card — and reverses identically.
       const cards = Array.from(
-        track.querySelectorAll<HTMLElement>("[data-case-card]"),
+        track.querySelectorAll<HTMLElement>("[data-work]"),
       );
       for (const card of cards) {
         const tl = buildCardTimeline(card);
@@ -550,6 +609,7 @@ export function SelectedWork() {
         {pinned ? (
           <div
             ref={pinRef}
+            data-work-viewport
             className="relative flex h-[100svh] items-center overflow-hidden"
           >
             {/* Project counter indicator */}
@@ -569,7 +629,7 @@ export function SelectedWork() {
               ref={hintRef}
               className="absolute bottom-7 left-8 z-10 flex items-center gap-3 text-[10.5px] font-semibold uppercase tracking-[0.26em] text-ink-muted"
             >
-              <ArrowRight className="h-3.5 w-3.5 rotate-90 text-bronze" aria-hidden="true" />
+              <ArrowUpRight className="h-3.5 w-3.5 rotate-90 text-bronze" aria-hidden="true" />
               Scroll to move through the record
             </p>
             <div
@@ -579,6 +639,7 @@ export function SelectedWork() {
             />
             <div
               ref={trackRef}
+              data-work-track
               className="flex h-[74vh] w-max items-stretch will-change-transform"
             >
               {ordered.map((project, i) => (
@@ -602,7 +663,7 @@ export function SelectedWork() {
                   className="group mt-8 inline-flex items-center gap-2 text-[13px] font-semibold text-foreground"
                 >
                   Back to the beginning
-                  <ArrowUp className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5" />
+                  <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5" />
                 </button>
               </div>
             </div>
@@ -613,7 +674,12 @@ export function SelectedWork() {
           <ul className="border-t border-ink/10">
             {ordered.map((project, i) => (
               <Reveal key={project.id} delay={i * 0.04} clip>
-                <li className="border-b border-ink/10 py-8">
+                <li
+                  data-work
+                  data-work-id={project.id}
+                  data-work-index={String(i + 1).padStart(2, "0")}
+                  className="border-b border-ink/10 py-8"
+                >
                   <div className="flex items-center justify-between gap-4">
                     <div className="flex items-center gap-4">
                       <span
@@ -651,6 +717,9 @@ export function SelectedWork() {
           </ul>
         )}
       </div>
+
+      {/* Compact index of the full record — number, title, kind, jump-in */}
+      <WorkArchive ordered={ordered} onOpen={openCaseStudy} />
 
       <CaseStudyDialog project={selected} onClose={closeCaseStudy} />
     </Section>
