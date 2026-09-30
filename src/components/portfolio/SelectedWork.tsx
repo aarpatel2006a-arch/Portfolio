@@ -50,22 +50,33 @@ function narrativeItems(project: Project) {
   ].filter((item) => item.paras.length > 0);
 }
 
-/* ═══ THE RUN'S SHAPE ═══════════════════════════════════════════════════════
- * Half of the pinned run is spent HOLDING one card at its focal point and
- * half is spent moving between two of them. The shape is fixed, so a resize
- * can never restructure the sequence; every position inside it is a pure
- * function of the measured geometry. Scroll progress is the only input — the
- * single source of truth that makes the whole run reverse exactly.
+/* ═══ THE RUN'S ARCHITECTURE ════════════════════════════════════════════════
+ * Three regions, each with its own job and its own protected width:
+ *
+ *   A · WORK VIEWPORT  a grid cell. Everything a card may ever occupy, ever.
+ *                      Every measurement below is taken against THIS box —
+ *                      never against the window, never against the section.
+ *   B · WORK TRACK     the moving strip inside A. Its travel, its focal
+ *                      positions and its valid bounds are all measured from A.
+ *   C · WORK INDEX     its own grid cell, outside A. A card cannot reach it
+ *                      because A ends first — the geometry stops the card, not
+ *                      a z-index.
+ *
+ * Half of the run is spent HOLDING one card at its focal point and half moving
+ * between two of them. The shape is fixed, so a resize can never restructure
+ * the sequence; every position inside it is a pure function of the measured
+ * geometry. Scroll progress is the only input — the single source of truth
+ * that makes the whole run reverse exactly.
  */
 const HOLD_SHARE = 0.5;
 /**
- * Where the ACTIVE card comes to rest: its left edge this far into the run's
- * viewport. Far enough in that the card keeps clear air on the right for its
- * number, category, title, description, evidence plate, metadata and CTA, and
- * so the next item can be seen entering. Always measured against the real
- * viewport and then clamped so the card's full width always fits inside it.
+ * Where the ACTIVE card comes to rest: its left edge this far into the WORK
+ * VIEWPORT (region A) — never a fraction of the window. Far enough in that
+ * the card keeps clear air on the right for its number, category, title,
+ * description, evidence plate, metadata and CTA, and so the next item can be
+ * seen entering.
  */
-const FOCAL_SHARE = 0.36;
+const FOCAL_SHARE = 0.34;
 /** Air kept between the active card's right edge and the viewport edge. */
 const FOCAL_GUTTER = 40;
 /** Drag resistance: the track answers 90% of the pointer's travel. */
@@ -84,8 +95,9 @@ const focalProgress = (total: number, i: number) =>
 
 /**
  * THE ONLY PLACE "WHERE SHOULD THE RUN REST" IS DECIDED. Scrolling, drag
- * release and the progress marks all resolve through this, so the run can
- * never come to rest between two projects — never mid-title, never mid-CTA.
+ * release, the progress marks and the index all resolve through this, so the
+ * run can never come to rest between two projects — never mid-title, never
+ * mid-CTA, never with a card under the index.
  */
 function nearestFocal(total: number, at: number) {
   const p = at < 0 ? 0 : at > 1 ? 1 : at;
@@ -94,7 +106,7 @@ function nearestFocal(total: number, at: number) {
   for (let i = 0; i <= total; i++) {
     // The closing panel is the last stop, and it holds too.
     const candidate =
-      i < total ? focalProgress(total, i) : 1 - holdFor(total) * 0.5;
+      i < total ? focalProgress(total, i) : 1 - (holdFor(total) / 2);
     const distance = Math.abs(candidate - p);
     if (distance < bestDistance) {
       bestDistance = distance;
@@ -365,8 +377,9 @@ function CaseStudyCard({
       data-work
       data-work-id={project.id}
       data-work-index={number}
+      data-work-title={project.title}
       data-cursor-project
-      className="group relative flex h-full w-[min(76vw,620px)] shrink-0 flex-col overflow-hidden border-l border-ink/10 px-8 pt-9 pb-9 sm:px-11 lg:w-[min(82vw,720px)]"
+      className="group relative flex h-full w-[min(44vw,560px)] shrink-0 flex-col overflow-hidden border-l border-ink/10 px-8 pt-9 pb-9 sm:px-11 xl:w-[min(36vw,620px)]"
     >
       {/* Oversized serif index — chapter marker behind the record. It
           carries data-work-ghost so the run can warm the active card's
@@ -582,6 +595,9 @@ export function SelectedWork() {
   const pinned = fineDesktop && !prefersReduced;
 
   const pinRef = useRef<HTMLDivElement>(null);
+  // Region A — the only box a card may ever occupy.
+  const viewportRef = useRef<HTMLDivElement>(null);
+  // Region B — the moving strip.
   const trackRef = useRef<HTMLDivElement>(null);
   const counterRef = useRef<HTMLSpanElement>(null);
   const indicatorRef = useRef<HTMLDivElement>(null);
@@ -589,8 +605,15 @@ export function SelectedWork() {
   const archiveRef = useRef<HTMLElement>(null);
   const counterWrapRef = useRef<HTMLDivElement>(null);
   const hintRef = useRef<HTMLParagraphElement>(null);
+  const debugRef = useRef<HTMLSpanElement>(null);
+  const debugLineRef = useRef<HTMLSpanElement>(null);
   // The pin's own trigger — the scroll positions the progress marks navigate to.
   const runTriggerRef = useRef<ScrollTrigger | null>(null);
+  // ?workDebug=1 — draws the geometry so it can be checked, never on by
+  // default and never part of the shipped design.
+  const debug =
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).has("workDebug");
 
   /** Progress marks navigate to a real measured focal point, never a guess. */
   const goToCard = (index: number) => {
@@ -607,98 +630,149 @@ export function SelectedWork() {
   useLayoutEffect(() => {
     if (!pinned) return;
     const pin = pinRef.current;
+    const viewportEl = viewportRef.current;
     const track = trackRef.current;
-    if (!pin || !track) return;
+    if (!pin || !viewportEl || !track) return;
 
     const total = ordered.length;
     if (total === 0) return;
 
     /* ── MEASURED GEOMETRY ────────────────────────────────────────────────
-       Cached, and only ever read in a batched pass: on mount, on every
+       Cached, and only ever read in batched passes: on mount, on every
        ScrollTrigger refresh (which covers load, resize and orientation
        change) and once fonts are ready. Nothing in the frame loop below
        touches scrollWidth, offsetWidth or getBoundingClientRect. */
-    const cardEls = Array.from(track.querySelectorAll<HTMLElement>("[data-work]"));
+    const cardEls = Array.from(
+      track.querySelectorAll<HTMLElement>("[data-work]"),
+    );
     const ghostEls = Array.from(
       track.querySelectorAll<HTMLElement>("[data-work-ghost]"),
     );
     const dotEls = dotsRef.current
       ? Array.from(dotsRef.current.querySelectorAll<HTMLElement>(".work-dot"))
       : [];
+    const indexEls = Array.from(
+      pin.querySelectorAll<HTMLElement>("[data-work-index-item]"),
+    );
     const archiveEls = archiveRef.current
       ? Array.from(archiveRef.current.querySelectorAll<HTMLElement>(".archive-item"))
       : [];
 
-    const starts = new Float64Array(total);
-    const widths = new Float64Array(total);
-    const focals = new Float64Array(total);
-    let viewport = 0;
-    let travel = 0;
+    /** left · right · width · centre · focal — all in WORK VIEWPORT pixels. */
+    const left = new Float64Array(total);
+    const right = new Float64Array(total);
+    const width = new Float64Array(total);
+    const centre = new Float64Array(total);
+    const focalLeft = new Float64Array(total);
+    const focalCentre = new Float64Array(total);
+    const focalX = new Float64Array(total);
+    let viewportWidth = 0;
     let trackWidth = 1;
+    let travel = 0;
+    let maxOffset = 0;
+    let focalLine = 0;
 
     const measure = () => {
-      const trackRect = track.getBoundingClientRect();
-      viewport = pin.clientWidth;
-      trackWidth = Math.max(1, track.scrollWidth);
-      travel = Math.max(0, trackWidth - viewport);
-      let previous = 0;
+      /* Pass 1 — the WORK VIEWPORT's own width and every card's real width.
+         Neither depends on the track's leading pad, so this pass is
+         padding-independent. */
+      viewportWidth = viewportEl.clientWidth;
+      let widest = 0;
+      for (let i = 0; i < cardEls.length; i++) {
+        width[i] = cardEls[i].getBoundingClientRect().width;
+        if (width[i] > widest) widest = width[i];
+      }
+      // The focal line of region A: a share of the work viewport, never of the
+      // window, and never so far right that the widest card cannot sit inside
+      // it with air to spare.
+      const restFor = (w: number) =>
+        Math.min(FOCAL_SHARE * viewportWidth, Math.max(0, viewportWidth - w - FOCAL_GUTTER));
+      const rest = restFor(widest);
+
+      /* The controlled leading pad, in the exact measured px the first card
+         needs to reach its own focal position. It carries no content, so it is
+         gutter rather than blank space, and it is what lets project 01 settle
+         on the same line as every other project instead of needing the track
+         to move in a forbidden positive direction. */
+      track.style.paddingLeft = `${rest}px`;
+
+      /* Pass 2 — real rendered positions, relative to region A and corrected
+         for the track's live transform, so these are the card positions when
+         the run is at offset 0 whatever the reader's current scroll is.
+         The transform is SUBTRACTED: the rendered edge is the resting edge
+         plus whatever x the track currently carries, so removing x leaves
+         the offset-0 geometry the focals are defined against. */
+      const box = viewportEl.getBoundingClientRect();
+      const currentX = Number(gsap.getProperty(track, "x")) || 0;
       for (let i = 0; i < cardEls.length; i++) {
         const rect = cardEls[i].getBoundingClientRect();
-        // Relative to the track, so a live transform cancels itself out.
-        starts[i] = rect.left - trackRect.left;
-        widths[i] = rect.width;
-        // Where this card's left edge comes to REST, in viewport px: the
-        // measured focal share, never further right than the viewport can
-        // hold the card's real width plus a gutter.
-        const rest =
-          Math.min(
-            FOCAL_SHARE * viewport,
-            Math.max(0, viewport - widths[i] - FOCAL_GUTTER),
-          );
-        // …converted to the track position that puts it there, clamped to the
-        // valid range [−travel, 0] and forced monotonic so the run can never
-        // double back. The very first card rests at the section's own left
-        // column, which is the run's natural starting position.
-        const x = gsap.utils.clamp(
-          rest - starts[i],
-          -travel,
-          0,
-        );
-        focals[i] = Math.min(previous, x);
-        previous = focals[i];
+        left[i] = rect.left - box.left - currentX;
+        right[i] = rect.right - box.left - currentX;
+        width[i] = rect.width;
+        centre[i] = left[i] + rect.width / 2;
+      }
+      trackWidth = Math.max(1, track.scrollWidth);
+      // Base travel — measured from the WORK VIEWPORT, never from the window.
+      travel = Math.max(0, trackWidth - viewportWidth);
+
+      // Raw focal offsets, then the run's valid bounds: the track may never go
+      // positive, and never past the last project's focal — extended by
+      // exactly the measured width of the closing panel, which is the point at
+      // which the final project is still wholly inside region A.
+      const rawFocal = (i: number) => restFor(width[i]) - left[i];
+      maxOffset = Math.min(rawFocal(total - 1), -travel);
+      let previous = 0;
+      for (let i = 0; i < total; i++) {
+        const x = gsap.utils.clamp(rawFocal(i), maxOffset, 0);
+        focalX[i] = Math.min(previous, x);
+        previous = focalX[i];
+        focalLeft[i] = left[i] + focalX[i];
+        focalCentre[i] = focalLeft[i] + width[i] / 2;
+      }
+      // The reference focal line drawn in debug: the one x every project
+      // shares when it is in focus, measured in region A's coordinates.
+      focalLine = focalLeft[0];
+      if (debugLineRef.current) {
+        debugLineRef.current.style.left = `${focalLine}px`;
       }
     };
 
-    /* ── PROGRESS → TRACK POSITION ───────────────────────────────────────
-       One measured focal position per card (its own real width, its own
-       measured start), held for half the run and moved between for the
-       other half. The ACTIVE card is therefore always fully inside the
-       viewport at its stop — title, description, evidence plate, metadata
-       and CTA included — while neighbours are free to bleed in. */
-    const focalX = (i: number) => focals[Math.max(0, Math.min(total - 1, i))];
+    /* ── PROGRESS → TRACK OFFSET ─────────────────────────────────────────
+       One measured focal offset per project (from its own real left, width
+       and centre inside region A), held for half the run and moved between
+       for the other half, clamped to the run's valid bounds. The ACTIVE card
+       is therefore always wholly inside the work viewport at its stop — title,
+       description, evidence plate, metadata and CTA included — and can never
+       reach the index column, which lives outside region A entirely. */
+    const focalAt = (i: number) =>
+      focalX[Math.max(0, Math.min(total - 1, i))];
 
     const xAt = (p: number) => {
       if (p <= 0) return 0;
-      if (p >= 1) return -travel;
+      if (p >= 1) return maxOffset;
       const step = p / (holdFor(total) + moveFor(total));
       const i = Math.min(Math.floor(step), total - 1);
       const local = (step - i) * (holdFor(total) + moveFor(total));
-      if (local <= holdFor(total)) return focalX(i);
+      if (local <= holdFor(total)) return focalAt(i);
       const t = clamp01((local - holdFor(total)) / moveFor(total));
-      const from = focalX(i);
-      const to = i + 1 < total ? focalX(i + 1) : -travel;
+      const from = focalAt(i);
+      // The last move lands on the run's maximum valid offset — the closing
+      // panel, reached without ever passing the final project's focal.
+      const to = i + 1 < total ? focalAt(i + 1) : maxOffset;
       return from + (to - from) * smoothstep(t);
     };
 
-    // The active item is the one whose focal point the track is nearest —
-    // a continuous function of position, so it reverses exactly and the
-    // counter, the marks, the archive and the ghost numerals can never
-    // disagree with what is actually on screen.
+    /**
+     * ACTIVE PROJECT — one source of truth. The project whose rendered centre
+     * is nearest the work viewport's focal line is the active one, and that
+     * single index drives the number column, the vertical index, the progress
+     * marks, the ghost numeral, the archive and the card emphasis.
+     */
     const activeFromX = (x: number) => {
       let best = 0;
       let bestDistance = Infinity;
       for (let i = 0; i < total; i++) {
-        const distance = Math.abs(x - focalX(i));
+        const distance = Math.abs(left[i] + x + width[i] / 2 - focalCentre[i]);
         if (distance < bestDistance) {
           bestDistance = distance;
           best = i;
@@ -725,24 +799,25 @@ export function SelectedWork() {
       gsap.set(track, { x });
 
       for (let i = 0; i < total; i++) {
-        const left = (starts[i] ?? 0) + x; // the card's left edge, in viewport px
-        const width = widths[i] || 0;
-        const restLeft = (starts[i] ?? 0) + focalX(i);
+        const cardLeft = left[i] + x;
+        const cardWidth = width[i] || 0;
         // A card assembles as it arrives and is COMPLETE by the time it
-        // reaches its focal point, where it is also fully inside the viewport.
+        // reaches its focal position, where it is also wholly inside region A.
         const reveal = clamp01(
-          (viewport - left) / Math.max(1, viewport - restLeft),
+          (viewportWidth - cardLeft) / Math.max(1, viewportWidth - focalLeft[i]),
         );
         if (Math.abs(reveal - lastReveal[i]) > 0.002) {
           lastReveal[i] = reveal;
           cardTls[i]?.progress(reveal);
         }
-        // Layered depth: the document drifts a few px inside its frame as
-        // the card crosses the viewport. Bounded, and reversed by the same
-        // progress value.
+        // Layered depth: the document drifts a few px inside its frame as the
+        // card crosses the viewport. Bounded, and reversed by the same value.
         const depth = depthSetters[i];
         if (depth) {
-          depth(2.5 - 5 * clamp01((viewport - left) / ((viewport || 1) + width)));
+          depth(
+            2.5 -
+              5 * clamp01((viewportWidth - cardLeft) / ((viewportWidth || 1) + cardWidth)),
+          );
         }
       }
 
@@ -754,6 +829,12 @@ export function SelectedWork() {
         lastActive.value = active;
         const current = active + 1;
         counterRef.current.dataset.current = String(current);
+        counterRef.current.setAttribute(
+          "aria-label",
+          `Project ${current} of ${total}: ${
+            cardEls[active]?.dataset.workTitle ?? ""
+          }`,
+        );
         const tens = counterRef.current.querySelector<HTMLElement>("[data-digit-tens]");
         const ones = counterRef.current.querySelector<HTMLElement>("[data-digit-ones]");
         if (tens && ones) {
@@ -776,14 +857,29 @@ export function SelectedWork() {
         indicatorRef.current.style.transform = `scaleX(${p})`;
       }
 
-      // One mark per dataset entry; exactly one carries the active state,
-      // and it is the project that is actually in focus.
+      // One mark per dataset entry; exactly one carries the active state, and
+      // it is the project that is actually in focus.
       for (let d = 0; d < dotEls.length; d++) {
         dotEls[d].dataset.active = d === active ? "true" : "false";
         dotEls[d].parentElement?.setAttribute(
           "aria-current",
           d === active ? "true" : "false",
         );
+      }
+
+      // The index column reads the same index — never its own arithmetic.
+      for (let n = 0; n < indexEls.length; n++) {
+        indexEls[n].dataset.active = n === active ? "true" : "false";
+        indexEls[n].setAttribute("aria-current", n === active ? "true" : "false");
+      }
+
+      if (debug && debugRef.current) {
+        debugRef.current.textContent = [
+          `A viewport ${Math.round(viewportWidth)} · B track ${Math.round(trackWidth)} · travel ${Math.round(travel)}`,
+          `focal line x ${Math.round(focalLine)} · offset ${Math.round(x)} (0 … ${Math.round(maxOffset)})`,
+          `focal offsets ${Array.from(focalX).map((v) => Math.round(v)).join(" ")}`,
+          `active 0${active + 1} · left ${Math.round(left[active] + x)} right ${Math.round(right[active] + x)} centre ${Math.round(centre[active] + x)}`,
+        ].join("\n");
       }
 
       // The archive mirrors the run, so the reader always knows where the
@@ -800,11 +896,6 @@ export function SelectedWork() {
       if (hintRef.current) {
         hintRef.current.style.opacity = String(clamp01(1 - p * 7));
       }
-      // As the run completes the counter settles and the archive takes over
-      // as the concluding note.
-      if (counterWrapRef.current) {
-        counterWrapRef.current.style.opacity = String(clamp01(1.6 - p * 2.6));
-      }
     };
 
     measure();
@@ -820,7 +911,7 @@ export function SelectedWork() {
       scrollTrigger: {
         trigger: pin,
         start: "top top",
-        end: () => "+=" + travel,
+        end: () => "+=" + Math.max(1, travel),
         pin: true,
         scrub: SCRUB_FLOW,
         anticipatePin: 1,
@@ -862,9 +953,11 @@ export function SelectedWork() {
     ScrollTrigger.addEventListener("refreshInit", onRefreshInit);
 
     /* ── POINTER DRAG ────────────────────────────────────────────────────
-       The track itself answers the pointer. The gesture is converted into
-       page scroll — the same value the wheel, the keyboard and the progress
-       marks use — so nothing on screen has a second, private position. */
+       The track itself answers the pointer. The gesture is converted into page
+       scroll — the same value the wheel, the keyboard, the index and the
+       progress marks use — so nothing on screen has a second, private
+       position. The scroll is clamped to the run's valid span, so a drag can
+       never push a card under the index or off the end of the track. */
     const trigger = tween.scrollTrigger as ScrubbableTrigger | undefined;
     const clampScroll = (y: number) =>
       trigger
@@ -937,9 +1030,11 @@ export function SelectedWork() {
 
     const onPointerDown = (event: PointerEvent) => {
       if (event.button !== 0 || !trigger) return;
-      // Real controls inside the run keep their own behaviour.
+      // Real controls inside the run keep their own behaviour. The index
+      // column lives outside the viewport, so it is not draggable at all.
       const target = event.target as Element | null;
       if (target?.closest("a,button,[role='button'],input,textarea")) return;
+      if (target?.closest("[data-work-index-column]")) return;
 
       settle?.kill();
       settle = null;
@@ -992,7 +1087,6 @@ export function SelectedWork() {
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerup", onPointerUp, { passive: true });
     window.addEventListener("pointercancel", onPointerUp, { passive: true });
-
     // Recalculate once fonts and layout have settled.
     const settleTimer = window.setTimeout(() => ScrollTrigger.refresh(), 400);
     document.fonts?.ready
@@ -1016,7 +1110,7 @@ export function SelectedWork() {
       for (const tl of cardTls) tl.kill();
       gsap.set(track, { clearProps: "transform" });
     };
-  }, [pinned, ordered.length]);
+  }, [pinned, ordered.length, debug]);
 
   return (
     <Section
@@ -1038,125 +1132,199 @@ export function SelectedWork() {
         {pinned ? (
           <div
             ref={pinRef}
-            data-work-viewport
             data-dragging="false"
-            className="relative flex h-[100svh] items-center overflow-hidden"
+            className="work-pin relative grid h-[100svh] grid-cols-[minmax(0,1fr)_clamp(116px,15%,208px)] items-stretch overflow-hidden"
           >
-            {/* Project counter — a rolling number: each digit is a masked
-                rail of 0–9, shifted by the run's own progress. Reverses with
-                scroll because position is a pure function of progress. */}
+            {/* ══ REGION A · WORK VIEWPORT ═══════════════════════════════
+                The only box a card may ever occupy. The track is measured
+                against THIS box — never against the window, never against the
+                whole section — and the index column sits outside it, so a card
+                cannot reach the index: the viewport ends first. */}
             <div
-              ref={counterWrapRef}
-              className="absolute top-8 right-8 z-10 flex items-baseline gap-3"
+              ref={viewportRef}
+              data-work-viewport
+              className="relative min-w-0 overflow-hidden"
             >
-              <span
-                ref={counterRef}
-                data-current="1"
-                className="flex overflow-hidden font-display text-3xl italic leading-none text-foreground/80"
-                aria-label={`Project 1 of ${ordered.length}`}
+              {/* Cue that vertical scroll drives the horizontal record */}
+              <p
+                ref={hintRef}
+                className="absolute bottom-7 left-8 z-10 flex items-center gap-3 text-[10.5px] font-semibold uppercase tracking-[0.26em] text-ink-muted"
               >
-                <span className="inline-block overflow-hidden">
-                  <span
-                    data-digit-tens
-                    className="block will-change-transform"
-                    style={{ transform: "translateY(0%)" }}
-                  >
-                    {"0123456789".split("").map((d) => (
-                      <span key={`t${d}`} className="block leading-none">{d}</span>
-                    ))}
-                  </span>
-                </span>
-                <span className="inline-block overflow-hidden">
-                  <span
-                    data-digit-ones
-                    className="block will-change-transform"
-                    style={{ transform: "translateY(0%)" }}
-                  >
-                    {"0123456789".split("").map((d) => (
-                      <span key={`o${d}`} className="block leading-none">{d}</span>
-                    ))}
-                  </span>
-                </span>
-              </span>
-              <span className="text-[11px] font-medium text-ink-muted">
-                /{String(ordered.length).padStart(2, "0")}
-              </span>
-            </div>
-            {/* Cue that vertical scroll drives the horizontal record */}
-            <p
-              ref={hintRef}
-              className="absolute bottom-7 left-8 z-10 flex items-center gap-3 text-[10.5px] font-semibold uppercase tracking-[0.26em] text-ink-muted"
-            >
-              <ArrowUpRight className="h-3.5 w-3.5 rotate-90 text-bronze" aria-hidden="true" />
-              Scroll or drag to move through the record
-            </p>
-            {/* Progress marks — one per dataset entry, each a real jump to
-                that project's measured focal point. The active mark follows
-                the run itself, so it can never drift from the content. */}
-            <div
-              ref={dotsRef}
-              role="group"
-              aria-label="Project progress"
-              className="absolute bottom-[1.75rem] left-1/2 z-10 flex -translate-x-1/2 items-center"
-            >
-              {ordered.map((project, i) => (
-                <button
-                  key={project.id}
-                  type="button"
-                  data-cursor
-                  data-work-dot-button
-                  aria-current="false"
-                  aria-label={`Go to project ${i + 1} of ${ordered.length}: ${project.title}`}
-                  onClick={() => goToCard(i)}
-                  className="work-dot-button -my-3 flex h-7 w-4 items-center justify-center"
-                >
-                  <span
-                    data-active="false"
-                    className="work-dot block h-1 w-1 rounded-full bg-ink/20"
-                  />
-                </button>
-              ))}
-            </div>
-            <div
-              ref={indicatorRef}
-              className="absolute bottom-0 left-0 h-px w-full origin-left bg-primary/25"
-              aria-hidden="true"
-            />
-            {/* The run — masked at both edges so a card that is only half in
-                the viewport dissolves at the edge instead of being sliced
-                through its own content. The crop is authored, not accidental. */}
-            <div className="work-run-mask relative flex w-full min-w-0 items-center self-stretch">
+                <ArrowUpRight
+                  className="h-3.5 w-3.5 rotate-90 text-bronze"
+                  aria-hidden="true"
+                />
+                Scroll or drag to move through the record
+              </p>
+              {/* Progress marks — one per dataset entry, each a real jump to
+                  that project's measured focal position. The active mark
+                  follows the run itself, never a scroll percentage. */}
               <div
-                ref={trackRef}
-                data-work-track
-                className="flex h-[74vh] w-max items-stretch will-change-transform"
+                ref={dotsRef}
+                role="group"
+                aria-label="Project progress"
+                className="absolute bottom-[1.75rem] left-1/2 z-10 flex -translate-x-1/2 items-center"
               >
                 {ordered.map((project, i) => (
-                  <CaseStudyCard
-                    key={project.id}
-                    project={project}
-                    index={i}
-                    onOpen={(trigger) => openCaseStudy(project, trigger)}
-                  />
-                ))}
-
-                {/* tail panel */}
-                <div className="flex w-[min(64vw,560px)] shrink-0 flex-col justify-center border-l border-ink/10 pl-8 sm:pl-12">
-                  <p className="font-display text-5xl italic leading-tight text-foreground">
-                    That&apos;s the record.
-                  </p>
                   <button
+                    key={project.id}
                     type="button"
                     data-cursor
-                    onClick={() => scrollToTop()}
-                    className="group mt-8 inline-flex items-center gap-2 text-[13px] font-semibold text-foreground"
+                    data-work-dot-button
+                    aria-current="false"
+                    aria-label={`Go to project ${i + 1} of ${ordered.length}: ${project.title}`}
+                    onClick={() => goToCard(i)}
+                    className="work-dot-button -my-3 flex h-7 w-4 items-center justify-center"
                   >
-                    Back to the beginning
-                    <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5" />
+                    <span
+                      data-active="false"
+                      className="work-dot block h-1 w-1 rounded-full bg-ink/20"
+                    />
                   </button>
+                ))}
+              </div>
+              <div
+                ref={indicatorRef}
+                className="absolute bottom-0 left-0 h-px w-full origin-left bg-primary/25"
+                aria-hidden="true"
+              />
+
+              {/* ══ REGION B · HORIZONTAL WORK TRACK ══════════════════════
+                  Masked at the entering edge so a card that is only half
+                  inside the viewport dissolves into the paper instead of
+                  being sliced through its own content. */}
+              <div className="work-run-mask absolute inset-0 flex items-center">
+                <div
+                  ref={trackRef}
+                  data-work-track
+                  className="flex h-[74vh] w-max items-stretch will-change-transform"
+                >
+                  {ordered.map((project, i) => (
+                    <CaseStudyCard
+                      key={project.id}
+                      project={project}
+                      index={i}
+                      onOpen={(trigger) => openCaseStudy(project, trigger)}
+                    />
+                  ))}
+
+                  {/* closing panel — the run's last stop */}
+                  <div className="flex w-[min(40vw,460px)] shrink-0 flex-col justify-center border-l border-ink/10 pl-8 sm:pl-12">
+                    <p className="font-display text-5xl italic leading-tight text-foreground">
+                      That&apos;s the record.
+                    </p>
+                    <button
+                      type="button"
+                      data-cursor
+                      onClick={() => scrollToTop()}
+                      className="group mt-8 inline-flex items-center gap-2 text-[13px] font-semibold text-foreground"
+                    >
+                      Back to the beginning
+                      <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5" />
+                    </button>
+                  </div>
                 </div>
               </div>
+
+              {/* Geometry readout — ?workDebug=1 only, never in production */}
+              {debug ? (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-20"
+                >
+                  <span className="absolute inset-y-0 left-0 w-px bg-[#ff0000]" />
+                  <span className="absolute inset-y-0 right-0 w-px bg-[#ff0000]" />
+                  {/* the measured focal line, drawn where the maths put it */}
+                  <span
+                    ref={debugLineRef}
+                    className="absolute inset-y-0 w-px bg-[#ff0000]"
+                    style={{ left: "34%" }}
+                  />
+                  <span
+                    ref={debugRef}
+                    className="absolute top-2 left-2 rounded-sm bg-[#ff0000]/10 px-1 font-mono text-[10px] leading-tight whitespace-pre text-ink"
+                  />
+                </div>
+              ) : null}
             </div>
+
+            {/* ══ REGION C · FIXED WORK INDEX ════════════════════════════
+                Its own grid cell, outside the work viewport. Fixed X, never a
+                child of the track, never over a card. The rolling counter and
+                the vertical index both read the same active project. */}
+            <aside
+              data-work-index-column
+              aria-label="Work index"
+              className="relative z-10 flex min-w-0 flex-col justify-center border-l border-ink/10 pl-5 sm:pl-7"
+            >
+              {/* Rolling number — each digit a masked rail of 0–9, shifted by
+                  the run's own progress. Reverses with scroll because its
+                  position is a pure function of progress. */}
+              <div
+                ref={counterWrapRef}
+                className="flex items-baseline gap-2 pb-6"
+              >
+                <span
+                  ref={counterRef}
+                  data-current="1"
+                  className="flex overflow-hidden font-display text-3xl italic leading-none text-foreground/80"
+                  aria-label={`Project 1 of ${ordered.length}`}
+                >
+                  <span className="inline-block overflow-hidden">
+                    <span
+                      data-digit-tens
+                      className="block will-change-transform"
+                      style={{ transform: "translateY(0%)" }}
+                    >
+                      {"0123456789".split("").map((d) => (
+                        <span key={`t${d}`} className="block leading-none">
+                          {d}
+                        </span>
+                      ))}
+                    </span>
+                  </span>
+                  <span className="inline-block overflow-hidden">
+                    <span
+                      data-digit-ones
+                      className="block will-change-transform"
+                      style={{ transform: "translateY(0%)" }}
+                    >
+                      {"0123456789".split("").map((d) => (
+                        <span key={`o${d}`} className="block leading-none">
+                          {d}
+                        </span>
+                      ))}
+                    </span>
+                  </span>
+                </span>
+                <span className="text-[11px] font-medium text-ink-muted">
+                  /{String(ordered.length).padStart(2, "0")}
+                </span>
+              </div>
+
+              {/* The vertical index — one entry per project, each a real jump
+                  to that project's measured focal position. */}
+              <ol className="flex flex-col items-stretch gap-0.5">
+                {ordered.map((project, i) => (
+                  <li key={project.id}>
+                    <button
+                      type="button"
+                      data-cursor
+                      data-work-index-item
+                      data-active="false"
+                      aria-current="false"
+                      aria-label={`Go to project ${i + 1} of ${ordered.length}: ${project.title}`}
+                      onClick={() => goToCard(i)}
+                      className="work-index-item group flex w-full items-baseline justify-end py-1 text-right"
+                    >
+                      <span className="work-index-number font-display text-[15px] italic leading-none">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </aside>
           </div>
         ) : (
           /* Stacked record — every screen where a pinned horizontal run

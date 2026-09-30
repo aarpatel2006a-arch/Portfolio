@@ -756,6 +756,35 @@ li.tool-cell:focus-within .tool-cell-rule {
   opacity: 1;
 }
 
+/* ── The fixed work index (region C) ──────────────────────────────────────
+   Its own grid column, outside the work viewport, so a card can never reach
+   it. It reacts to the run — never to its own arithmetic — and the reaction is
+   deliberately quiet: the active entry warms to bronze and shifts a hair left,
+   everything else recedes into the paper. */
+.work-index-number {
+  color: color-mix(in srgb, var(--ink) 20%, transparent);
+  transition:
+    color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.work-index-item[data-active="true"] .work-index-number {
+  color: var(--bronze);
+  transform: translateX(-4px);
+}
+.work-index-item:focus-visible {
+  outline: 2px solid var(--interaction);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .work-index-item:hover .work-index-number {
+    color: color-mix(in srgb, var(--ink) 55%, transparent);
+  }
+  .work-index-item[data-active="true"]:hover .work-index-number {
+    color: color-mix(in srgb, var(--interaction) 26%, var(--bronze));
+  }
+}
+
 /* The horizontal run. Cards travel edge to edge, so the entering edge is
    masked: a card that is only half inside the viewport dissolves into the
    paper instead of being sliced through its own title or CTA. The leaving
