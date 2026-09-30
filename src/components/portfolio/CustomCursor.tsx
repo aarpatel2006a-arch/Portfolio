@@ -72,7 +72,14 @@ export function CustomCursor() {
       target instanceof Element &&
       target.closest("h1, h2, h3, h4, h5, h6, [data-cursor-text]") !== null;
 
+    // Inside any modal the cursor simplifies (SCENE requirement): one quiet
+    // "modal" state instead of the full contextual vocabulary.
+    const isInsideModal = (target: EventTarget | null) =>
+      target instanceof Element &&
+      target.closest("[role='dialog'], [data-slot='dialog-content']") !== null;
+
     const resolveState = (target: EventTarget | null): string => {
+      if (isInsideModal(target)) return "modal";
       if (isEditable(target)) return "editable";
       if (isProject(target)) return "project";
       if (isImage(target)) return "image";
@@ -145,6 +152,8 @@ export function CustomCursor() {
           "data-[state=text]:h-10 data-[state=text]:w-10 data-[state=text]:border-primary/30 data-[state=text]:bg-transparent",
           // editable
           "data-[state=editable]:h-3.5 data-[state=editable]:w-3.5 data-[state=editable]:border-primary/45 data-[state=editable]:bg-transparent",
+          // modal — simplified, quiet context inside dialogs
+          "data-[state=modal]:h-6 data-[state=modal]:w-6 data-[state=modal]:border-ink/20 data-[state=modal]:bg-transparent",
           // press
           "data-[press=true]:scale-[0.85]",
         )}

@@ -27,7 +27,6 @@ export function Hero({ ready }: { ready: boolean }) {
     };
   }, [ready]);
   const rootRef = useRef<HTMLElement>(null);
-  const nameRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const indexRef = useRef<HTMLUListElement>(null);
   const copyRef = useRef<HTMLDivElement>(null);
   const ctaRef = useRef<HTMLDivElement>(null);
@@ -37,65 +36,93 @@ export function Hero({ ready }: { ready: boolean }) {
   const titleRef = useRef<HTMLHeadingElement>(null);
   const eyebrowRef = useRef<HTMLParagraphElement>(null);
 
-  // Layered entrance: eyebrow → name (masked rise) → discipline index →
-  // description → portrait → CTAs → cue. Every tween RESOLVES at opacity 1;
-  // nothing in this timeline is left faint, and the cleanup clears inline
-  // styles so an interrupted run can never strand hidden content.
+  // ── SCENE 03/04 — NAME ASSEMBLY ─────────────────────────────────────────
+  // The identity is CONSTRUCTED, never faded: each name word is split into
+  // fragments (one per letter) that sit displaced inside their masks —
+  // sheared, shifted, uneven tracking — then align: fragments settle,
+  // tracking tightens, shear resolves, and the word locks into place.
+  // AARYAN first, PATEL answering from below, then a deliberate PAUSE
+  // (identity lock) before the disciplines, statement, portrait, nav and
+  // scroll invitation are allowed in. Every tween RESOLVES at opacity 1.
   useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root) return;
     if (!ready || prefersReduced) return;
 
+    const fragments = Array.from(
+      root.querySelectorAll<HTMLElement>("[data-name-fragment]"),
+    );
     const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
 
+    // fragments rise into their word masks — displaced, sheared, apart
     tl.fromTo(
-      eyebrowRef.current,
-      { opacity: 0, y: 10 },
-      { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" },
-      0,
+      fragments,
+      {
+        yPercent: (i) => 70 + ((i * 37) % 45),
+        xPercent: (i) => ((i % 2 === 0 ? -1 : 1) * (8 + ((i * 13) % 22))),
+        rotate: (i) => ((i % 2 === 0 ? -1 : 1) * (4 + ((i * 7) % 9))),
+        opacity: 0.4,
+      },
+      {
+        yPercent: 0,
+        xPercent: 0,
+        rotate: 0,
+        opacity: 1,
+        duration: 0.9,
+        ease: "power4.out",
+        stagger: { each: 0.055, from: "start" },
+      },
+      0.05,
     )
+      // alignment pass — the whole name line tightens into place
+      .to(titleRef.current, { letterSpacing: "-0.05em", duration: 0.7, ease: "power3.inOut" }, 0.75)
+      // the eyebrow tag confirms the name
       .fromTo(
-        nameRefs.current,
-        { yPercent: 112 },
-        { yPercent: 0, duration: 1.15, stagger: 0.14 },
-        0.1,
+        eyebrowRef.current,
+        { opacity: 0, y: 10 },
+        { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" },
+        0.9,
       )
+      // ── IDENTITY LOCK — a deliberate pause; nothing else moves yet ──
+      .add("settled", 1.5)
+      // discipline index answers the name
       .fromTo(
         indexRef.current?.children ?? [],
         { opacity: 0, x: 24 },
-        { opacity: 1, x: 0, duration: 0.7, stagger: 0.08, ease: "power3.out" },
-        0.62,
+        { opacity: 1, x: 0, duration: 0.6, stagger: 0.07, ease: "power3.out" },
+        "settled+=0.1",
       )
       .fromTo(
         portraitRef.current,
         { opacity: 0, scale: 0.98 },
-        { opacity: 1, scale: 1, duration: 0.9, ease: "power3.out" },
-        0.55,
+        { opacity: 1, scale: 1, duration: 0.8, ease: "power3.out" },
+        "settled+=0.15",
       )
       .fromTo(
         portraitMaskRef.current,
         { clipPath: "inset(16% 10% 16% 10%)" },
-        { clipPath: "inset(0% 0% 0% 0%)", duration: 1, ease: "power3.inOut" },
-        0.55,
+        { clipPath: "inset(0% 0% 0% 0%)", duration: 0.9, ease: "power3.inOut" },
+        "settled+=0.15",
       )
       // The description's ONLY opacity tween — and it ends at 1, full stop.
       .fromTo(
         copyRef.current,
         { opacity: 0, y: 26 },
-        { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" },
-        0.78,
+        { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" },
+        "settled+=0.32",
       )
       .fromTo(
         ctaRef.current,
         { opacity: 0, y: 16 },
-        { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" },
-        0.98,
+        { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" },
+        "settled+=0.5",
       )
+      // scroll invitation last — the scene's final beat
       .fromTo(
         cueRef.current,
         { opacity: 0 },
-        { opacity: 1, duration: 0.6, ease: "power2.out" },
-        1.15,
+        { opacity: 1, duration: 0.5, ease: "power2.out" },
+        "settled+=0.7",
       );
 
     return () => {
@@ -104,13 +131,14 @@ export function Hero({ ready }: { ready: boolean }) {
       // their natural, fully visible CSS state. Refs are snapshotted once.
       const touched = [
         eyebrowRef.current,
-        ...nameRefs.current,
+        titleRef.current,
         indexRef.current,
         copyRef.current,
         portraitRef.current,
         portraitMaskRef.current,
         ctaRef.current,
         cueRef.current,
+        ...fragments,
       ];
       touched.forEach((el) => {
         if (el) gsap.set(el, { clearProps: "all" });
@@ -286,31 +314,38 @@ export function Hero({ ready }: { ready: boolean }) {
           {site.eyebrow}
         </p>
 
-        {/* ── The name — dominant, stacked, masked ── */}
+        {/* ── The name — assembled from fragments, never faded ──
+            Each letter is a masked fragment so Scene 03 can displace and
+            align them; reading order and semantics stay intact for AT. */}
         <h1
           ref={titleRef}
           data-hero-part="name"
-          className="relative z-10 mt-6 text-[clamp(3.6rem,13.5vw,11.5rem)] leading-[0.86] font-bold tracking-[-0.05em] text-foreground uppercase"
+          className="relative z-10 mt-6 text-[clamp(3.6rem,13.5vw,11.5rem)] leading-[0.86] font-bold tracking-[-0.08em] text-foreground uppercase will-change-[letter-spacing]"
         >
-          <span className="block overflow-hidden pb-[0.05em]">
-            <span
-              ref={(el) => { nameRefs.current[0] = el; }}
-              className="block will-change-transform"
-            >
-              Aaryan
+          {["Aaryan", "Patel"].map((word) => (
+            <span key={word} className="block overflow-hidden pb-[0.06em]">
+              {word.split("").map((letter, i) => (
+                <span
+                  key={`${word}-${i}`}
+                  data-name-fragment
+                  aria-hidden="true"
+                  className="inline-block will-change-transform"
+                >
+                  {letter}
+                </span>
+              ))}
+              {word === "Patel" ? (
+                <span
+                  data-name-fragment
+                  aria-hidden="true"
+                  className="inline-block font-display font-normal normal-case italic tracking-normal text-cool will-change-transform"
+                >
+                  .
+                </span>
+              ) : null}
             </span>
-          </span>
-          <span className="block overflow-hidden pb-[0.07em]">
-            <span
-              ref={(el) => { nameRefs.current[1] = el; }}
-              className="block will-change-transform"
-            >
-              Patel
-              <span className="font-display font-normal normal-case italic tracking-normal text-cool">
-                .
-              </span>
-            </span>
-          </span>
+          ))}
+          <span className="sr-only">Aaryan Patel</span>
         </h1>
 
         {/* ── Discipline index — right-aligned typographic column ── */}

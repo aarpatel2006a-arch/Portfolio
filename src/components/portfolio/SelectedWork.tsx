@@ -535,8 +535,30 @@ export function SelectedWork() {
             const progress = self.progress;
             const total = ordered.length;
             const current = Math.min(Math.floor(progress * total) + 1, total);
+            // SCENE 08 — the counter is a ROLLING NUMBER: when the active
+            // index changes, both digit columns shift on a masked rail, so
+            // 01 visibly becomes 02 (and reverses) instead of swapping text.
             if (counterRef.current) {
-              counterRef.current.textContent = String(current).padStart(2, "0");
+              const previous = Number(counterRef.current.dataset.current ?? "1");
+              if (previous !== current) {
+                counterRef.current.dataset.current = String(current);
+                const tens = counterRef.current.querySelector<HTMLElement>("[data-digit-tens]");
+                const ones = counterRef.current.querySelector<HTMLElement>("[data-digit-ones]");
+                if (tens && ones) {
+                  gsap.to(tens, {
+                    yPercent: -10 * Math.floor((current - 1) / 10),
+                    duration: 0.45,
+                    ease: "power3.inOut",
+                    overwrite: "auto",
+                  });
+                  gsap.to(ones, {
+                    yPercent: -10 * ((current - 1) % 10),
+                    duration: 0.45,
+                    ease: "power3.inOut",
+                    overwrite: "auto",
+                  });
+                }
+              }
             }
             if (indicatorRef.current) {
               indicatorRef.current.style.transform = `scaleX(${progress})`;
@@ -669,13 +691,38 @@ export function SelectedWork() {
             data-work-viewport
             className="relative flex h-[100svh] items-center overflow-hidden"
           >
-            {/* Project counter indicator */}
-            <div className="absolute top-8 right-8 z-10 flex items-center gap-3">
+            {/* Project counter — a rolling number: each digit is a masked
+                rail of 0–9, shifted by the scrubbed onUpdate. Reverses with
+                scroll because position is a pure function of progress. */}
+            <div className="absolute top-8 right-8 z-10 flex items-baseline gap-3">
               <span
                 ref={counterRef}
-                className="font-display text-3xl italic leading-none text-foreground/80"
+                data-current="1"
+                className="flex overflow-hidden font-display text-3xl italic leading-none text-foreground/80"
+                aria-label={`Project 1 of ${ordered.length}`}
               >
-                01
+                <span className="inline-block overflow-hidden">
+                  <span
+                    data-digit-tens
+                    className="block will-change-transform"
+                    style={{ transform: "translateY(0%)" }}
+                  >
+                    {"0123456789".split("").map((d) => (
+                      <span key={`t${d}`} className="block leading-none">{d}</span>
+                    ))}
+                  </span>
+                </span>
+                <span className="inline-block overflow-hidden">
+                  <span
+                    data-digit-ones
+                    className="block will-change-transform"
+                    style={{ transform: "translateY(0%)" }}
+                  >
+                    {"0123456789".split("").map((d) => (
+                      <span key={`o${d}`} className="block leading-none">{d}</span>
+                    ))}
+                  </span>
+                </span>
               </span>
               <span className="text-[11px] font-medium text-ink-muted">
                 /{String(ordered.length).padStart(2, "0")}
