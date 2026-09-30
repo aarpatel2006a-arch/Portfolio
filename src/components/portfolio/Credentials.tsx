@@ -354,7 +354,7 @@ export function Credentials() {
   return (
     <Section
       id="credentials"
-      index="07"
+      index="05"
       eyebrow="Credentials"
       title={
         <>

@@ -6,69 +6,126 @@ import { Reveal } from "./Reveal";
 import { Section } from "./Section";
 
 /**
- * The professional method, expressed as a typographic sequence:
- * RESEARCH → ANALYSIS → STRATEGY → EXECUTION.
- * One scrubbed progress bar draws across the chain as it is read, and each
- * stage settles into place in the same scroll window — fully reversible.
+ * The professional method — RESEARCH → ANALYSIS → STRATEGY → EXECUTION —
+ * as one connected visual narrative.
+ *
+ * Each stage is a scrubbed window: as a stage crosses the reading zone its
+ * typography scales up and darkens, its node fills, and its description and
+ * tags resolve. Scroll on and the emphasis hands over to the next stage;
+ * scroll back and it hands over to the previous one. No stage is ever
+ * destroyed — every stage always keeps its content readable (dimmed stages
+ * sit at 0.55 opacity, never hidden).
  */
-const method = [
-  { index: "01", label: "Research" },
-  { index: "02", label: "Analysis" },
-  { index: "03", label: "Strategy" },
-  { index: "04", label: "Execution" },
+const stages = [
+  {
+    index: "01",
+    title: "Research",
+    description: "Understand the problem before proposing the solution.",
+    tags: ["Market Research", "Competitive Analysis", "Research Operations"],
+  },
+  {
+    index: "02",
+    title: "Analysis",
+    description: "Turn information into structured insight.",
+    tags: ["Financial Analysis", "Data Interpretation", "Business Reporting"],
+  },
+  {
+    index: "03",
+    title: "Strategy",
+    description: "Connect analysis with business decisions.",
+    tags: ["Business Analysis", "Stakeholder Management", "Business AI"],
+  },
+  {
+    index: "04",
+    title: "Execution",
+    description: "Translate ideas into practical action.",
+    tags: ["Process Coordination", "Event Operations", "Leadership"],
+  },
 ] as const;
 
 export function About() {
-  const methodRef = useRef<HTMLDivElement>(null);
-  const methodLineRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLOListElement>(null);
+  const lineRef = useRef<HTMLDivElement>(null);
   const prefersReduced = usePrefersReducedMotion();
 
-  // One scrubbed window drives the whole method strip: the stages settle in
-  // sequence while the connecting line draws across — and both rewind in
-  // exactly the same motion when the user scrolls back up.
+  // The spine draws through the four stages as the narrative is read.
   useLayoutEffect(() => {
     if (prefersReduced) return;
-    const wrap = methodRef.current;
-    const line = methodLineRef.current;
-    if (!wrap || !line) return;
+    const list = listRef.current;
+    const line = lineRef.current;
+    if (!list || !line) return;
 
-    const stages = Array.from(wrap.querySelectorAll<HTMLElement>("[data-method-stage]"));
-
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: wrap,
-        start: "top 88%",
-        end: "top 52%",
-        scrub: 0.6,
-        invalidateOnRefresh: true,
-      },
-    });
-
-    tl.fromTo(
+    const tween = gsap.fromTo(
       line,
-      { scaleX: 0 },
-      { scaleX: 1, duration: 2.4, ease: "none" },
-      0,
+      { scaleY: 0 },
+      {
+        scaleY: 1,
+        ease: "none",
+        scrollTrigger: {
+          trigger: list,
+          start: "top 78%",
+          end: "bottom 60%",
+          scrub: 0.5,
+          invalidateOnRefresh: true,
+        },
+      },
     );
-    stages.forEach((stage, i) => {
-      tl.fromTo(
-        stage,
-        { opacity: 0, y: 16 },
-        { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" },
-        0.1 + i * 0.55,
-      );
-      // the thin node above each stage fills as the line passes it
-      tl.fromTo(
-        stage.querySelector("[data-method-node]"),
-        { scale: 0 },
-        { scale: 1, duration: 0.3, ease: "back.out(2)" },
-        0.08 + i * 0.55,
-      );
+    return () => {
+      tween.scrollTrigger?.kill();
+      tween.kill();
+    };
+  }, [prefersReduced]);
+
+  // One scrubbed emphasis window per stage: typography grows as the stage
+  // takes focus and recedes as it hands over — fully reversible.
+  useLayoutEffect(() => {
+    if (prefersReduced) return;
+    const list = listRef.current;
+    if (!list) return;
+    const items = Array.from(list.children) as HTMLElement[];
+    const cleanups: Array<() => void> = [];
+
+    items.forEach((item) => {
+      const node = item.querySelector("[data-node]");
+      const title = item.querySelector("[data-stage-title]");
+      const desc = item.querySelector("[data-stage-desc]");
+      const tags = item.querySelector("[data-stage-tags]");
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: item,
+          start: "top 78%",
+          end: "top 38%",
+          scrub: 0.6,
+          invalidateOnRefresh: true,
+        },
+      });
+      tl.fromTo(item, { opacity: 0.55 }, { opacity: 1, duration: 0.7, ease: "power2.out" }, 0)
+        .fromTo(
+          title,
+          { scale: 0.92, x: -14, color: "var(--ink-muted)" },
+          { scale: 1, x: 0, color: "var(--ink)", duration: 0.7, ease: "power3.out" },
+          0,
+        )
+        .fromTo(desc, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power2.out" }, 0.15)
+        .fromTo(tags, { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power2.out" }, 0.25);
+      if (node) {
+        tl.fromTo(
+          node,
+          { scale: 0.4, backgroundColor: "rgba(247,244,238,1)" },
+          { scale: 1, backgroundColor: "rgba(36,54,77,1)", duration: 0.5, ease: "back.out(2)" },
+          0,
+        );
+      }
+
+      cleanups.push(() => {
+        tl.scrollTrigger?.kill();
+        tl.kill();
+      });
     });
 
     return () => {
-      tl.scrollTrigger?.kill();
-      tl.kill();
+      for (const cleanup of cleanups) cleanup();
     };
   }, [prefersReduced]);
 
@@ -118,8 +175,8 @@ export function About() {
         </div>
       </div>
 
-      {/* ── The method — one typographic chain, drawn as it is read ── */}
-      <div ref={methodRef} className="mt-20 md:mt-28">
+      {/* ── The method — one narrative, four stages, emphasis moves with scroll ── */}
+      <div className="mt-20 md:mt-28">
         <Reveal>
           <p className="eyebrow mb-10 flex items-center gap-3">
             <span className="inline-block h-px w-8 bg-ink/25" aria-hidden="true" />
@@ -127,46 +184,69 @@ export function About() {
           </p>
         </Reveal>
 
-        <div className="relative">
-          {/* the connecting line the four stages hang from */}
+        <ol ref={listRef} className="relative">
+          {/* the spine the four stages hang from */}
           <div
             aria-hidden="true"
-            className="absolute top-[5px] left-0 hidden h-px w-full bg-ink/10 sm:block"
+            className="absolute top-2 bottom-2 left-[3px] w-px bg-ink/10 sm:left-[5px]"
           >
             <div
-              ref={methodLineRef}
-              className="h-full w-full origin-left bg-primary"
-              style={{ transform: "scaleX(0)" }}
+              ref={lineRef}
+              className="h-full w-full origin-top bg-primary"
+              style={{ transform: "scaleY(0)" }}
             />
           </div>
 
-          <ol className="grid gap-x-8 gap-y-10 sm:grid-cols-4">
-            {method.map((stage) => (
-              <li
-                key={stage.index}
-                data-method-stage
-                className="relative sm:pt-8"
-              >
-                <span
-                  data-method-node
-                  aria-hidden="true"
-                  className="absolute top-0 left-0 hidden h-[11px] w-[11px] rounded-full border border-primary/40 bg-background sm:block"
-                />
-                <div className="flex items-baseline gap-3 sm:block">
+          {stages.map((stage) => (
+            <li
+              key={stage.index}
+              className="relative border-b border-ink/10 py-9 pl-7 sm:pl-9 md:py-12"
+            >
+              <span
+                data-node
+                aria-hidden="true"
+                className="absolute top-[3.1rem] -left-[1px] h-2.5 w-2.5 rounded-full border border-primary/40 bg-background sm:top-[3.6rem]"
+              />
+              <div className="grid items-baseline gap-4 md:grid-cols-12 md:gap-8">
+                <div className="flex items-baseline gap-4 md:col-span-5">
                   <span
                     aria-hidden="true"
                     className="font-display text-lg italic leading-none text-bronze/60"
                   >
                     {stage.index}
                   </span>
-                  <p className="mt-0 text-lg font-bold tracking-tight text-foreground sm:mt-3 sm:text-xl">
-                    {stage.label}
-                  </p>
+                  <h3
+                    data-stage-title
+                    className="origin-left text-3xl font-bold tracking-tight text-ink-muted will-change-transform sm:text-4xl md:text-[3.4rem] md:leading-[1.02]"
+                  >
+                    {stage.title}
+                  </h3>
                 </div>
-              </li>
-            ))}
-          </ol>
-        </div>
+
+                <p
+                  data-stage-desc
+                  className="text-[15px] leading-relaxed text-ink-soft md:col-span-4"
+                >
+                  {stage.description}
+                </p>
+
+                <ul
+                  data-stage-tags
+                  className="flex flex-wrap gap-x-6 gap-y-2.5 md:col-span-3 md:justify-end"
+                >
+                  {stage.tags.map((tag) => (
+                    <li
+                      key={tag}
+                      className="link-underline cursor-default text-[12.5px] font-medium text-ink-soft transition-colors duration-300 hover:text-foreground"
+                    >
+                      {tag}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
 
       {/* Interests */}

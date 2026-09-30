@@ -2,21 +2,24 @@ import { education } from "@/data/education";
 import { Reveal } from "./Reveal";
 import { Section } from "./Section";
 
-export function Education() {
+export function Education({ sub = false }: { sub?: boolean }) {
   return (
     <Section
       id="education"
-      index="03"
-      eyebrow="Foundation"
+      index={sub ? undefined : "03"}
+      eyebrow="Academic foundation"
       title={
-        <>
-          The academic{" "}
-          <span className="font-display font-normal italic text-cool">
-            foundation.
-          </span>
-        </>
+        sub ? undefined : (
+          <>
+            The academic{" "}
+            <span className="font-display font-normal italic text-cool">
+              foundation.
+            </span>
+          </>
+        )
       }
-      intro="Formal training in Banking and Finance — the analytical base under every project and decision."
+      intro={sub ? undefined : "Formal training in Banking and Finance — the analytical base under every project and decision."}
+      sub={sub}
     >
       <Reveal>
         <article className="grid gap-10 border-y border-ink/10 py-12 md:grid-cols-12 md:gap-8 md:py-14">

@@ -80,13 +80,13 @@ function RoleRow({ role, index }: { role: Role; index: number }) {
         </span>
       </div>
 
-      {/* Meta */}
+      {/* Meta — large company typography, small supporting record */}
       <div className="md:col-span-3">
         <p className="eyebrow">{role.type}</p>
-        <h3 className="mt-3 text-2xl font-bold tracking-tight text-foreground">
+        <h3 className="mt-3 text-[1.75rem] leading-[1.05] font-bold tracking-[-0.03em] text-foreground md:text-[2.1rem]">
           {role.company}
         </h3>
-        <p className="mt-2 text-[14px] font-semibold text-foreground">
+        <p className="mt-2.5 text-[15px] font-semibold text-foreground">
           {role.title}
         </p>
         <p className="mt-3 text-[12.5px] text-ink-muted">{role.period}</p>

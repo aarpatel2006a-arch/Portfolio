@@ -533,6 +533,52 @@ li.tool-cell:focus-within .tool-cell-rule {
   background: color-mix(in srgb, var(--bronze) 65%, transparent);
 }
 
+/* Interface-native SVG fragments in the tools grid — shared stroke voice
+   with the rest of the plotted artwork (capability map, journey chart). */
+.tool-frag-frame {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink) 22%, transparent);
+  stroke-width: 1;
+}
+.tool-frag-line {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink) 16%, transparent);
+  stroke-width: 1;
+}
+.tool-frag-data {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink) 34%, transparent);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tool-frag-module {
+  fill: color-mix(in srgb, var(--ink) 5%, transparent);
+  stroke: color-mix(in srgb, var(--ink) 30%, transparent);
+  stroke-width: 1;
+}
+.tool-frag-cell {
+  fill: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.tool-frag-cell-active {
+  fill: color-mix(in srgb, var(--bronze) 22%, transparent);
+}
+.tool-frag-node {
+  fill: var(--card);
+  stroke: color-mix(in srgb, var(--ink) 38%, transparent);
+  stroke-width: 1;
+}
+.tool-frag-link {
+  fill: none;
+  stroke: color-mix(in srgb, var(--bronze) 45%, transparent);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+.tool-cell:hover .tool-frag-module,
+.tool-cell:hover .tool-frag-cell-active {
+  stroke: color-mix(in srgb, var(--bronze) 55%, transparent);
+}
+
 /* ── Experience timeline ────────────────────────────────────────────────── */
 .journey-node-active {
   background: var(--color-primary) !important;

@@ -7,8 +7,9 @@ import { Reveal } from "./Reveal";
 
 type SectionProps = {
   id: string;
-  /** Editorial chapter numeral — e.g. "04" — shown in the eyebrow and as
-   *  an oversized drifting ghost behind the section. */
+  /** Editorial chapter numeral — e.g. "04" — rendered as a large "04 / EYEBROW"
+   *  identifier that opens the section, plus an oversized drifting ghost
+   *  behind it. */
   index?: string;
   eyebrow: string;
   /** Optional section headline. Omit it when the section provides its own
@@ -19,11 +20,17 @@ type SectionProps = {
   className?: string;
   /** Wider container for gallery-style sections. */
   wide?: boolean;
+  /**
+   * Sub-section variant — no chapter numeral, tightened vertical rhythm and
+   * a shorter top rule. Used when a smaller block (Education, Verified
+   * figures, Resume) folds into a parent chapter instead of standing alone.
+   */
+  sub?: boolean;
 };
 
 /** Hairline rule that draws across as the section enters — and retracts in
  *  the same motion when the section leaves again. */
-function SectionRule() {
+function SectionRule({ sub }: { sub?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const prefersReduced = usePrefersReducedMotion();
 
@@ -49,7 +56,10 @@ function SectionRule() {
   return (
     <div
       aria-hidden="true"
-      className="absolute top-0 left-1/2 h-px w-[min(200px,40vw)] -translate-x-1/2"
+      className={cn(
+        "absolute left-1/2 h-px w-[min(200px,40vw)] -translate-x-1/2",
+        sub ? "top-2" : "top-0",
+      )}
     >
       {/* animated on an inner element so GSAP never fights the centring
           transform of the wrapper */}
@@ -67,6 +77,7 @@ export function Section({
   children,
   className,
   wide,
+  sub = false,
 }: SectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const ghostRef = useRef<HTMLSpanElement>(null);
@@ -106,7 +117,8 @@ export function Section({
       ref={sectionRef}
       id={id}
       className={cn(
-        "relative scroll-mt-20 overflow-x-clip py-24 md:py-32",
+        "relative scroll-mt-20 overflow-x-clip",
+        sub ? "py-14 md:py-16" : "py-24 md:py-32",
         className,
       )}
     >
@@ -122,47 +134,74 @@ export function Section({
       ) : null}
 
       {/* Subtle horizontal rule that draws across as the section enters */}
-      <SectionRule />
+      <SectionRule sub={sub} />
       <div
         className={cn(
           "relative z-10 mx-auto px-5 sm:px-8",
           wide ? "max-w-[1360px]" : "max-w-[1240px]",
         )}
       >
-        <div className="mb-14 md:mb-20 md:grid md:grid-cols-12 md:gap-8">
+        <div className={cn("md:grid md:grid-cols-12 md:gap-8", sub ? "mb-8" : "mb-14 md:mb-20")}>
           <div className="md:col-span-3">
             <Reveal>
-              <p className="flex items-center gap-3">
+              <p
+                className={cn(
+                  "flex items-baseline gap-3",
+                  sub ? "eyebrow" : "",
+                )}
+              >
                 {index ? (
-                  <span className="section-index" aria-hidden="true">
+                  <span
+                    className={cn(
+                      "font-display italic leading-none text-bronze",
+                      sub
+                        ? "text-[0.9375rem]"
+                        : "text-[clamp(1.6rem,3vw,2.4rem)]",
+                    )}
+                  >
                     {index}
                   </span>
                 ) : null}
                 <span
-                  className="inline-block h-px w-10 bg-ink/25"
                   aria-hidden="true"
+                  className={cn(
+                    "inline-block bg-ink/25",
+                    sub ? "h-px w-6" : "h-px w-10",
+                  )}
                 />
-                <span className="eyebrow">{eyebrow}</span>
+                <span
+                  className={cn(
+                    sub
+                      ? "eyebrow"
+                      : "text-[12px] font-semibold uppercase tracking-[0.24em] text-ink-soft",
+                  )}
+                >
+                  {eyebrow}
+                </span>
               </p>
             </Reveal>
           </div>
-          <div className="mt-6 md:col-span-9 md:mt-0">
-            <AnimatedText
-              as="h2"
-              delay={0.08}
-              stagger={0.06}
-              className="max-w-4xl text-[clamp(2.25rem,5.2vw,4.25rem)] font-bold leading-[1.05] tracking-[-0.04em] text-foreground"
-            >
-              {title}
-            </AnimatedText>
-            {intro ? (
-              <Reveal delay={0.2}>
-                <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-ink-soft md:text-[17px]">
-                  {intro}
-                </p>
-              </Reveal>
-            ) : null}
-          </div>
+          {title || intro ? (
+            <div className="mt-6 md:col-span-9 md:mt-0">
+              {title ? (
+                <AnimatedText
+                  as="h2"
+                  delay={0.08}
+                  stagger={0.06}
+                  className="max-w-4xl text-[clamp(2.25rem,5.2vw,4.25rem)] font-bold leading-[1.05] tracking-[-0.04em] text-foreground"
+                >
+                  {title}
+                </AnimatedText>
+              ) : null}
+              {intro ? (
+                <Reveal delay={0.2}>
+                  <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-ink-soft md:text-[17px]">
+                    {intro}
+                  </p>
+                </Reveal>
+              ) : null}
+            </div>
+          ) : null}
         </div>
         {children}
       </div>

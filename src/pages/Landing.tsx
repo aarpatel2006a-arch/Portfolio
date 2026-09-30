@@ -9,7 +9,6 @@ import { Navigation } from "@/components/portfolio/Navigation";
 import { ScrollProgress } from "@/components/portfolio/ScrollProgress";
 import { Hero } from "@/components/portfolio/Hero";
 import { About } from "@/components/portfolio/About";
-import { HowIThink } from "@/components/portfolio/HowIThink";
 import { Marquee } from "@/components/portfolio/Marquee";
 import { Education } from "@/components/portfolio/Education";
 import { Experience } from "@/components/portfolio/Experience";
@@ -66,35 +65,30 @@ export default function Landing() {
         {/* ACT 01 — Introduction */}
         <Hero ready={preloaderDone} />
 
-        {/* ACT 02 — Professional Narrative */}
+        {/* 01 — Professional narrative + method */}
         <About />
 
         {/* editorial break — oversized marquee (motion layer only) */}
         <Marquee />
 
-        {/* ACT 03 — Analytical Thinking */}
-        <HowIThink />
-
-        {/* ACT 04 — Academic Foundation */}
-        <Education />
-
-        {/* ACT 05 — Experience */}
+        {/* 02 — Experience */}
         <Experience />
 
-        {/* ACT 06 — Capability */}
+        {/* 03 — Capability */}
         <Skills />
 
-        {/* ACT 07 — Selected Work */}
+        {/* 04 — Selected Work */}
         <SelectedWork />
 
-        {/* ACT 08 — Trust */}
+        {/* 05 — Credentials + verified figures + academic foundation */}
         <Credentials />
-        <Statistics />
+        <Statistics sub />
+        <Education sub />
 
-        {/* ACT 09 — Resume */}
-        <ResumeSection />
+        {/* Resume — the document, inside the record */}
+        <ResumeSection sub />
 
-        {/* ACT 10 — Connection */}
+        {/* 06 — Connection */}
         <Contact />
       </main>
 

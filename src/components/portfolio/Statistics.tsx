@@ -57,20 +57,23 @@ function CountUp({
   );
 }
 
-export function Statistics() {
+export function Statistics({ sub = false }: { sub?: boolean }) {
   return (
     <Section
       id="statistics"
-      index="08"
+      index={sub ? undefined : "08"}
       eyebrow="Verified"
       title={
-        <>
-          Numbers that can be{" "}
-          <span className="font-display font-normal italic text-cool">
-            defended.
-          </span>
-        </>
+        sub ? undefined : (
+          <>
+            Numbers that can be{" "}
+            <span className="font-display font-normal italic text-cool">
+              defended.
+            </span>
+          </>
+        )
       }
+      sub={sub}
     >
       <dl className="grid border-y border-ink/10 sm:grid-cols-3 sm:divide-x sm:divide-ink/10">
         {verifiedStats.map((stat, i) => (

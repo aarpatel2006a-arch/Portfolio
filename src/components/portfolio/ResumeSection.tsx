@@ -77,7 +77,7 @@ function GeneratedSummary() {
   );
 }
 
-export function ResumeSection() {
+export function ResumeSection({ sub = false }: { sub?: boolean }) {
   const resumeFile = useResumeFile();
   const file = resumeFile.file;
   const downloadHref = resumeFile.available ? file : "/resume?print=1";
@@ -113,8 +113,9 @@ export function ResumeSection() {
   return (
     <Section
       id="resume"
-      index="09"
+      index={sub ? undefined : "09"}
       eyebrow="Resume"
+      sub={sub}
       title={
         <>
           The record, in{" "}

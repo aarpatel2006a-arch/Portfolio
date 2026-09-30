@@ -272,72 +272,6 @@ function CaseStudyDialog({
 }
 
 /**
- * The featured case study — an editorial entry: number, title, description,
- * meta and tags, with the certificate that backs it on the right.
- */
-function FeaturedCaseStudy({
-  project,
-  index,
-  onOpen,
-}: {
-  project: Project;
-  index: number;
-  onOpen: (trigger: HTMLElement) => void;
-}) {
-  return (
-    <Reveal clip>
-      <article className="grid gap-10 border-y border-ink/10 py-12 md:grid-cols-12 md:gap-12 md:py-14">
-        <div className="md:col-span-7">
-          <div className="flex items-center gap-4">
-            <span
-              aria-hidden="true"
-              className="font-display text-[2.75rem] italic leading-none text-bronze/30"
-            >
-              {String(index + 1).padStart(2, "0")}
-            </span>
-            <span className="eyebrow">{project.category}</span>
-          </div>
-          <h3 className="mt-5 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            {project.title}
-          </h3>
-          <p className="mt-3 max-w-2xl text-[14.5px] leading-relaxed text-ink-soft">
-            {project.excerpt}
-          </p>
-          {project.tools && project.tools.length > 0 ? (
-            <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
-              {project.tools.map((tool) => (
-                <li
-                  key={tool}
-                  className="text-[12.5px] font-medium text-ink-muted"
-                >
-                  {tool}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          <div className="mt-7 flex flex-wrap items-center gap-x-8 gap-y-4">
-            <button
-              type="button"
-              data-cursor
-              onClick={(event) => onOpen(event.currentTarget)}
-              className="group inline-flex items-center gap-1.5 text-[13px] font-semibold text-foreground"
-            >
-              Read case study
-              <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-            </button>
-            {project.credentialId ? <CredentialLink /> : null}
-          </div>
-        </div>
-
-        <div className="md:col-span-5">
-          <EvidencePlate project={project} />
-        </div>
-      </article>
-    </Reveal>
-  );
-}
-
-/**
  * A case-study entry in the horizontal run: the record at the top, its
  * certificate in the middle, tags + CTA at the base.
  */
@@ -461,8 +395,15 @@ function buildCardTimeline(card: HTMLElement) {
 }
 
 export function SelectedWork() {
-  const featured = projects.find((p) => p.featured) ?? projects[0];
-  const rest = projects.filter((p) => p.id !== featured?.id);
+  // Every project rides the horizontal run — the featured case study opens
+  // the sequence, the rest follow in order. One continuous archive, no
+  // separate featured block, no duplicated entries.
+  const ordered = [
+    ...(projects.find((p) => p.featured)
+      ? [projects.find((p) => p.featured)!]
+      : []),
+    ...projects.filter((p) => !p.featured),
+  ];
   const [selected, setSelected] = useState<Project | null>(null);
 
   // The control that opened the case study, so focus returns to it on close.
@@ -526,7 +467,7 @@ export function SelectedWork() {
           invalidateOnRefresh: true,
           onUpdate(self) {
             const progress = self.progress;
-            const total = rest.length;
+            const total = ordered.length;
             const current = Math.min(Math.floor(progress * total) + 1, total);
             if (counterRef.current) {
               counterRef.current.textContent = String(current).padStart(2, "0");
@@ -587,12 +528,12 @@ export function SelectedWork() {
       window.clearTimeout(refresh);
       for (const cleanup of cleanups) cleanup();
     };
-  }, [pinned, rest.length]);
+  }, [pinned, ordered.length]);
 
   return (
     <Section
       id="work"
-      index="06"
+      index="04"
       eyebrow="Case studies"
       title={
         <>
@@ -605,15 +546,7 @@ export function SelectedWork() {
       intro="Case studies drawn from verified simulations and credentialed learning paths — each labelled exactly as it was completed, and each backed by a real certificate."
       wide
     >
-      {featured ? (
-        <FeaturedCaseStudy
-          project={featured}
-          index={0}
-          onOpen={(trigger) => openCaseStudy(featured, trigger)}
-        />
-      ) : null}
-
-      <div className="mt-4">
+      <div>
         {pinned ? (
           <div
             ref={pinRef}
@@ -625,10 +558,10 @@ export function SelectedWork() {
                 ref={counterRef}
                 className="font-display text-3xl italic leading-none text-foreground/80"
               >
-                02
+                01
               </span>
               <span className="text-[11px] font-medium text-ink-muted">
-                /{String(rest.length + 1).padStart(2, "0")}
+                /{String(ordered.length).padStart(2, "0")}
               </span>
             </div>
             {/* Cue that vertical scroll drives the horizontal record */}
@@ -648,7 +581,7 @@ export function SelectedWork() {
               ref={trackRef}
               className="flex h-[74vh] w-max items-stretch will-change-transform"
             >
-              {rest.map((project, i) => (
+              {ordered.map((project, i) => (
                 <CaseStudyCard
                   key={project.id}
                   project={project}
@@ -678,7 +611,7 @@ export function SelectedWork() {
           /* Stacked record — every screen where a pinned horizontal run
              would be awkward: touch devices, narrow widths, reduced motion. */
           <ul className="border-t border-ink/10">
-            {rest.map((project, i) => (
+            {ordered.map((project, i) => (
               <Reveal key={project.id} delay={i * 0.04} clip>
                 <li className="border-b border-ink/10 py-8">
                   <div className="flex items-center justify-between gap-4">
@@ -687,7 +620,7 @@ export function SelectedWork() {
                         aria-hidden="true"
                         className="font-display text-[1.75rem] italic leading-none text-bronze/30"
                       >
-                        {String(i + 2).padStart(2, "0")}
+                        {String(i + 1).padStart(2, "0")}
                       </span>
                       <span className="eyebrow">{project.category}</span>
                     </div>
