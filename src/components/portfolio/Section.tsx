@@ -11,7 +11,9 @@ type SectionProps = {
    *  an oversized drifting ghost behind the section. */
   index?: string;
   eyebrow: string;
-  title: ReactNode;
+  /** Optional section headline. Omit it when the section provides its own
+   *  statement typography (e.g. the Contact section's closing statement). */
+  title?: ReactNode;
   intro?: ReactNode;
   children: ReactNode;
   className?: string;

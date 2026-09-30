@@ -1,20 +1,49 @@
-import { ArrowUpRight } from "lucide-react";
+import { useLayoutEffect, useRef } from "react";
 import { skillClusters, type SkillCluster } from "@/data/skills";
+import { gsap } from "@/lib/gsap";
+import { Reveal } from "./Reveal";
 import { Section } from "./Section";
-import { CapabilityMap } from "./TileArtwork";
-import { TileVisual } from "./TileVisual";
+
+/** Enterprise platforms — the tools cluster, for the editorial tools index. */
+const TOOLS = ["Excel", "SAP ERP", "SAP S/4HANA Cloud", "SAP Business AI", "PowerPoint", "Google Workspace", "Data Management Systems"] as const;
 
 function Row({ cluster }: { cluster: SkillCluster }) {
+  const rowRef = useRef<HTMLDivElement>(null);
+
+  // A thin line draws under each capability as it is read — scrubbed, so it
+  // retracts on the way back up.
+  useLayoutEffect(() => {
+    const row = rowRef.current;
+    if (!row) return;
+    const line = row.querySelector("[data-row-line]");
+    if (!line) return;
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: row,
+        start: "top 88%",
+        end: "top 58%",
+        scrub: 0.5,
+        invalidateOnRefresh: true,
+      },
+    });
+    tl.fromTo(line, { scaleX: 0 }, { scaleX: 1, duration: 1, ease: "power2.out" });
+    return () => {
+      tl.scrollTrigger?.kill();
+      tl.kill();
+    };
+  }, []);
+
   return (
     <div
+      ref={rowRef}
       data-expert-row={cluster.index}
-      className="expertise-row group relative border-b border-ink/10 py-9 transition-colors duration-300 md:py-11"
+      className="expertise-row group relative py-10 md:py-12"
     >
       <div className="flex items-start justify-between gap-6">
         <div className="flex items-start gap-5">
           <span
             aria-hidden="true"
-            className="expertise-row-index font-display text-[1.35rem] leading-none text-bronze/60"
+            className="expertise-row-index font-display text-[1.5rem] leading-none text-bronze/60"
           >
             {cluster.index}
           </span>
@@ -27,18 +56,105 @@ function Row({ cluster }: { cluster: SkillCluster }) {
             </p>
           </div>
         </div>
-        <ArrowUpRight
-          className="expertise-row-arrow mt-1 h-4 w-4 shrink-0 text-bronze"
-          aria-hidden="true"
-        />
+        <ArrowGlyph />
       </div>
-      <ul className="mt-7 flex flex-wrap gap-2.5 pl-0">
+      <ul className="mt-7 flex flex-wrap gap-x-6 gap-y-2.5">
         {cluster.skills.map((skill) => (
           <li
             key={skill}
-            className="expertise-chip cursor-default rounded-full border border-ink/12 px-3.5 py-1.5 text-[12.5px] font-medium text-ink-soft"
+            className="expertise-chip cursor-default text-[13px] font-medium text-ink-soft transition-colors duration-300 hover:text-foreground"
           >
-            {skill}
+            <span className="link-underline">{skill}</span>
+          </li>
+        ))}
+      </ul>
+      {/* the thin line that draws beneath each capability */}
+      <div
+        data-row-line
+        aria-hidden="true"
+        className="mt-10 h-px w-full origin-left bg-ink/10"
+        style={{ transform: "scaleX(0)" }}
+      />
+    </div>
+  );
+}
+
+/** Small arrow that appears on row hover — kept minimal, no icon font. */
+function ArrowGlyph() {
+  return (
+    <span
+      aria-hidden="true"
+      className="expertise-row-arrow mt-1 shrink-0 text-bronze"
+    >
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M3 13 13 3M13 3H5.5M13 3v7.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </span>
+  );
+}
+
+/** The tools index — typographic, interface-native, no screenshots. */
+function ToolsIndex() {
+  const gridRef = useRef<HTMLUListElement>(null);
+
+  // Staggered reveal of the tools, scrubbed so it reverses on scroll-back.
+  useLayoutEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+    const items = Array.from(grid.children) as HTMLElement[];
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: grid,
+        start: "top 90%",
+        end: "top 55%",
+        scrub: 0.5,
+        invalidateOnRefresh: true,
+      },
+    });
+    tl.fromTo(
+      items,
+      { opacity: 0, y: 14 },
+      { opacity: 1, y: 0, duration: 0.6, stagger: 0.08, ease: "power3.out" },
+    );
+    return () => {
+      tl.scrollTrigger?.kill();
+      tl.kill();
+    };
+  }, []);
+
+  return (
+    <div className="mt-20 md:mt-28">
+      <Reveal>
+        <p className="eyebrow mb-10 flex items-center gap-3">
+          <span className="inline-block h-px w-8 bg-ink/25" aria-hidden="true" />
+          Tools
+        </p>
+      </Reveal>
+      <ul
+        ref={gridRef}
+        className="grid grid-cols-2 gap-px overflow-hidden border border-ink/10 bg-ink/10 sm:grid-cols-3 lg:grid-cols-4"
+        aria-label="Tools"
+      >
+        {TOOLS.map((tool, i) => (
+          <li
+            key={tool}
+            className="tool-cell group relative bg-background p-5 sm:p-6"
+          >
+            {/* spreadsheet-cell tick — interface-native mark */}
+            <span
+              aria-hidden="true"
+              className="font-display text-[12px] italic leading-none text-bronze/50"
+            >
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            <p className="mt-4 text-[14.5px] font-semibold leading-snug tracking-tight text-foreground transition-transform duration-300 group-hover:translate-x-0.5">
+              {tool}
+            </p>
+            {/* cell rule — a quiet hairline that fills on hover */}
+            <div
+              aria-hidden="true"
+              className="tool-cell-rule mt-4 h-px w-full origin-left"
+            />
           </li>
         ))}
       </ul>
@@ -47,17 +163,14 @@ function Row({ cluster }: { cluster: SkillCluster }) {
 }
 
 /**
- * Expertise — an interactive capability index.
+ * Capability — an editorial index, not a scorecard.
  *
- * The companion panel is the same index, plotted: the four clusters the rows
- * list, each a pod of nodes wired into a central hub, captioned with their own
- * numbers and labels. It assembles cluster by cluster as it enters the
- * viewport and disassembles in reverse on the way back up, and hovering a row
- * isolates that cluster inside the map — the index and the visual are one
- * system, not two.
- *
- * Everything is rendered with real DOM/SVG — no stock imagery, no invented
- * scores. All content is readable without hover or JS.
+ * No progress bars, no invented percentages: each cluster is a numbered
+ * editorial entry with its capabilities set in a readable run. A thin line
+ * draws beneath every row as it is read (and retracts on the way back up),
+ * hover choreography is handled in CSS, and the Tools close the section as a
+ * typographic grid of spreadsheet-like cells. Everything is real DOM text —
+ * readable without hover, JS or motion.
  */
 export function Skills() {
   return (
@@ -73,39 +186,15 @@ export function Skills() {
           </span>
         </>
       }
-      intro="Business analysis, financial literacy, enterprise systems, and the professional skills that power effective decision-making — presented as capability clusters."
+      intro="Business analysis, financial literacy, enterprise systems, and the professional skills that power effective decision-making — presented as an editorial capability index."
     >
-      <div className="expertise-area grid items-start gap-12 lg:grid-cols-12 lg:gap-10">
-        {/* Index rows */}
-        <div className="border-t border-ink/10 lg:col-span-7">
-          {skillClusters.map((cluster) => (
-            <Row key={cluster.id} cluster={cluster} />
-          ))}
-        </div>
-
-        {/* Capability map — the index plotted, cluster by cluster */}
-        <aside className="lg:sticky lg:top-28 lg:col-span-5">
-          <div className="relative aspect-[4/3] overflow-hidden border border-ink/10 bg-card">
-            <TileVisual name="capability-map" inset="2%">
-              <CapabilityMap
-                clusters={skillClusters.map((cluster) => ({
-                  index: cluster.index,
-                  label: cluster.label,
-                }))}
-              />
-            </TileVisual>
-            {/* frame ticks */}
-            <span
-              className="absolute top-3 left-3 h-3 w-3 border-t border-l border-ink/15"
-              aria-hidden="true"
-            />
-            <span
-              className="absolute right-3 bottom-3 h-3 w-3 border-r border-b border-ink/15"
-              aria-hidden="true"
-            />
-          </div>
-        </aside>
+      <div className="expertise-area border-t border-ink/10">
+        {skillClusters.map((cluster) => (
+          <Row key={cluster.id} cluster={cluster} />
+        ))}
       </div>
+
+      <ToolsIndex />
     </Section>
   );
 }

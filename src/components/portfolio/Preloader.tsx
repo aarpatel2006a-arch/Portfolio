@@ -6,11 +6,13 @@ import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 const pad = (n: number) => String(Math.round(n)).padStart(2, "0");
 
 /**
- * Premium cinematic preloader (~1.8s, hard-capped):
- *   horizontal rule draws → name masked-reveals → eyebrow letter-spacing
- *   tightens → 00→100 counter with bar → content lifts → curtain sweeps
- *   upward revealing hero.
- * Under reduced motion: instant frame.
+ * Premium typographic preloader:
+ *   thin rule draws → name masked-reveals → eyebrow letter-spacing tightens
+ *   → counter steps 00→25→50→75→100 with a synced progress line → content
+ *   lifts out → curtain sweeps upward revealing the hero.
+ * The stepped rhythm is a presentational ease over the same run — progress
+ * itself stays continuous underneath. ~1.9s total, hard-capped so it can
+ * never trap the user. Under reduced motion: instant frame.
  */
 export function Preloader({ onDone }: { onDone: () => void }) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -34,7 +36,7 @@ export function Preloader({ onDone }: { onDone: () => void }) {
     };
 
     // hard safety net — never block the experience
-    const safety = window.setTimeout(finish, 2000);
+    const safety = window.setTimeout(finish, 2400);
 
     if (prefersReduced) {
       window.setTimeout(finish, 150);
@@ -81,16 +83,19 @@ export function Preloader({ onDone }: { onDone: () => void }) {
         { opacity: 1, y: 0, duration: 0.2, ease: "power2.out" },
         0.44,
       )
-      // Phase 5: counter counts 00 → 100 with synced bar
+      // Phase 5: counter counts 00 → 100 with the bar synced. The reported
+      // number snaps to the editorial rhythm 0/25/50/75/100 while the bar
+      // and the underlying progress stay perfectly smooth.
       .to(state, {
         value: 100,
-        duration: 0.5,
-        ease: "power3.out",
+        duration: 0.7,
+        ease: "power2.inOut",
         onUpdate: () => {
-          const v = state.value;
-          if (counterRef.current) counterRef.current.textContent = pad(v);
+          const raw = state.value;
+          const stepped = Math.round(raw / 25) * 25;
+          if (counterRef.current) counterRef.current.textContent = pad(stepped);
           if (barRef.current) {
-            barRef.current.style.transform = `scaleX(${v / 100})`;
+            barRef.current.style.transform = `scaleX(${raw / 100})`;
           }
         },
       }, 0.48)
@@ -100,19 +105,19 @@ export function Preloader({ onDone }: { onDone: () => void }) {
         opacity: 0,
         duration: 0.24,
         ease: "power2.in",
-      }, 0.98)
+      }, 1.22)
       // Phase 7: rule fades
       .to(ruleRef.current, {
         opacity: 0,
         duration: 0.16,
         ease: "power2.in",
-      }, 1.02)
+      }, 1.26)
       // Phase 8: curtain sweeps upward
       .to(root, {
         yPercent: -100,
-        duration: 0.5,
+        duration: 0.55,
         ease: "power4.inOut",
-      }, 1.1);
+      }, 1.34);
 
     return () => {
       window.clearTimeout(safety);

@@ -1,9 +1,8 @@
 import {
   ArrowUpRight,
+  FileDown,
   Linkedin,
   Mail,
-  MapPin,
-  Phone,
   type LucideIcon,
 } from "lucide-react";
 import { useLayoutEffect, useRef } from "react";
@@ -29,12 +28,6 @@ const channels: Channel[] = [
     href: `mailto:${contact.email}`,
   },
   {
-    icon: Phone,
-    label: "Phone",
-    value: contact.phone,
-    href: contact.phoneHref,
-  },
-  {
     icon: Linkedin,
     label: "LinkedIn",
     value: contact.linkedinLabel,
@@ -42,18 +35,65 @@ const channels: Channel[] = [
     external: true,
   },
   {
-    icon: MapPin,
-    label: "Location",
-    value: contact.location,
+    icon: FileDown,
+    label: "Resume",
+    value: "Aaryan Patel Resume.pdf",
+    href: "/Aaryan-Patel-Resume.pdf",
+    external: false,
   },
 ];
 
+/**
+ * Contact — the final statement.
+ *
+ * A giant LET'S TALK headline whose words drift apart subtly as the section
+ * crosses the viewport (scrubbed, fully reversible), then three direct
+ * channels — Email, LinkedIn, Resume — as editorial rows. No contact card, no
+ * forms: the section closes the story with typography and direct lines.
+ */
 export function Contact() {
+  const statementRef = useRef<HTMLHeadingElement>(null);
   const channelsRef = useRef<HTMLUListElement>(null);
   const prefersReduced = usePrefersReducedMotion();
 
-  // Contact channel reveal — scrubbed channel by channel, so the list builds
-  // up and unwinds in both scroll directions.
+  // The statement's words spread + settle as the section enters, reversing
+  // exactly when the user scrolls back up.
+  useLayoutEffect(() => {
+    if (prefersReduced) return;
+    const el = statementRef.current;
+    if (!el) return;
+    const words = Array.from(el.querySelectorAll<HTMLElement>("[data-word]"));
+
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: el,
+        start: "top 94%",
+        end: "top 46%",
+        scrub: 0.6,
+        invalidateOnRefresh: true,
+      },
+    });
+    words.forEach((word, i) => {
+      tl.fromTo(
+        word,
+        { yPercent: 110, opacity: 0 },
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 0.8,
+          ease: "power4.out",
+        },
+        i * 0.12,
+      );
+    });
+
+    return () => {
+      tl.scrollTrigger?.kill();
+      tl.kill();
+    };
+  }, [prefersReduced]);
+
+  // The channel list assembles row by row, and unwinds in reverse.
   useLayoutEffect(() => {
     if (prefersReduced) return;
     const list = channelsRef.current;
@@ -64,7 +104,7 @@ export function Contact() {
       scrollTrigger: {
         trigger: list,
         start: "top 92%",
-        end: "top 55%",
+        end: "top 58%",
         scrub: 0.5,
         invalidateOnRefresh: true,
       },
@@ -86,94 +126,100 @@ export function Contact() {
       id="contact"
       index="10"
       eyebrow="Contact"
-      title={
-        <>
-          Let&apos;s talk about{" "}
-          <span className="font-display font-normal italic text-cool">
-            better decisions.
-          </span>
-        </>
-      }
+      title={undefined}
     >
-      <div className="grid gap-12 md:grid-cols-12 md:gap-8">
-        {/* ── Left: invitation ── */}
-        <div className="md:col-span-5">
-          <Reveal clip>
-            <p className="max-w-md text-[15px] leading-relaxed text-ink-soft">
-              Open to opportunities across Business Analysis, Consulting,
-              Operations, Finance, Research, and related roles. Let&apos;s
-              discuss how structured thinking and analytical rigor can
-              contribute to your team.
-            </p>
-          </Reveal>
+      {/* ── The final statement ── */}
+      <h2
+        ref={statementRef}
+        className="relative z-10 text-[clamp(3.2rem,11vw,9.5rem)] leading-[0.92] font-bold tracking-[-0.045em] text-foreground uppercase"
+      >
+        <span className="block overflow-hidden pb-[0.06em]">
+          <span data-word className="block will-change-transform">
+            Let&apos;s
+          </span>
+        </span>
+        <span className="block overflow-hidden pb-[0.08em]">
+          <span data-word className="block will-change-transform">
+            talk
+            <span className="font-display font-normal normal-case italic tracking-normal text-cool">
+              .
+            </span>
+          </span>
+        </span>
+      </h2>
 
-          <Reveal delay={0.16}>
-            <div className="mt-8">
-              <a
-                href={`mailto:${contact.email}`}
-                data-cursor
-                className="group inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3.5 text-[14px] font-semibold text-primary-foreground transition-all duration-300 hover:bg-[#1c2c40]"
-              >
-                Let's Connect
-                <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-              </a>
-            </div>
-          </Reveal>
-        </div>
+      <Reveal delay={0.05}>
+        <p className="mt-8 max-w-xl text-[15.5px] leading-relaxed text-ink-soft md:text-[17px]">
+          Open to opportunities across Business Analysis, Consulting,
+          Operations, Finance, Research, and related roles. Let&apos;s discuss
+          how structured thinking and analytical rigor can contribute to your
+          team.
+        </p>
+      </Reveal>
 
-        {/* ── Right: direct contact channels ── */}
-        <div className="md:col-span-7">
-          <Reveal delay={0.08}>
-            <ul ref={channelsRef} className="border-t border-ink/10">
-              {channels.map((channel) => {
-                const inner = (
-                  <>
-                    <span className="flex min-w-0 items-center gap-5">
-                      <span className="w-24 shrink-0 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
-                        {channel.label}
-                      </span>
-                      <span className="flex min-w-0 items-center gap-3">
-                        <channel.icon
-                          className="h-4 w-4 shrink-0 text-ink/35 transition-colors duration-300 group-hover:text-primary"
-                          aria-hidden="true"
-                        />
-                        <span className="truncate text-[15px] font-medium text-foreground">
-                          {channel.value}
-                        </span>
-                      </span>
+      {/* ── Direct channels ── */}
+      <div className="mt-14 md:mt-20">
+        <Reveal>
+          <p className="eyebrow mb-6 flex items-center gap-3">
+            <span className="inline-block h-px w-8 bg-ink/25" aria-hidden="true" />
+            Direct
+          </p>
+        </Reveal>
+        <Reveal delay={0.08}>
+          <ul ref={channelsRef} className="border-t border-ink/10">
+            {channels.map((channel) => {
+              const inner = (
+                <>
+                  <span className="flex min-w-0 items-center gap-5">
+                    <span className="w-20 shrink-0 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
+                      {channel.label}
                     </span>
-                    {channel.href ? (
-                      <ArrowUpRight
-                        className="h-4 w-4 shrink-0 text-ink/30 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
+                    <span className="flex min-w-0 items-center gap-3">
+                      <channel.icon
+                        className="h-4 w-4 shrink-0 text-ink/35 transition-colors duration-300 group-hover:text-primary"
                         aria-hidden="true"
                       />
-                    ) : null}
-                  </>
-                );
-                return (
-                  <li key={channel.label} className="border-b border-ink/10">
-                    {channel.href ? (
-                      <a
-                        href={channel.href}
-                        data-cursor
-                        {...(channel.external
-                          ? { target: "_blank", rel: "noopener noreferrer" }
-                          : {})}
-                        className="group flex items-center justify-between gap-4 py-6 transition-colors duration-300 hover:bg-[rgba(36,54,77,0.03)]"
-                      >
-                        {inner}
-                      </a>
-                    ) : (
-                      <div className="flex items-center justify-between gap-4 py-6">
-                        {inner}
-                      </div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </Reveal>
-        </div>
+                      <span className="truncate text-[15px] font-medium text-foreground">
+                        {channel.value}
+                      </span>
+                    </span>
+                  </span>
+                  {channel.href ? (
+                    <ArrowUpRight
+                      className="h-4 w-4 shrink-0 text-ink/30 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
+                      aria-hidden="true"
+                    />
+                  ) : null}
+                </>
+              );
+              return (
+                <li key={channel.label} className="border-b border-ink/10">
+                  {channel.href ? (
+                    <a
+                      href={channel.href}
+                      data-cursor
+                      {...(channel.external
+                        ? { target: "_blank", rel: "noopener noreferrer" }
+                        : { download: "Aaryan Patel Resume.pdf" })}
+                      className="group flex items-center justify-between gap-4 py-6 transition-colors duration-300 hover:bg-[rgba(36,54,77,0.03)]"
+                    >
+                      {inner}
+                    </a>
+                  ) : (
+                    <div className="flex items-center justify-between gap-4 py-6">
+                      {inner}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </Reveal>
+        <Reveal delay={0.12}>
+          <p className="mt-6 text-[12.5px] text-ink-muted">
+            {contact.location}
+          </p>
+        </Reveal>
       </div>
     </Section>
   );

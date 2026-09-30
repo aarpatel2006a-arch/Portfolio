@@ -516,6 +516,23 @@
   color: var(--bronze);
 }
 
+/* ── Tools index — spreadsheet-cell hover treatment ─────────────────────────
+   Each tool sits in a bordered cell (the grid is drawn with a 1px gap grid).
+   A short hairline rests under the name and extends across the cell on
+   hover — an interface-native mark, no imagery. */
+.tool-cell-rule {
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+  transform: scaleX(0.22);
+  transform-origin: left;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.5s ease;
+}
+.tool-cell:hover .tool-cell-rule,
+li.tool-cell:focus-within .tool-cell-rule {
+  transform: scaleX(1);
+  background: color-mix(in srgb, var(--bronze) 65%, transparent);
+}
+
 /* ── Experience timeline ────────────────────────────────────────────────── */
 .journey-node-active {
   background: var(--color-primary) !important;
