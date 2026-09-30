@@ -152,8 +152,10 @@ function CredentialCard({
 }
 
 /** Inline image viewer for certificate scans/photos (degrades gracefully while the file isn't uploaded). */
-function CertificateImage({ file }: { file: string }) {
+function CertificateImage({ file, title }: { file: string; title?: string }) {
   const [status, setStatus] = useState<"checking" | "ready" | "missing">("checking");
+  // Bumping the attempt re-runs the reachability check — the retry control.
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -163,7 +165,12 @@ function CertificateImage({ file }: { file: string }) {
     return () => {
       cancelled = true;
     };
-  }, [file]);
+  }, [file, attempt]);
+
+  const retry = () => {
+    setStatus("checking");
+    setAttempt((n) => n + 1);
+  };
 
   if (status === "checking") {
     return (
@@ -188,6 +195,14 @@ function CertificateImage({ file }: { file: string }) {
           public/certificates/{file.split("/").pop()}
         </code>{" "}
         and it will appear here automatically.
+        <button
+          type="button"
+          data-cursor
+          onClick={retry}
+          className="mt-3 block rounded-full border border-amber-900/30 px-4 py-1.5 text-[12px] font-semibold text-amber-900 transition-colors hover:bg-amber-900/10"
+        >
+          Try again
+        </button>
       </div>
     );
   }
@@ -196,7 +211,7 @@ function CertificateImage({ file }: { file: string }) {
     <div className="overflow-hidden rounded-md border border-ink/10 bg-card/70">
       <img
         src={file}
-        alt="Certificate"
+        alt={title ? `${title} — certificate document` : "Certificate document"}
         loading="lazy"
         className="max-h-[52vh] w-full object-contain"
       />
@@ -223,8 +238,10 @@ function CertificateImage({ file }: { file: string }) {
 }
 
 /** Inline PDF viewer that degrades gracefully while the file isn't uploaded. */
-function CertificatePreview({ file }: { file: string }) {
+function CertificatePreview({ file }: { file: string; title?: string }) {
   const [status, setStatus] = useState<"checking" | "ready" | "missing">("checking");
+  // Bumping the attempt re-runs the reachability check — the retry control.
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -234,7 +251,12 @@ function CertificatePreview({ file }: { file: string }) {
     return () => {
       cancelled = true;
     };
-  }, [file]);
+  }, [file, attempt]);
+
+  const retry = () => {
+    setStatus("checking");
+    setAttempt((n) => n + 1);
+  };
 
   if (status === "checking") {
     return (
@@ -259,6 +281,14 @@ function CertificatePreview({ file }: { file: string }) {
           public/certificates/{file.split("/").pop()}
         </code>
         {" "}— drop it there and refresh.
+        <button
+          type="button"
+          data-cursor
+          onClick={retry}
+          className="mt-3 block rounded-full border border-amber-900/30 px-4 py-1.5 text-[12px] font-semibold text-amber-900 transition-colors hover:bg-amber-900/10"
+        >
+          Try again
+        </button>
       </div>
     );
   }
@@ -453,6 +483,7 @@ export function Credentials() {
                   <CertificatePreview
                     key={selected.certificateFile}
                     file={selected.certificateFile}
+                    title={selected.title}
                   />
                   {selected.verificationUrl && (
                     <div className="mt-4 rounded-md border border-ink/10 bg-card/60 px-5 py-4">
@@ -478,6 +509,7 @@ export function Credentials() {
                   <CertificateImage
                     key={selected.certificateImage}
                     file={selected.certificateImage}
+                    title={selected.title}
                   />
                   {selected.verificationUrl && (
                     <div className="mt-4 rounded-md border border-ink/10 bg-card/60 px-5 py-4">
@@ -509,7 +541,7 @@ export function Credentials() {
                     </span>
                     <img
                       src={selected.badgeImage}
-                      alt={`${selected.title} badge`}
+                      alt={`${selected.title} — verified badge`}
                       loading="lazy"
                       onError={(e) => {
                         e.currentTarget.style.display = "none";
