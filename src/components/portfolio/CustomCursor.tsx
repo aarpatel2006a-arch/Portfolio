@@ -3,11 +3,10 @@ import { cn } from "@/lib/utils";
 
 /**
  * Premium custom cursor: a precise dot with a trailing ring.
- * States: default, link, image, project, text, editable, modal, work, drag.
- * `work` and `drag` are owned by the pinned Selected Work run: entering it
- * says the section can be moved, pressing says it is being moved. The
- * electric blue appears only here, on the interaction layer.
- * Never shown on touch devices or under reduced motion.
+ * States: default, link, image, project, text, editable, modal, work.
+ * `work` is owned by the pinned Credentials run: entering it says the
+ * horizontal record can be moved. The electric blue appears only here, on the
+ * interaction layer. Never shown on touch devices or under reduced motion.
  */
 export function CustomCursor() {
   const [enabled] = useState(
@@ -37,16 +36,6 @@ export function CustomCursor() {
       mouseY = e.clientY;
       if (dotRef.current) {
         dotRef.current.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
-      }
-      // The work run flips its own dragging state on press and release without
-      // the pointer crossing into a new element, so those two states are
-      // re-checked here — nothing else pays for a lookup per move.
-      if (currentState === "work" || currentState === "drag") {
-        const next = resolveState(e.target);
-        if (next !== currentState) {
-          currentState = next;
-          applyState(next);
-        }
       }
       if (!frame) {
         frame = requestAnimationFrame(loop);
@@ -90,11 +79,13 @@ export function CustomCursor() {
       target instanceof Element &&
       target.closest("h1, h2, h3, h4, h5, h6, [data-cursor-text]") !== null;
 
-    // The pinned horizontal work run owns two extra states: inside it the
-    // cursor says the section moves, and while the pointer is down and
-    // dragging it says the movement is live.
+    // The pinned horizontal credential run owns one extra state: inside it the
+    // cursor says the record moves. It is scroll-driven, not dragged, so there
+    // is no drag state to resolve.
     const workViewport = (target: EventTarget | null) =>
-      target instanceof Element ? target.closest("[data-work-viewport]") : null;
+      target instanceof Element
+        ? target.closest("[data-credential-track]")
+        : null;
 
     // Inside any modal the cursor simplifies (SCENE requirement): one quiet
     // "modal" state instead of the full contextual vocabulary.
@@ -105,12 +96,11 @@ export function CustomCursor() {
     const resolveState = (target: EventTarget | null): string => {
       if (isInsideModal(target)) return "modal";
       if (isEditable(target)) return "editable";
-      const viewport = workViewport(target);
-      if (viewport) {
+      if (workViewport(target)) {
         // A real control inside the run still reads as a link, so both
-        // signals survive: this is draggable, and this is a button.
+        // signals survive: this moves, and this is a button.
         if (isInteractive(target)) return "link";
-        return viewport.getAttribute("data-dragging") === "true" ? "drag" : "work";
+        return "work";
       }
       if (isProject(target)) return "project";
       if (isImage(target)) return "image";
@@ -141,8 +131,7 @@ export function CustomCursor() {
     const down = (e: PointerEvent) => {
       pressing = true;
       if (ringRef.current) ringRef.current.dataset.press = "true";
-      // The work run flips its own dragging attribute on pointerdown; re-read
-      // the state so the ring turns blue in the same gesture.
+      // Re-read the state so the ring turns blue in the same gesture.
       const next = resolveState(e.target);
       if (next !== currentState) {
         currentState = next;
@@ -215,7 +204,7 @@ export function CustomCursor() {
         )}
         style={{ transform: "translate3d(-100px, -100px, 0)" }}
       />
-      {/* Micro-label — one quiet word, only inside the draggable work run */}
+      {/* Micro-label — one quiet word, only inside the horizontal run */}
       <span
         ref={labelRef}
         data-state="default"

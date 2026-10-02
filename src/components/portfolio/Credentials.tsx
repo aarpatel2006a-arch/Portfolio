@@ -1,8 +1,38 @@
 import { ArrowUpRight, BadgeCheck, ExternalLink, Loader2, X } from "lucide-react";
 import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { credentials, type Credential } from "@/data/credentials";
-import { gsap } from "@/lib/gsap";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { SCRUB_FLOW } from "@/lib/motion";
+import { scrollToY } from "@/lib/scroll";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ * CREDENTIALS · HORIZONTAL RUN GEOMETRY
+ *
+ * The certificate documents ride a horizontal track driven by the page's own
+ * vertical scroll — the same Lenis + GSAP + ScrollTrigger architecture as the
+ * rest of the site. No second Lenis, no wheel hijacking, no second rAF loop.
+ *
+ *   travel  = track.scrollWidth − viewport.clientWidth   (measured, not assumed)
+ *   pin end = travel × PIN_RATIO                        (proportional to content)
+ *
+ * Every card reaches the same measured focal line, the active card is the one
+ * whose centre is nearest that line, and the timeline is one reversible scrub —
+ * so reversing the scroll reverses the run exactly, with no reset and no jump.
+ * ═══════════════════════════════════════════════════════════════════════════ */
+
+/** Where a card comes to rest: its centre this far into the viewport. */
+const FOCAL_SHARE = 0.34;
+/**
+ * Vertical scroll granted per pixel of horizontal travel. A bare 1:1 ratio
+ * moves certificates past the reader faster than they can be read, because a
+ * 360px card only occupies a third of the viewport; this keeps each document
+ * legible while still releasing promptly after the last one.
+ */
+const PIN_RATIO = 1.35;
+
+const clamp01 = (value: number) => (value < 0 ? 0 : value > 1 ? 1 : value);
 
 // pdf.js is heavy (~500 KB) — load it only when a certificate is actually
 // opened, so the landing page's first load stays fast.
@@ -97,11 +127,15 @@ function CredentialCard({
   credential,
   index,
   onOpen,
+  layout = "grid",
 }: {
   credential: Credential;
   index: number;
   /** Receives the card element so focus can be returned to it on close. */
   onOpen: (trigger: HTMLElement) => void;
+  /** `grid` fills its cell in the stacked/grid layout; `track` is a fixed-width
+   *  document in the horizontal run. */
+  layout?: "grid" | "track";
 }) {
   const rotations = [-1.4, 1, -0.8, 1.3, -1.2, 0.7, -1, 1.1, -0.6];
   const rotation = rotations[index % rotations.length];
@@ -110,9 +144,16 @@ function CredentialCard({
     <button
       type="button"
       data-cursor
+      data-credential-card
       onClick={(event) => onOpen(event.currentTarget)}
       aria-haspopup="dialog"
-      className="group relative flex h-full w-[70vw] shrink-0 snap-start flex-col border border-ink/12 bg-card text-left shadow-[0_14px_40px_-26px_rgba(36,54,77,0.3)] transition-all duration-500 hover:-translate-y-1.5 hover:shadow-[0_30px_70px_-30px_rgba(36,54,77,0.4)] sm:w-[44vw] md:w-full [transform:rotate(var(--rot))] hover:[transform:rotate(0deg)_scale(1.02)]"
+      aria-label={`View ${credential.title} — ${credential.provider}`}
+      className={cn(
+        "group relative flex h-full shrink-0 flex-col border border-ink/12 bg-card text-left shadow-[0_14px_40px_-26px_rgba(36,54,77,0.3)] transition-all duration-500 hover:-translate-y-1.5 hover:shadow-[0_30px_70px_-30px_rgba(36,54,77,0.4)] [transform:rotate(var(--rot))] hover:[transform:rotate(0deg)_scale(1.02)]",
+        layout === "track"
+          ? "w-[min(70vw,340px)] snap-start"
+          : "w-[70vw] snap-start sm:w-[44vw] md:w-full",
+      )}
       style={{ "--rot": `${rotation}deg` } as CSSProperties}
     >
       {/* Archive binding spine — the one constant across every record tile */}
@@ -334,6 +375,28 @@ export function Credentials() {
   const gridRef = useRef<HTMLUListElement>(null);
   const prefersReduced = usePrefersReducedMotion();
 
+  // The horizontal run only exists where it can be driven: fine pointer at
+  // desktop width, without reduced motion. Everywhere else the cards stay in
+  // their stacked/grid layout, which has no horizontal geometry to get wrong.
+  const fineDesktop = useMediaQuery("(min-width: 1024px) and (pointer: fine)");
+  const pinned = fineDesktop && !prefersReduced;
+
+  const pinRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const dotsRef = useRef<HTMLDivElement>(null);
+  const indicatorRef = useRef<HTMLDivElement>(null);
+  const hintRef = useRef<HTMLParagraphElement>(null);
+  const debugRef = useRef<HTMLSpanElement>(null);
+  const debugLineRef = useRef<HTMLSpanElement>(null);
+  const runTriggerRef = useRef<ScrollTrigger | null>(null);
+
+  // ?workDebug=1 — draws the geometry so it can be checked, never on by
+  // default and never part of the shipped design.
+  const debug =
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).has("workDebug");
+
   // The card that opened the dialog, so focus goes back where it came from.
   const triggerRef = useRef<HTMLElement | null>(null);
 
@@ -354,32 +417,169 @@ export function Credentials() {
     );
   };
 
-  // Subtle scroll-linked parallax: the credential grid shifts slightly
-  // upward as it enters the viewport, creating a cinematic depth effect
-  useLayoutEffect(() => {
-    if (prefersReduced) return;
-    const grid = gridRef.current;
-    if (!grid) return;
+  /** Progress marks jump to a real measured focal point, never a guess. */
+  const goToCard = (index: number) => {
+    const trigger = runTriggerRef.current;
+    if (!trigger) return;
+    const span = trigger.end - trigger.start;
+    if (span <= 0) return;
+    // Card `i` is centred on the focal line after travelling its own share of
+    // the track, so its resting scroll position is that same share of the run.
+    const at = clamp01((index + 0.5) / credentials.length);
+    scrollToY(trigger.start + span * at, 0.8);
+  };
 
-    const tween = gsap.fromTo(
-      grid,
-      { y: 30 },
-      {
-        y: -10,
-        ease: "none",
-        scrollTrigger: {
-          trigger: grid,
-          start: "top bottom",
-          end: "bottom top",
-          scrub: 0.8,
-        },
-      },
+  /* ── THE HORIZONTAL RUN ────────────────────────────────────────────────
+   * One measured, reversible scrub. Vertical page scroll drives the track's x
+   * directly from 0 to −travel, where travel is measured from the track and
+   * viewport themselves. The pin lasts exactly travel × PIN_RATIO, so the run
+   * releases the moment the last certificate has passed — there is no dead
+   * scroll zone and no scroll trap. */
+  useLayoutEffect(() => {
+    if (!pinned) return;
+    const pin = pinRef.current;
+    const viewportEl = viewportRef.current;
+    const track = trackRef.current;
+    if (!pin || !viewportEl || !track) return;
+
+    const cardEls = Array.from(
+      track.querySelectorAll<HTMLElement>("[data-credential-card]"),
     );
+    const total = cardEls.length;
+    if (total === 0) return;
+
+    const dotEls = dotsRef.current
+      ? Array.from(dotsRef.current.querySelectorAll<HTMLElement>("[data-dot]"))
+      : [];
+
+    const left = new Float64Array(total);
+    const width = new Float64Array(total);
+    const focalX = new Float64Array(total);
+    let viewportWidth = 0;
+    let trackWidth = 1;
+    let travel = 0;
+    let focalLine = 0;
+
+    /** Cached geometry — read only in batched passes, never in the frame loop. */
+    const measure = () => {
+      viewportWidth = viewportEl.clientWidth;
+      trackWidth = Math.max(1, track.scrollWidth);
+      // Travel is measured from the TRACK against the VIEWPORT — never from
+      // window.innerWidth, which would overshoot by the page's own margins.
+      travel = Math.max(0, trackWidth - viewportWidth);
+      focalLine = FOCAL_SHARE * viewportWidth;
+
+      const box = viewportEl.getBoundingClientRect();
+      // The live transform is SUBTRACTED to recover the offset-0 geometry the
+      // focals are defined against, whatever the reader's current scroll is.
+      const currentX = Number(gsap.getProperty(track, "x")) || 0;
+      for (let i = 0; i < total; i++) {
+        const rect = cardEls[i].getBoundingClientRect();
+        left[i] = rect.left - box.left - currentX;
+        width[i] = rect.width;
+        focalX[i] = focalLine - (left[i] + width[i] / 2);
+      }
+      if (debug && debugLineRef.current) {
+        debugLineRef.current.style.left = `${focalLine}px`;
+      }
+    };
+
+    /**
+     * ACTIVE CARD — one source of truth. The document whose rendered centre is
+     * nearest the focal line is the active one; the progress marks and the debug
+     * readout read this same value, so they can never disagree.
+     */
+    const activeFromX = (x: number) => {
+      let best = 0;
+      let bestDistance = Infinity;
+      for (let i = 0; i < total; i++) {
+        const distance = Math.abs(
+          left[i] + x + width[i] / 2 - (left[i] + focalX[i] + width[i] / 2),
+        );
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          best = i;
+        }
+      }
+      return best;
+    };
+
+    let lastActive = -1;
+
+    /* Everything on screen is a pure function of this one progress value, so
+       the run reverses exactly with the scroll. */
+    const render = (p: number) => {
+      const x = -travel * p;
+      gsap.set(track, { x });
+
+      const active = activeFromX(x);
+      for (let d = 0; d < dotEls.length; d++) {
+        dotEls[d].dataset.active = d === active ? "true" : "false";
+        dotEls[d].parentElement?.setAttribute(
+          "aria-current",
+          d === active ? "true" : "false",
+        );
+      }
+
+      if (indicatorRef.current) {
+        indicatorRef.current.style.transform = `scaleX(${p})`;
+      }
+
+      if (hintRef.current) {
+        hintRef.current.style.opacity = String(clamp01(1 - p * 8));
+      }
+
+      if (debug && debugRef.current && active !== lastActive) {
+        lastActive = active;
+        debugRef.current.textContent = [
+          `viewport ${Math.round(viewportWidth)} · track ${Math.round(trackWidth)} · travel ${Math.round(travel)}`,
+          `focal line x ${Math.round(focalLine)} · offset ${Math.round(x)}`,
+          `active ${active + 1} of ${total} · centre ${Math.round(left[active] + x + width[active] / 2)}`,
+        ].join("\n");
+      }
+    };
+
+    measure();
+
+    const proxy = { p: 0 };
+    const tween = gsap.to(proxy, {
+      p: 1,
+      ease: "none",
+      onUpdate: () => render(proxy.p),
+      scrollTrigger: {
+        trigger: pin,
+        start: "top top",
+        // Pin length is derived from the measured travel, never a literal.
+        end: () => "+=" + Math.max(1, travel * PIN_RATIO),
+        pin: true,
+        scrub: SCRUB_FLOW,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+      },
+    });
+    runTriggerRef.current = tween.scrollTrigger ?? null;
+    render(proxy.p);
+
+    // Re-measure before every refresh recalculates positions — that covers
+    // load, resize, orientation change and any layout shift.
+    const onRefreshInit = () => measure();
+    ScrollTrigger.addEventListener("refreshInit", onRefreshInit);
+
+    // Recalculate once fonts and layout have settled.
+    const settleTimer = window.setTimeout(() => ScrollTrigger.refresh(), 400);
+    document.fonts?.ready
+      .then(() => ScrollTrigger.refresh())
+      .catch(() => {});
+
     return () => {
+      window.clearTimeout(settleTimer);
+      ScrollTrigger.removeEventListener("refreshInit", onRefreshInit);
+      runTriggerRef.current = null;
       tween.scrollTrigger?.kill();
       tween.kill();
+      gsap.set(track, { clearProps: "transform" });
     };
-  }, [prefersReduced]);
+  }, [pinned, debug]);
 
   return (
     <Section
@@ -397,21 +597,118 @@ export function Credentials() {
       intro="Programs, simulations and credentials from McKinsey.org, Goldman Sachs, Siemens Mobility, SAP, BCG, Mastercard, Tata, Deloitte and J.P. Morgan — each labelled exactly as earned, with certificates and badges attached."
       wide
     >
-      {/* Editorial document gallery — snap-scroll on mobile, asymmetric grid on desktop.
-          Each card uses clip-path reveal for an editorial page-turn entrance. */}
-      <ul ref={gridRef} className="flex snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain pb-4 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:pb-0 lg:grid-cols-4 lg:gap-7 perspective-[1200px]">
-        {credentials.map((credential, i) => (
-          <Reveal key={credential.id} delay={(i % 4) * 0.06} clip>
-            <li className="h-full py-1 md:py-0">
-              <CredentialCard
-                credential={credential}
-                index={i}
-                onOpen={(trigger) => openCredential(credential, trigger)}
+      {pinned ? (
+        /* ══ THE HORIZONTAL RUN ═════════════════════════════════════════
+           Vertical scroll drives the track's translation. The track is measured
+           against the viewport (never the window) and the pin lasts exactly as
+           long as that measured travel, so after the last certificate the page
+           simply carries on. */
+        <div ref={pinRef} className="relative -mx-5 sm:-mx-8">
+          <div
+            ref={viewportRef}
+            className="relative h-[74vh] min-h-[420px] overflow-hidden"
+          >
+            <div className="flex h-full items-center">
+              <div
+                ref={trackRef}
+                data-credential-track
+                className="flex h-full w-max items-stretch gap-6 pr-[12vw] pl-[max(4vw,32px)] will-change-transform lg:gap-8"
+              >
+                {credentials.map((credential, i) => (
+                  <div key={credential.id} className="flex h-full py-2">
+                    <CredentialCard
+                      credential={credential}
+                      index={i}
+                      layout="track"
+                      onOpen={(trigger) => openCredential(credential, trigger)}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Cue that vertical scroll drives the horizontal record */}
+            <p
+              ref={hintRef}
+              className="pointer-events-none absolute bottom-6 left-[max(4vw,32px)] flex items-center gap-3 text-[10.5px] font-semibold tracking-[0.26em] text-ink-muted uppercase"
+            >
+              <ArrowUpRight
+                className="h-3.5 w-3.5 rotate-90 text-bronze"
+                aria-hidden="true"
               />
-            </li>
-          </Reveal>
-        ))}
-      </ul>
+              Scroll to move through the certificates
+            </p>
+
+            {/* Progress marks — one per credential, each a real jump to that
+                certificate's measured focal position. */}
+            <div
+              ref={dotsRef}
+              role="group"
+              aria-label="Certificate progress"
+              className="absolute bottom-[1.6rem] left-1/2 flex -translate-x-1/2 items-center"
+            >
+              {credentials.map((credential, i) => (
+                <button
+                  key={credential.id}
+                  type="button"
+                  data-cursor
+                  className="credential-dot_button -my-3 flex h-7 w-4 items-center justify-center"
+                  aria-label={`Go to certificate ${i + 1} of ${credentials.length}: ${credential.title}`}
+                  onClick={() => goToCard(i)}
+                >
+                  <span data-dot data-active="false" className="credential-dot block h-1 w-1 rounded-full bg-ink/20" />
+                </button>
+              ))}
+            </div>
+
+            <div
+              ref={indicatorRef}
+              className="absolute bottom-0 left-0 h-px w-full origin-left bg-primary/25"
+              aria-hidden="true"
+            />
+
+            {/* Geometry readout — ?workDebug=1 only, never in production */}
+            {debug ? (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-20"
+              >
+                <span className="absolute inset-y-0 left-0 w-px bg-[#ff0000]" />
+                <span className="absolute inset-y-0 right-0 w-px bg-[#ff0000]" />
+                <span
+                  ref={debugLineRef}
+                  className="absolute inset-y-0 w-px bg-[#ff0000]"
+                  style={{ left: `${FOCAL_SHARE * 100}%` }}
+                />
+                <span
+                  ref={debugRef}
+                  className="absolute top-2 left-2 rounded-sm bg-[#ff0000]/10 px-1 font-mono text-[10px] leading-tight whitespace-pre text-ink"
+                />
+              </div>
+            ) : null}
+          </div>
+        </div>
+      ) : (
+        /* Stacked record — every screen where a pinned horizontal run would be
+           awkward: touch devices, narrow widths, reduced motion. Snap-scroll on
+           mobile, asymmetric grid from `md` up. */
+        <ul
+          ref={gridRef}
+          className="flex snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain pb-4 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:pb-0 lg:grid-cols-4 lg:gap-7"
+        >
+          {credentials.map((credential, i) => (
+            <Reveal key={credential.id} delay={(i % 4) * 0.06} clip>
+              <li className="h-full py-1 md:py-0">
+                <CredentialCard
+                  credential={credential}
+                  index={i}
+                  onOpen={(trigger) => openCredential(credential, trigger)}
+                />
+              </li>
+            </Reveal>
+          ))}
+        </ul>
+      )}
 
       {/* Detail dialog */}
       <Dialog open={selected !== null} onOpenChange={(open) => !open && closeCredential()}>

@@ -645,49 +645,44 @@ li.tool-cell:focus-within .tool-cell-rule {
   stroke: color-mix(in srgb, var(--bronze) 55%, transparent);
 }
 
-/* ── Phase 2 — work visual depth & progress state ────────────────────────
-   The evidence document drifts inside its frame (work-parallax, GSAP-driven)
-   and lifts slightly when its card is active on a fine pointer. The base
-   transform is always translate3d(x%,0,0) so GSAP's xPercent tween and the
-   hover scale never fight each other. */
+/* ── Work evidence plate ────────────────────────────────────────────────
+   The certificate document inside a Selected Work row lifts slightly on a
+   fine pointer when the plate is hovered. */
 .work-parallax {
   will-change: transform;
   transition: scale 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  [data-work]:hover .work-parallax {
-    scale: 1.025;
-  }
-  [data-work]:hover [data-work-index] {
-    color: color-mix(in srgb, var(--bronze) 55%, transparent);
+  .work-parallax:hover {
+    scale: 1.015;
   }
 }
 
-/* Progress marks — one per dataset entry, clickable. The active mark widens
+/* Progress marks — one per credential, clickable. The active mark widens
    into a short bronze rule (the editorial identity); the interactive hover
    state is the one place the electric blue appears here, and only as a 5px
    dot. State is set from measured geometry inside the scrubbed update, so it
    reverses exactly with scroll. */
-.work-dot {
+.credential-dot {
   transition:
     background-color 0.3s ease,
     width 0.3s ease,
     transform 0.3s ease;
 }
-.work-dot[data-active="true"] {
+.credential-dot[data-active="true"] {
   width: 1.25rem;
   background: var(--bronze);
 }
 @media (hover: hover) and (pointer: fine) {
-  .work-dot-button:hover .work-dot:not([data-active="true"]) {
+  .credential-dot_button:hover .credential-dot:not([data-active="true"]) {
     background: var(--interaction);
     transform: scale(1.35);
   }
-  .work-dot-button:hover .work-dot[data-active="true"] {
+  .credential-dot_button:hover .credential-dot[data-active="true"] {
     background: color-mix(in srgb, var(--interaction) 30%, var(--bronze));
   }
-  .work-dot-button:focus-visible {
+  .credential-dot_button:focus-visible {
     outline: 2px solid var(--interaction);
     outline-offset: 4px;
     border-radius: 999px;
@@ -696,8 +691,9 @@ li.tool-cell:focus-within .tool-cell-rule {
 
 /* ── The custom cursor — the interaction layer's only home for the blue ────
    The dot is deep ink at rest, warms toward the electric blue on anything
-   actionable, and goes fully blue while a section is being dragged. The ring
-   only changes size and edge: no glow, no scale theatre, never a badge. */
+   actionable, and warms toward the electric blue inside the horizontal run.
+   The ring only changes size and edge: no glow, no scale theatre, never a
+   badge. */
 .cursor-dot {
   background: var(--ink);
 }
@@ -710,9 +706,6 @@ li.tool-cell:focus-within .tool-cell-rule {
 }
 .cursor-dot[data-state="work"] {
   background: color-mix(in srgb, var(--interaction) 58%, var(--ink));
-}
-.cursor-dot[data-state="drag"] {
-  background: var(--interaction);
 }
 
 .cursor-ring {
@@ -734,133 +727,18 @@ li.tool-cell:focus-within .tool-cell-rule {
 .cursor-ring[data-state="modal"] {
   border-color: color-mix(in srgb, var(--ink) 20%, transparent);
 }
-/* Inside the work run the ring opens up a little: "this moves" */
+/* Inside the horizontal run the ring opens up a little: "this moves" */
 .cursor-ring[data-state="work"] {
   width: 2.75rem;
   height: 2.75rem;
   border-color: color-mix(in srgb, var(--interaction) 46%, transparent);
 }
-/* While it is actually moving, the blue firms up and the ring tightens */
-.cursor-ring[data-state="drag"] {
-  width: 3.25rem;
-  height: 3.25rem;
-  border-color: var(--interaction);
-  background: color-mix(in srgb, var(--interaction) 8%, transparent);
-}
 
 .cursor-label {
   color: color-mix(in srgb, var(--interaction) 62%, var(--ink));
 }
-.cursor-label[data-state="work"],
-.cursor-label[data-state="drag"] {
+.cursor-label[data-state="work"] {
   opacity: 1;
-}
-
-/* ── The fixed work index (region C) ──────────────────────────────────────
-   Its own grid column, outside the work viewport, so a card can never reach
-   it. It reacts to the run — never to its own arithmetic — and the reaction is
-   deliberately quiet: the active entry warms to bronze and shifts a hair left,
-   everything else recedes into the paper. */
-.work-index-number {
-  color: color-mix(in srgb, var(--ink) 20%, transparent);
-  transition:
-    color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.work-index-item[data-active="true"] .work-index-number {
-  color: var(--bronze);
-  transform: translateX(-4px);
-}
-.work-index-item:focus-visible {
-  outline: 2px solid var(--interaction);
-  outline-offset: 2px;
-  border-radius: 2px;
-}
-@media (hover: hover) and (pointer: fine) {
-  .work-index-item:hover .work-index-number {
-    color: color-mix(in srgb, var(--ink) 55%, transparent);
-  }
-  .work-index-item[data-active="true"]:hover .work-index-number {
-    color: color-mix(in srgb, var(--interaction) 26%, var(--bronze));
-  }
-}
-
-/* The horizontal run. Cards travel edge to edge, so the entering edge is
-   masked: a card that is only half inside the viewport dissolves into the
-   paper instead of being sliced through its own title or CTA. The leaving
-   edge gets only the shortest possible fade, so the run's opening card still
-   reads at full strength against the section's left column. This is what
-   makes the crop look art-directed rather than like a layout fault. */
-.work-run-mask {
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 2%,
-    #000 94%,
-    transparent
-  );
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 2%,
-    #000 94%,
-    transparent
-  );
-}
-
-/* The horizontal run is draggable on a fine pointer — the viewport says so by
-   dimming its own edges and tightening the cursor. */
-[data-work-viewport] {
-  cursor: grab;
-  touch-action: pan-y;
-}
-[data-work-viewport][data-dragging="true"] {
-  cursor: grabbing;
-  /* A press that is about to move must not start a text selection. */
-  user-select: none;
-}
-
-/* Ghost numeral activation (Scene 09/16) — the active card's oversized
-   index warms toward bronze and lifts slightly; the rest recede further
-   into the paper. Attribute-driven, so the scrubbed run owns the state and
-   reversing scroll reverses the emphasis exactly. */
-.work-ghost {
-  color: color-mix(in srgb, var(--ink) 4%, transparent);
-  transform: translateY(0);
-  transition:
-    color 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.work-ghost[data-active="true"] {
-  color: color-mix(in srgb, var(--bronze) 18%, transparent);
-  transform: translateY(-4px);
-}
-
-/* While the reader is dragging, active content stays in the editorial palette —
-   the blue is the cursor's job, not the content's. */
-[data-work-viewport][data-dragging="true"] .work-ghost[data-active="true"] {
-  color: color-mix(in srgb, var(--bronze) 12%, transparent);
-}
-
-/* Archive sync — the entry matching the active work card shifts slightly
-   toward its index and warms the numeral. State is attribute-driven, so it
-   follows the same scrubbed source as the dots and reverses identically. */
-@media (hover: hover) and (pointer: fine) {
-  .archive-item {
-    transition: background-color 0.3s ease;
-  }
-  .archive-item[data-active="true"] {
-    background: color-mix(in srgb, var(--ink) 3%, transparent);
-  }
-  .archive-item[data-active="true"] .archive-index {
-    color: var(--bronze);
-  }
-  .archive-item[data-active="true"] .archive-title {
-    transform: translateX(4px);
-  }
-  .archive-title {
-    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-  }
 }
 
 /* ── Experience timeline ────────────────────────────────────────────────── */
