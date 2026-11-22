@@ -4,7 +4,7 @@
  * import from here so the motion language stays consistent (mass, inertia,
  * editorial pacing) instead of scattering arbitrary durations/eases.
  *
- * Used by: Preloader, Hero, Reveal, AnimatedText, Section, SelectedWork,
+ * Used by: Hero, Reveal, AnimatedText, Section, SelectedWork,
  * About, Experience, Skills, Credentials, Contact, Footer.
  */
 

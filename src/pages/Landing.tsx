@@ -4,7 +4,6 @@ import { usePageMeta } from "@/hooks/use-page-meta";
 import { AmbientBackground } from "@/components/portfolio/AmbientBackground";
 import { SmoothScroll } from "@/components/portfolio/SmoothScroll";
 import { CustomCursor } from "@/components/portfolio/CustomCursor";
-import { Preloader } from "@/components/portfolio/Preloader";
 import { Navigation } from "@/components/portfolio/Navigation";
 import { ScrollProgress } from "@/components/portfolio/ScrollProgress";
 import { Hero } from "@/components/portfolio/Hero";
@@ -25,11 +24,10 @@ import { Footer } from "@/components/portfolio/Footer";
  * Narrative: Introduction → Journey → Experience → Capability → Trust → Connection
  */
 export default function Landing() {
-  const [preloaderDone, setPreloaderDone] = useState(
-    () =>
-      typeof window !== "undefined" &&
-      window.sessionStorage.getItem("ap-intro-played") === "1",
-  );
+  // The opening loading animation has been removed: the page renders straight
+  // into the hero. `ready` stays true so the hero and navigation entrance
+  // animations play on arrival instead of waiting for a preloader.
+  const [preloaderDone] = useState(true);
   usePageMeta(site.title, site.description);
 
   return (
@@ -41,19 +39,6 @@ export default function Landing() {
       >
         Skip to content
       </a>
-
-      {!preloaderDone && (
-        <Preloader
-          onDone={() => {
-            try {
-              window.sessionStorage.setItem("ap-intro-played", "1");
-            } catch {
-              /* storage unavailable — preloader simply replays next visit */
-            }
-            setPreloaderDone(true);
-          }}
-        />
-      )}
 
       <AmbientBackground />
       <SmoothScroll />
