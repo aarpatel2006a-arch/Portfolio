@@ -70,7 +70,6 @@ function SectionRule({ sub }: { sub?: boolean }) {
 
 export function Section({
   id,
-  index,
   eyebrow,
   title,
   intro,
@@ -80,37 +79,6 @@ export function Section({
   sub = false,
 }: SectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
-  const ghostRef = useRef<HTMLSpanElement>(null);
-  const prefersReduced = usePrefersReducedMotion();
-
-  // The oversized chapter numeral drifts through the section slower than the
-  // page itself — a quiet depth layer that ties the whole scroll into one
-  // continuous editorial document. Scrubbed, so it follows the user exactly.
-  useLayoutEffect(() => {
-    const section = sectionRef.current;
-    const ghost = ghostRef.current;
-    if (!section || !ghost || prefersReduced) return;
-
-    const tween = gsap.fromTo(
-      ghost,
-      { yPercent: 30, xPercent: 4 },
-      {
-        yPercent: -30,
-        xPercent: -4,
-        ease: "none",
-        scrollTrigger: {
-          trigger: section,
-          start: "top bottom",
-          end: "bottom top",
-          scrub: 0.6,
-        },
-      },
-    );
-    return () => {
-      tween.scrollTrigger?.kill();
-      tween.kill();
-    };
-  }, [prefersReduced]);
 
   return (
     <section
@@ -123,17 +91,6 @@ export function Section({
         className,
       )}
     >
-      {/* Oversized drifting chapter numeral — pure typographic depth layer */}
-      {index ? (
-        <span
-          ref={ghostRef}
-          aria-hidden="true"
-          className="chapter-ghost pointer-events-none absolute top-14 right-0 z-0 hidden select-none md:block"
-        >
-          {index}
-        </span>
-      ) : null}
-
       {/* Subtle horizontal rule that draws across as the section enters */}
       <SectionRule sub={sub} />
       <div
@@ -151,18 +108,6 @@ export function Section({
                   sub ? "eyebrow" : "",
                 )}
               >
-                {index ? (
-                  <span
-                    className={cn(
-                      "font-display italic leading-none text-bronze",
-                      sub
-                        ? "text-[0.9375rem]"
-                        : "text-[clamp(1.6rem,3vw,2.4rem)]",
-                    )}
-                  >
-                    {index}
-                  </span>
-                ) : null}
                 <span
                   aria-hidden="true"
                   className={cn(

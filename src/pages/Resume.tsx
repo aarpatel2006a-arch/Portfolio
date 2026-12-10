@@ -118,12 +118,11 @@ export default function Resume() {
           <section className="mt-8">
             <h2 className="eyebrow border-b border-ink/10 pb-2">Summary</h2>
             <p className="mt-3 text-[13.5px] leading-relaxed text-ink-soft">
-              Business Administration professional specializing in Banking and
-              Finance, with hands-on experience in business analysis, market
-              research, research operations, reporting, process coordination
-              and event management. Developing expertise in SAP S/4HANA Cloud,
-              SAP Business AI and data analytics. Focused on business analysis,
-              consulting, operations, financial services and research.
+              Business Administration (Banking and Finance) undergraduate with
+              experience in data validation, reporting, budgeting and
+              cross-functional coordination. Skilled in Excel and actively
+              building capabilities in SQL and Tableau to support data-driven
+              analysis, process improvement and operational accuracy.
             </p>
           </section>
 

@@ -22,7 +22,7 @@ export const site = {
   tagline: "DESIGNED FOR BETTER DECISIONS.",
   title: "Aaryan Patel — Business Analyst | Banking & Finance | Strategy",
   description:
-    "Aaryan Patel is a Business Administration professional specializing in Banking and Finance, with experience across business analysis, market research, research operations, reporting, and leadership.",
+    "Aaryan Patel is a Business Administration (Banking and Finance) undergraduate with experience in data validation, reporting, budgeting, cross-functional coordination, market research and leadership.",
 } as const;
 
 /**
@@ -37,7 +37,7 @@ export const resume = {
 } as const;
 
 export const contact = {
-  location: "Goharganj Tehsil, Madhya Pradesh, India",
+  location: "Indore, Madhya Pradesh, India",
   email: "aarpatel2006a@gmail.com",
   phone: "+91-9755480181",
   phoneHref: "tel:+919755480181",
@@ -72,13 +72,13 @@ export const verifiedStats = [
   {
     value: "7.52",
     label: "GPA / 10.0",
-    detail: "BBA – Banking & Financial Support Services, SAGE University",
+    detail: "BBA – Banking and Finance, SAGE University",
   },
 ] as const;
 
 /** Verified professional summary (condensed for the hero). */
 export const heroSummary =
-  "A Business Administration professional specializing in Banking and Finance with practical exposure to business analysis, market research, financial analysis, research operations, reporting, and leadership.";
+  "A Business Administration (Banking and Finance) undergraduate with practical exposure to data validation, reporting, budgeting, market research, financial analysis and cross-functional coordination.";
 
 export const interests = [
   "Business Analysis",
